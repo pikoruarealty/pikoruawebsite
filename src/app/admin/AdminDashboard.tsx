@@ -2649,7 +2649,7 @@ export default function AdminDashboard({
                     onClick={() => {
                       console.log("Add Tour Video clicked, current virtualTours:", homeContent.virtualTours);
                       setHomeContent((p: any) => {
-                        const newTours = [...(p?.virtualTours || []), { id: "", title: "", subtitle: "", location: "Ahmedabad" }];
+                        const newTours = [...(p?.virtualTours || []), { id: "", title: "", subtitle: "", thumbnail: "" }];
                         console.log("Setting virtualTours to:", newTours);
                         return {
                           ...p,
@@ -2667,7 +2667,7 @@ export default function AdminDashboard({
                 <div className="space-y-4">
                   {(homeContent.virtualTours || []).map((tour: any, idx: number) => (
                     <div key={idx} className="flex gap-4 items-end bg-lux-black/45 p-4 border border-white/[0.04] rounded-sm text-xs relative group/tour">
-                      <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-1">
                           <label className="block text-[8px] uppercase tracking-wider text-ivory/30">YouTube Video ID</label>
                           <input
@@ -2681,20 +2681,6 @@ export default function AdminDashboard({
                             }}
                             placeholder="e.g. G17NU0mliT4"
                             className="w-full bg-lux-black border border-white/[0.08] focus:border-champagne-gold text-ivory text-xs px-2.5 py-1.5 rounded-sm focus:outline-none font-mono text-white"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="block text-[8px] uppercase tracking-wider text-ivory/30">City / Header Label</label>
-                          <input
-                            type="text"
-                            value={tour.location !== undefined ? tour.location : "Ahmedabad"}
-                            onChange={(e) => {
-                              const newTours = [...(homeContent.virtualTours || [])];
-                              newTours[idx] = { ...tour, location: e.target.value };
-                              setHomeContent((p: any) => ({ ...p, virtualTours: newTours }));
-                            }}
-                            placeholder="e.g. Ahmedabad (blank to hide)"
-                            className="w-full bg-lux-black border border-white/[0.08] focus:border-champagne-gold text-ivory text-xs px-2.5 py-1.5 rounded-sm focus:outline-none"
                           />
                         </div>
                         <div className="space-y-1">
@@ -2724,6 +2710,50 @@ export default function AdminDashboard({
                             placeholder="e.g. Ultra Luxury 4 BHK"
                             className="w-full bg-lux-black border border-white/[0.08] focus:border-champagne-gold text-ivory text-xs px-2.5 py-1.5 rounded-sm focus:outline-none"
                           />
+                        </div>
+                        <div className="space-y-1 md:col-span-3">
+                          <label className="block text-[8px] uppercase tracking-wider text-ivory/30">
+                            Thumbnail Photo (one clean photo of the home, no text; blank = YouTube cover)
+                          </label>
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={tour.thumbnail || ""}
+                              onChange={(e) => {
+                                const newTours = [...(homeContent.virtualTours || [])];
+                                newTours[idx] = { ...tour, thumbnail: e.target.value };
+                                setHomeContent((p: any) => ({ ...p, virtualTours: newTours }));
+                              }}
+                              placeholder="Upload a photo, or paste its URL"
+                              className="flex-1 bg-lux-black border border-white/[0.08] focus:border-champagne-gold text-ivory text-xs px-2.5 py-1.5 rounded-sm focus:outline-none font-mono"
+                            />
+                            <label className="px-3 py-1.5 border border-white/10 hover:border-champagne-gold bg-lux-black hover:text-champagne-gold text-[10px] uppercase tracking-wider font-semibold rounded-sm transition-all cursor-pointer flex items-center gap-1 flex-shrink-0">
+                              <Upload className="w-3 h-3" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  const formData = new FormData();
+                                  formData.append("file", file);
+                                  const result = await uploadImageAction(formData);
+                                  if (result.success && result.url) {
+                                    setHomeContent((p: typeof homeContent) => {
+                                      const newTours = [...(p?.virtualTours || [])];
+                                      newTours[idx] = { ...newTours[idx], thumbnail: result.url };
+                                      return { ...p, virtualTours: newTours };
+                                    });
+                                  } else {
+                                    alert("Photo upload failed: " + ("error" in result && result.error ? result.error : "Unknown error"));
+                                  }
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                          </div>
                         </div>
                       </div>
                       <button

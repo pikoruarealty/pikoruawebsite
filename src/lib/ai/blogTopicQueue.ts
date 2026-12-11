@@ -91,7 +91,7 @@ export const EDITORIAL_QUEUE: EditorialBrief[] = [
     title: "Rajpath Rangoli Road, Bodakdev: a buyer's guide to the street",
     targetQuery: "rajpath rangoli road locality guide",
     category: "corridor-spotlight",
-    linkTo: "/locations/rajpath-club",
+    linkTo: "/locations/rajpath-rangoli-road",
     angle: "A locality guide for home buyers: where the road is, what it sits next to, the kind of homes buyers look at there and what to check. No prices, no project names.",
     facts: [
       "Rajpath Rangoli Road is in Bodakdev, west Ahmedabad, on the SG Highway side, beside Rajpath Club; addresses on it are also written as Rajpath Club Road, and some are filed under Thaltej.",

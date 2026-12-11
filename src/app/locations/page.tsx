@@ -20,7 +20,8 @@ const GROUPS = ["Established luxury area", "Growth and landed-property corridor"
 /** Answer-first summary for "posh / most expensive / best areas in Ahmedabad" searches. */
 const POSH_AREAS = [
   { href: "/locations/sindhu-bhavan", name: "Sindhu Bhavan Road", note: "Low-density luxury towers and bungalows off SG Highway, with restaurants and a five-star hotel on the road itself." },
-  { href: "/locations/rajpath-club", name: "Bodakdev and Rajpath Rangoli Road", note: "Established family neighbourhood around Rajpath Club, close to schools and SG Highway." },
+  { href: "/locations/bodakdev", name: "Bodakdev", note: "Established family neighbourhood around Karnavati Club and Rajpath Club, close to schools and SG Highway." },
+  { href: "/locations/rajpath-rangoli-road", name: "Rajpath Rangoli Road", note: "One of Bodakdev's main streets, beside Rajpath Club: established towers, newer high-rises and bungalow lanes." },
   { href: "/locations/iskon-ambli", name: "Iskon-Ambli Road", note: "Large-format apartments and penthouses linking SG Highway with the Ambli and Bopal side." },
   { href: "/locations/thaltej", name: "Thaltej", note: "Mature residential area with bungalow lanes, newer high-rises and Metro access on the East-West line." },
   { href: "/locations/satellite", name: "Satellite, Vastrapur and Prahlad Nagar", note: "Central-west addresses with decades of social infrastructure, parks and offices nearby." },

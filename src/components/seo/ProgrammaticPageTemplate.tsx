@@ -457,9 +457,9 @@ export function ProgrammaticPageTemplate({
         {/* ── Returns not guaranteed (pages quoting return figures) ── */}
         {mentionsReturnFigures(JSON.stringify(page)) && <ReturnsDisclaimer />}
 
-        {/* ── Buying from abroad (compact) ─────────────────────────── */}
+        {/* ── NRI section ─────────────────────────────────────────── */}
         {showsBuyingFromAbroad(page.href) && (
-          <BuyingFromAbroad pagePath={page.href} enquireHref={ABROAD_CALL_FALLBACK_HREF} variant="compact" />
+          <BuyingFromAbroad pagePath={page.href} enquireHref={ABROAD_CALL_FALLBACK_HREF} />
         )}
 
         {/* ── Bottom CTA ───────────────────────────────────────────── */}

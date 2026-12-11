@@ -19,8 +19,7 @@ import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import type { FaqItem } from "@/lib/data/faq";
 import { MEDIA } from "@/lib/media";
 import { getSupabaseAboutPageContent, getPageSeoData, getSupabaseHomePageContent } from "@/lib/db/queries";
-import { FOUNDER_NAME, DEFAULT_FOUNDER_STORY } from "@/lib/data/about";
-import { getFirstSentence } from "@/lib/utils";
+import { FOUNDER_NAME, FOUNDER_HOME_QUOTE } from "@/lib/data/about";
 import { createMetadata, serializeJsonLd } from "@/lib/seo";
 import { BuyingFromAbroad } from "@/components/seo/BuyingFromAbroad";
 import { ABROAD_CALL_FALLBACK_HREF } from "@/lib/data/buying-from-abroad";
@@ -93,8 +92,6 @@ export default async function HomePage() {
     getSupabaseHomePageContent()
   ]);
 
-  const founderStory = aboutContent?.founderStory?.length ? aboutContent.founderStory : DEFAULT_FOUNDER_STORY;
-  const founderGlimpse = getFirstSentence(founderStory[0]);
   const founderAvatar = aboutContent?.founderAvatar || MEDIA.founder;
 
   // Dynamic hero content from database, falling back to static defaults
@@ -102,8 +99,10 @@ export default async function HomePage() {
     ? [homeContent.heroHeadline1, homeContent.heroHeadline2, homeContent.heroHeadline3].filter(Boolean)
     : ["Luxury Real Estate Consultants", "in Ahmedabad", "for HNIs and NRIs."];
 
-  const heroVideo = homeContent?.heroVideoUrl || undefined;
-  const heroPoster = "/images/hero-living.jpg";
+  // The old default video (bg.mp4) is replaced by the trimmed loop in public/hero/;
+  // any other video set in /admin is used as is.
+  const adminHeroVideo = homeContent?.heroVideoUrl?.trim();
+  const customHeroVideo = adminHeroVideo && !/\/videos\/bg\.mp4$/.test(adminHeroVideo) ? adminHeroVideo : undefined;
   const stats = homeContent?.stats || undefined;
   const tours = homeContent?.virtualTours || undefined;
 
@@ -127,12 +126,7 @@ export default async function HomePage() {
       <main id="main-content">
 
         {/* bg video */}
-        <HeroSection
-          headlineLines={heroLines}
-          videoUrl={heroVideo}
-          posterUrl={heroPoster}
-          mobilePosterUrl="/images/hero-mobile.jpg"
-        />
+        <HeroSection headlineLines={heroLines} customVideoUrl={customHeroVideo} />
 
 
         <FeaturedResidences />
@@ -145,7 +139,7 @@ export default async function HomePage() {
         <FounderTeaser
           founderImageUrl={founderAvatar}
           founderName={FOUNDER_NAME}
-          quote={founderGlimpse}
+          quote={FOUNDER_HOME_QUOTE}
         />
 
         <StatsStrip stats={stats} pauseOnHover={false} size="sm" className="pt-0 lg:pt-0 border-t-0" />

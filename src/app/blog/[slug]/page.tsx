@@ -423,9 +423,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
         </article>
 
-        {/* Buying from abroad (compact), except on NRI posts */}
+        {/* NRI section, except on NRI posts */}
         {showsBuyingFromAbroad(`/blog/${post.slug}`) && (
-          <BuyingFromAbroad pagePath={`/blog/${post.slug}`} variant="compact" />
+          <BuyingFromAbroad pagePath={`/blog/${post.slug}`} />
         )}
 
         {/* On-page enquiry (#enquire) */}

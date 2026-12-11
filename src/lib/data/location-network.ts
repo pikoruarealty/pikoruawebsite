@@ -28,6 +28,10 @@ type LocationProfile = {
   /** H1 override for roads and highways ("on Sindhu Bhavan Road", not "in"). */
   seoH1?: string;
   intro?: string;
+  /** Own "Short Answer" block, for areas where the generic luxury-corridor wording is wrong. */
+  shortAnswer?: { heading: string; answer: string };
+  /** When the price band was last checked (default "July 2026"). */
+  priceAsOf?: string;
 };
 
 const PROFILES: LocationProfile[] = [
@@ -122,6 +126,50 @@ const PROFILES: LocationProfile[] = [
     alternatives: ["Vastrapur for lake-side centrality", "Sindhu Bhavan Road for lifestyle frontage", "Thaltej for newer supply"],
     anchors: ["Karnavati Club", "Rajpath Club", "Ahmedabad International School", "Zydus Hospital"],
     coordinates: ["23.0367", "72.5152"],
+  },
+  {
+    // Added 11 Dec 2026 (management: list every corridor we work in). Takes the
+    // "rajpath rangoli road" searches; /locations/rajpath-club keeps "near Rajpath Club".
+    slug: "rajpath-rangoli-road",
+    priceAsOf: "December 2026",
+    label: "Rajpath Rangoli Road",
+    group: "Established luxury area",
+    seoTitle: "Rajpath Rangoli Road, Bodakdev: Luxury Flats & Prices",
+    seoH1: "Luxury Property on Rajpath Rangoli Road",
+    seoDescription: "Luxury 4 and 5 BHK flats and bungalows on Rajpath Rangoli Road, Bodakdev, beside Rajpath Club: price bands, what to check and homes we can show you.",
+    intro: "Rajpath Rangoli Road runs through Bodakdev beside Rajpath Club, on the SG Highway side of west Ahmedabad. With Sindhu Bhavan Road it is one of Bodakdev's main streets: established towers, a few newer high-rises and bungalow lanes, minutes from the club, schools and SG Highway offices. Good homes here rarely stay on the market for long, and many are sold privately rather than on portals. Tell us your budget and the size of home you need, and we will send you what is available now, including off-market options.",
+    positioning: "One of Bodakdev's main streets, beside Rajpath Club: an established address for families who want the club, schools and SG Highway close together.",
+    formats: "4 and 5 BHK apartments in established and newer towers, penthouses, and bungalows in the lanes off the road.",
+    range: "Indicatively ₹9,000–₹15,000+ per sq.ft. for newer towers. Public portal data puts the Bodakdev average at about ₹9,300 per sq.ft. (March 2026), with individual premium towers asking roughly ₹11,000–₹20,000; older buildings and bungalows are priced one by one.",
+    newVsReady: "Most homes on the road are in ready buildings, so you can judge the society, parking and upkeep before you buy; newer towers add larger amenity decks and modern services at a higher rate per sq.ft.",
+    schoolsAndHospitals: "Ahmedabad International School, Udgam School, Zydus Hospital and SAL Hospital serve the Bodakdev catchment; check school-hour travel times from the exact building.",
+    clubsAndDining: "Rajpath Club is beside the road, Karnavati Club is a short drive along SG Highway, and Sindhu Bhavan Road's restaurants and Taj Skyline are close by.",
+    businessConnectivity: "Quick access to SG Highway offices, Sindhu Bhavan Road, Prahlad Nagar and the Ambli belt; office buildings such as Nirma Corporate House are on the road itself.",
+    access: "SG Highway is minutes away; airport trips run via SG Highway and take noticeably longer at peak hours.",
+    reality: "Office traffic and club events make the stretch nearest SG Highway busy at peak times, while the inner lanes are quieter. Check parking, building age and society maintenance building by building.",
+    buyer: "Business families, senior professionals and returning NRIs who want an established Bodakdev address a short drive or walk from Rajpath Club.",
+    outlook: "Very little new land is left on the road, which keeps resale demand steady for well-kept buildings; how a home holds value depends on the building, not just the road name.",
+    alternatives: ["Bodakdev for quieter inner lanes", "Sindhu Bhavan Road for lifestyle frontage", "Thaltej for newer supply", "Iskon–Ambli Road for new ultra-luxury towers"],
+    anchors: ["Rajpath Club", "SG Highway", "Sindhu Bhavan Road", "Karnavati Club"],
+    coordinates: ["23.0340", "72.5090"],
+    extraFaqs: [
+      {
+        question: "Where is Rajpath Rangoli Road in Ahmedabad?",
+        answer: "Rajpath Rangoli Road is in Bodakdev, on the SG Highway side of west Ahmedabad, beside Rajpath Club. With Sindhu Bhavan Road it is one of Bodakdev's main streets.",
+      },
+      {
+        question: "Is Rajpath Rangoli Road the same as Rajpath Club Road?",
+        answer: "Yes. Addresses on the road are also written as Rajpath Club Road, and some buildings give Thaltej rather than Bodakdev in their address. Check the exact address on the RERA registration and sale documents.",
+      },
+      {
+        question: "Do you have off-market homes on Rajpath Rangoli Road?",
+        answer: "Some owners on and around the road prefer to sell privately rather than list on property portals. Share your budget and the configuration you need, and we will tell you what is available now, listed or not.",
+      },
+      {
+        question: "Can I see homes on Rajpath Rangoli Road from abroad?",
+        answer: "Yes. An advisor walks you through each shortlisted home on a live WhatsApp or Zoom video call, and family in Ahmedabad can visit in person. Leave your time zone in the form and we will call at a time that suits you.",
+      },
+    ],
   },
   {
     slug: "thaltej",
@@ -304,6 +352,50 @@ const PROFILES: LocationProfile[] = [
     alternatives: ["Thaltej for mature connectivity", "Hebatpur for emerging value", "Bhadaj for lower-density growth"],
     anchors: ["Gujarat Science City", "CIMS Hospital", "SG Highway", "Sola"],
     coordinates: ["23.0814", "72.4932"],
+  },
+  {
+    // Added 11 Dec 2026. A residential pocket in Thaltej near Gujarat Science City;
+    // the wider corridor stays on /locations/science-city.
+    slug: "science-park",
+    priceAsOf: "December 2026",
+    label: "Science Park",
+    group: "Established luxury area",
+    seoTitle: "Science Park, Thaltej: 4 BHK Flats, Prices & Area Guide",
+    seoH1: "Luxury Property in Science Park, Thaltej",
+    seoDescription: "Science Park, Thaltej, near Science City in Ahmedabad: new 3, 4 and 5 BHK towers, prices, schools and access, and the projects worth seeing.",
+    intro: "Science Park is a newer residential pocket in Thaltej, north-west Ahmedabad, near Gujarat Science City, CIMS Hospital and Shilaj Circle. Most of what is being built here is high-rise: 3 and 4 BHK apartments, 5 BHK duplexes and penthouses in new towers, at a lower entry price than Sindhu Bhavan Road. Property portals list more than 30 new and upcoming projects in the pocket, so picking the right project matters more than picking the area. Tell us your budget and we will shortlist the towers worth your time.",
+    positioning: "A newer high-rise pocket in Thaltej near Gujarat Science City, for families who want a new tower with modern amenities at a lower entry than SBR.",
+    formats: "New 3 and 4 BHK apartments, 5 BHK duplexes and penthouses in high-rise towers; ready resale homes are still limited.",
+    range: "Indicatively ₹6,500–₹11,000+ per sq.ft. Public portal asking prices in 2026 put most new 4 BHK homes at about ₹3 Cr to ₹6.5 Cr, depending on tower, floor and possession date.",
+    newVsReady: "Most supply is new or under construction, with possession dates from 2026 onwards; check RERA registration, the approved plan and the builder's delivery record before booking.",
+    schoolsAndHospitals: "Zebar School and CIMS Hospital are close by, and the Thaltej–Sola network of schools and hospitals is a short drive away.",
+    clubsAndDining: "Gujarat Science City, with its IMAX theatre, is nearby; for clubs and fine dining most residents drive to Thaltej and Sindhu Bhavan Road.",
+    businessConnectivity: "Science City Road links to SG Highway at Sola and Thaltej, putting SG Highway offices, Sola and the road to Gandhinagar and GIFT City within reach.",
+    access: "SG Highway and SP Ring Road are both close; drive the feeder roads at peak hours, as several towers around them are still being built.",
+    reality: "Construction traffic, dust and unfinished feeder roads are normal while the pocket builds out; finished, occupied stretches are easier to live in from day one.",
+    buyer: "Young HNI families and professionals who want a new tower with modern amenities in Thaltej, at a lower entry price than Sindhu Bhavan Road or Iskon–Ambli Road.",
+    outlook: "With many towers launching at the same time, resale will depend on project quality and on-time delivery, so choose the builder and tower carefully.",
+    alternatives: ["Science City for the wider corridor", "Thaltej for mature connectivity", "Shilaj for lower-density homes", "Sindhu Bhavan Road for an established address"],
+    anchors: ["Gujarat Science City", "CIMS Hospital", "Shilaj Circle", "SG Highway"],
+    coordinates: ["23.0710", "72.4970"],
+    extraFaqs: [
+      {
+        question: "Where is Science Park in Ahmedabad?",
+        answer: "Science Park is in Thaltej, north-west Ahmedabad, near Gujarat Science City, CIMS Hospital and Shilaj Circle. Property portals file projects here under Thaltej or Science City.",
+      },
+      {
+        question: "Is Science Park the same as Science City?",
+        answer: "No. Gujarat Science City is a science museum and theme park; Science Park is a residential pocket near it, in Thaltej. Our Science City page covers the wider corridor along Science City Road.",
+      },
+      {
+        question: "Which is the best project in Science Park?",
+        answer: "It depends on your budget, the floor plan, the floor you want and the builder's delivery record. Share what you need and we will compare the live projects for you, including possession dates and RERA status.",
+      },
+      {
+        question: "Can NRIs buy a flat in Science Park?",
+        answer: "Yes. NRIs and OCI cardholders can buy residential property in India without RBI approval. We do live video tours of shortlisted homes and arrange calls in your time zone.",
+      },
+    ],
   },
   {
     slug: "shilaj",
@@ -527,6 +619,54 @@ const PROFILES: LocationProfile[] = [
     anchors: ["Nalsarovar Bird Sanctuary", "Sanand", "Rural road network", "Wetland landscape"],
     coordinates: ["22.7982", "72.0375"],
   },
+  {
+    // Added 11 Dec 2026. Land market about 100 km from Ahmedabad: the page leads with
+    // verification, because Dholera plots are heavily marketed to NRIs.
+    slug: "dholera",
+    priceAsOf: "December 2026",
+    label: "Dholera",
+    group: "Growth and landed-property corridor",
+    shortAnswer: {
+      heading: "Should you buy a plot in Dholera?",
+      answer: "Only if you can hold it for many years and have checked it properly. Dholera SIR is a planned city about 100 km from Ahmedabad: the expressway is open and a semiconductor fab is being built, but homes, schools and jobs inside the SIR are still early. Buy a plot only after confirming it is inside the SIR, in a residential zone, non-agricultural and with clear title. Returns are not guaranteed.",
+    },
+    seoTitle: "Dholera SIR Plots: Prices, Progress & What to Check",
+    seoH1: "Residential Plots in Dholera SIR",
+    seoDescription: "Thinking of a plot in Dholera SIR? Where it stands in 2026 (expressway, airport, Tata chip plant), price bands, and the checks to do before you pay.",
+    intro: "Dholera Special Investment Region (SIR) is a planned greenfield city about 100 km south-west of Ahmedabad, covering roughly 920 sq km and 22 villages. The Ahmedabad–Dholera Expressway has opened, an international airport is being built nearby, and Tata Electronics is building India's first commercial semiconductor fab here. Most buyers in Dholera are buying land to hold for the long term, not a home to live in now. Plots are sold by many agents, and not every plot marketed as 'Dholera' is inside the SIR. Talk to us before you pay a token amount: we check the town-planning scheme, zone and title with you.",
+    positioning: "A planned greenfield city and industrial region south-west of Ahmedabad, where buyers mostly hold residential plots for the long term.",
+    formats: "Residential plots in the SIR's town-planning (TP) schemes and in private plotted layouts; very little finished housing yet.",
+    range: "Public 2026 guides quote roughly ₹8,000–₹18,000 per sq.yd. for plots, depending on zone and distance from the activation area. These are sellers' figures: compare them with the jantri rate and registered sales before agreeing a price.",
+    newVsReady: "This is a land market and almost nothing is ready to live in, so buy only what you can hold for many years.",
+    schoolsAndHospitals: "Schools, hospitals and daily services inside the SIR are at an early stage; for now families rely on Ahmedabad and nearby towns.",
+    clubsAndDining: "There is no established club or dining scene yet: Dholera is an industrial and investment location today, not a lifestyle address.",
+    businessConnectivity: "The SIR is being built around industry, led by the Tata Electronics–PSMC semiconductor fab; demand for homes is expected to follow jobs, at a pace no one can promise.",
+    access: "The Ahmedabad–Dholera Expressway (about 109 km) has opened. Dholera International Airport is being built about 20 km from the SIR; check its current status before relying on it.",
+    reality: "Dholera plots are widely marketed to NRIs, and some plots sold under the Dholera name lie outside the SIR or are not yet non-agricultural. Check the TP scheme and final plot number, the zone, NA status, title and approach road against official DSIRDA records before you pay anything.",
+    buyer: "Long-term land investors, NRIs adding land to their holdings, and families who want a plot to hold for many years.",
+    outlook: "Infrastructure has moved forward, but how quickly homes and jobs follow is uncertain. Treat a plot here as a long-horizon, hard-to-sell holding and buy only what you have verified.",
+    alternatives: ["Sanand for employment-linked land", "Shilaj for a villa you can live in now", "Vaishno Devi Circle for plots closer to the city"],
+    anchors: ["Ahmedabad–Dholera Expressway", "Dholera International Airport (under construction)", "Tata Electronics semiconductor fab", "DSIRDA"],
+    coordinates: ["22.2490", "72.1950"],
+    extraFaqs: [
+      {
+        question: "Where is Dholera SIR?",
+        answer: "About 100 km south-west of Ahmedabad, in Ahmedabad district. The Special Investment Region covers about 920 sq km and 22 villages, and is reached by the Ahmedabad–Dholera Expressway.",
+      },
+      {
+        question: "Can NRIs buy a plot in Dholera?",
+        answer: "NRIs and OCI cardholders can buy residential and commercial plots in India, but not agricultural land, farmhouses or plantation property. Make sure the plot is in a residential zone and has non-agricultural (NA) status before you pay.",
+      },
+      {
+        question: "How do I check if a Dholera plot is genuine?",
+        answer: "Ask the seller for the TP scheme number, final plot number and zone, and match them against DSIRDA's official maps. Have a lawyer check the 7/12 land record, title chain and NA order, and visit or video-call the plot to see the approach road. We can do these checks with you before you pay a token.",
+      },
+      {
+        question: "Is Dholera a good investment in 2026?",
+        answer: "It depends on how long you can hold. The expressway is open and the chip plant is under construction, but housing and jobs inside the SIR are still early. Buy only verified plots inside the SIR, with money you will not need for many years. Returns are not guaranteed.",
+      },
+    ],
+  },
 ];
 
 const HEROES = [
@@ -607,6 +747,7 @@ function toPage(profile: LocationProfile, index: number): GeoLandingPage {
     // Listings are filed under these corridor slugs; other areas match by name.
     locationSlug: LOCATION_SLUGS.includes(profile.slug as LocationSlug) ? (profile.slug as LocationSlug) : undefined,
     intro: profile.intro ?? profile.positioning,
+    shortAnswer: profile.shortAnswer,
     marketSignals: [profile.range, profile.newVsReady, profile.reality],
     idealFor: [profile.buyer, `Buyers comparing ${alternatives}.`, "Buyers who will verify the exact project, approach road and legal status before committing."],
     matchKeywords: [profile.slug.replaceAll("-", " "), profile.label.toLowerCase()],
@@ -616,7 +757,7 @@ function toPage(profile: LocationProfile, index: number): GeoLandingPage {
       .map(resolveAlternativeSlug)
       .filter((slug): slug is string => Boolean(slug)),
     marketGuide: {
-      priceContext: `${profile.range} These are editorial asking-price guide bands as of July 2026, not a valuation or live quote.`,
+      priceContext: `${profile.range} These are editorial asking-price guide bands as of ${profile.priceAsOf ?? "July 2026"}, not a valuation or live quote.`,
       inventoryProfile: profile.formats,
       buyerProfile: profile.buyer,
       diligenceFocus: profile.reality,

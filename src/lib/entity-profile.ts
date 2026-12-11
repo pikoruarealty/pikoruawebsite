@@ -1,4 +1,4 @@
-import { FOUNDER_NAME, FOUNDER_SHORT_NAME } from "@/lib/data/about";
+import { FOUNDER_NAME, FOUNDER_FULL_NAME } from "@/lib/data/about";
 import { GUJRERA_AGENT_REGISTRATION_NO } from "@/lib/data/blog-disclaimers";
 import { env } from "@/lib/env";
 import {
@@ -233,10 +233,10 @@ export function getFounderSchema(image = absoluteUrl("/images/founder.jpg")) {
     "@type": "Person",
     "@id": ENTITY_IDS.founder,
     name: FOUNDER_NAME,
-    alternateName: FOUNDER_SHORT_NAME,
+    alternateName: FOUNDER_FULL_NAME,
     jobTitle: "Founder & Managing Director",
     description:
-      "Jitendra KallashChandra Pareek is the founder of PIKORUA Realty, Ahmedabad's private luxury residential real estate advisory. He specialises in curating off-market 4 BHK and 5 BHK apartments, penthouses, villas, and bungalows for HNI and NRI buyers across western Ahmedabad's premium corridors.",
+      "Jitendra Pareek is the founder of PIKORUA Realty, Ahmedabad's private luxury residential real estate advisory. He specialises in curating off-market 4 BHK and 5 BHK apartments, penthouses, villas, and bungalows for HNI and NRI buyers across western Ahmedabad's premium corridors.",
     image,
     url: absoluteUrl("/about"),
     worksFor: {

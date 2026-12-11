@@ -5,9 +5,8 @@
  * Buyers searching from outside India land on ordinary property, area and
  * guide pages (Search Console, Nov 2026: they search like local buyers and
  * rarely type "NRI"), so the block goes on every public page except the NRI
- * pages, which already cover the same ground in more depth:
- *   - full version: home, /properties, landing pages, guides
- *   - compact version: property detail pages, blog posts, /p/ filter pages
+ * pages, which already cover the same ground in more depth. Since 11 Dec 2026
+ * the full block is shown on every one of those pages (no compact version).
  */
 
 /** NRI pages (/nri, /nri/..., /nri-..., and guides with "nri" in the slug) skip the block. */
@@ -31,28 +30,42 @@ export const ABROAD_COUNTRY_LINKS = [
   { href: "/nri/east-africa", label: "East Africa" },
 ] as const;
 
-export const ABROAD_SUMMARY =
-  "See homes on a live video call, sign through a power of attorney, check the paperwork from abroad, and book a WhatsApp call in your own time zone.";
+// Copy below supplied by management on 11 Dec 2026, to be used word for word.
+
+export const ABROAD_EYEBROW = "Your trusted real estate partner in Ahmedabad";
+
+export const ABROAD_HEADING = "NRI Property Buying in Ahmedabad, Made Simple.";
+
+export const ABROAD_LEAD =
+  "Buying a property in Ahmedabad while living abroad? We're here to make every step easier.";
+
+export const ABROAD_INTRO =
+  "Whether you're looking for a luxury home for your family, a property to return to, or a real estate investment in Ahmedabad, PIKORUA brings you local market expertise, carefully shortlisted properties and end-to-end guidance — so you can make informed decisions with confidence, even from thousands of miles away.";
+
+export const ABROAD_PRIMARY_CTA = "Schedule a call in your time zone";
+export const ABROAD_SECONDARY_CTA = "Connect with our NRI advisory team";
+
+export const ABROAD_COUNTRY_HEADING = "Your country. Your time zone. Your Ahmedabad property journey.";
 
 export const ABROAD_STEPS = [
   {
-    title: "See the home on video",
+    title: "Explore properties from anywhere",
     body:
-      "An advisor walks you through each shortlisted home on a live WhatsApp or Zoom video call: the rooms, the view, the light and the building's shared areas. Family in Ahmedabad can visit in person while you watch.",
+      "Shortlist and experience properties through personalised live video tours on WhatsApp or Zoom. Explore the home, views, amenities and surroundings with our team. If you have family in Ahmedabad, they can also visit the property while you join virtually.",
   },
   {
-    title: "Sign through a power of attorney",
+    title: "A smooth buying experience, from anywhere",
     body:
-      "If you can't fly in to sign, you can give someone you trust a power of attorney for this one purchase. You sign it abroad at the Indian embassy or consulate, or before a notary with an apostille. It is then stamped in Gujarat after it arrives. Have a lawyer draft it.",
+      "Living overseas shouldn't make buying property in Ahmedabad difficult. From coordinating property visits and managing paperwork to assisting with the purchase process, our team takes care of the details so you can move forward with confidence, without the need for repeated travel.",
   },
   {
-    title: "Paperwork without travelling",
+    title: "Transparent documentation & transaction support",
     body:
-      "RERA registration, approvals and the title documents are shared as scans so you and your lawyer can check them before anything is signed. Payment comes from abroad through normal banking channels or from your NRE, NRO or FCNR account. Only the registration needs you or your attorney in person at the sub-registrar's office.",
+      "From RERA details and property documents to approvals and payment procedures, we help coordinate the necessary checks and connect you with the right legal professionals. Understand the paperwork, costs and process before making your decision.",
   },
   {
-    title: "A call in your time zone",
+    title: "We work around your time zone",
     body:
-      "Tell us where you live and when suits you: morning, afternoon or evening, your time. We call on WhatsApp in your day, whether you are in the USA, the UK, the UAE, Canada or Australia.",
+      "Whether you're in the USA, UK, UAE, Canada, Australia or Singapore, our team works around your schedule. Book a personalised consultation at a time convenient to you and get dedicated guidance throughout your property-buying journey.",
   },
 ] as const;

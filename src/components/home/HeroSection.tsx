@@ -1,23 +1,27 @@
 import { cn } from "@/lib/utils";
-import { MEDIA } from "@/lib/media";
+import { HERO_FIRST_FRAME, HERO_FIRST_FRAME_MOBILE, HERO_LOOP_VIDEO, MEDIA } from "@/lib/media";
 import { HeroDesktopVideo } from "./HeroDesktopVideo";
 
 interface HeroSectionProps {
   headlineLines?: string[];
-  videoUrl?: string;
-  posterUrl?: string;
-  mobilePosterUrl?: string;
-  posterBlur?: string;
+  /**
+   * A video set in /admin. Leave empty for the default hero, whose photo is the
+   * video's own first frame so the video seems to play from the first moment.
+   */
+  customVideoUrl?: string;
 }
 
 export function HeroSection({
   headlineLines = ["Private luxury", "residences,", "quietly curated."],
-  videoUrl = MEDIA.videos.bg,
-  posterUrl,
-  mobilePosterUrl,
+  customVideoUrl,
 }: HeroSectionProps) {
-  const desktopSrc = posterUrl ?? MEDIA.videos.heroPoster;
-  const mobileSrc = mobilePosterUrl ?? desktopSrc;
+  // Default: trimmed loop + its exact first frame (desktop, and a centre crop for phones).
+  // Custom /admin video: the old interior photo shows until the video covers it.
+  const videoUrl = customVideoUrl ?? HERO_LOOP_VIDEO;
+  const desktopSrc = customVideoUrl ? MEDIA.videos.heroPoster : HERO_FIRST_FRAME;
+  const mobileSrc = customVideoUrl ? "/images/hero-mobile.jpg" : HERO_FIRST_FRAME_MOBILE;
+  // The photo and the video must look identical where one hands over to the other.
+  const tone = customVideoUrl ? "brightness-75" : "brightness-125";
 
   return (
     <section
@@ -42,12 +46,12 @@ export function HeroSection({
           alt="Luxury residential property in Ahmedabad"
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full object-cover object-center brightness-75"
+          className={cn("h-full w-full object-cover object-center", tone)}
           aria-hidden="true"
         />
       </picture>
 
-      <HeroDesktopVideo videoUrl={videoUrl} />
+      <HeroDesktopVideo videoUrl={videoUrl} className="brightness-125" />
 
       <div
         className="absolute inset-0 bg-gradient-to-r from-lux-black/70 via-lux-black/35 to-transparent"

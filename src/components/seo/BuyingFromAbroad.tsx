@@ -2,8 +2,17 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { env } from "@/lib/env";
 import { buildWhatsAppUrl } from "@/lib/utils";
-import { SOCIAL_LINKS } from "@/lib/social";
-import { ABROAD_COUNTRY_LINKS, ABROAD_STEPS, ABROAD_SUMMARY } from "@/lib/data/buying-from-abroad";
+import {
+  ABROAD_COUNTRY_HEADING,
+  ABROAD_COUNTRY_LINKS,
+  ABROAD_EYEBROW,
+  ABROAD_HEADING,
+  ABROAD_INTRO,
+  ABROAD_LEAD,
+  ABROAD_PRIMARY_CTA,
+  ABROAD_SECONDARY_CTA,
+  ABROAD_STEPS,
+} from "@/lib/data/buying-from-abroad";
 
 interface BuyingFromAbroadProps {
   /** Page path, put in the WhatsApp message so the team knows where the visitor came from. */
@@ -13,8 +22,6 @@ interface BuyingFromAbroadProps {
    * (which asks visitors abroad for their time zone), or ABROAD_CALL_FALLBACK_HREF.
    */
   enquireHref?: string;
-  /** "compact" is a short strip for property pages, blog posts and filter pages. */
-  variant?: "full" | "compact";
   /** Which edge gets the hairline, to match the sections around it. */
   border?: "top" | "bottom";
 }
@@ -27,7 +34,9 @@ const secondaryButton =
 function CountryLinks() {
   return (
     <nav aria-label="Guides for buyers abroad, by country">
-      <p className="mb-3 font-sans text-xs text-ivory/50">Guides for your country:</p>
+      <p className="mb-4 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-ivory/70">
+        {ABROAD_COUNTRY_HEADING}
+      </p>
       <ul className="flex flex-wrap gap-2">
         {ABROAD_COUNTRY_LINKS.map((country) => (
           <li key={country.href}>
@@ -46,11 +55,11 @@ function CountryLinks() {
 }
 
 /**
- * "Buying from abroad?" — how an overseas buyer can buy without flying in
- * (video walkthrough, power of attorney, remote paperwork, a call in their
- * time zone), with links to the country guides.
+ * NRI section: how PIKORUA helps a buyer living abroad (video tours, remote
+ * buying, documentation support, a call in their time zone), with links to
+ * the country guides. Copy lives in lib/data/buying-from-abroad.ts.
  */
-export function BuyingFromAbroad({ pagePath, enquireHref = "#enquire", variant = "full", border = "top" }: BuyingFromAbroadProps) {
+export function BuyingFromAbroad({ pagePath, enquireHref = "#enquire", border = "top" }: BuyingFromAbroadProps) {
   const edge = border === "top" ? "border-t" : "border-b";
   const whatsappUrl = buildWhatsAppUrl(
     env.WHATSAPP_NUMBER,
@@ -59,60 +68,13 @@ export function BuyingFromAbroad({ pagePath, enquireHref = "#enquire", variant =
   const buttons = (
     <>
       <a href={enquireHref} className={primaryButton}>
-        Book a call in your time zone
+        {ABROAD_PRIMARY_CTA}
       </a>
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
-        WhatsApp us
+        {ABROAD_SECONDARY_CTA}
       </a>
     </>
   );
-
-  if (variant === "compact") {
-    return (
-      <section
-        id="buying-from-abroad"
-        aria-labelledby="buying-from-abroad-heading"
-        className={`scroll-mt-28 ${edge} border-white/[0.06] bg-lux-black py-12 lg:py-16`}
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-5">
-              <p className="mb-3 font-sans text-[10px] uppercase tracking-[0.25em] text-champagne-gold">
-                For Buyers Living Abroad
-              </p>
-              <h2
-                id="buying-from-abroad-heading"
-                className="font-display text-[clamp(1.3rem,2.4vw,1.9rem)] font-light uppercase leading-tight tracking-wider"
-              >
-                Buying from abroad?
-              </h2>
-              <p className="mt-4 font-sans text-sm leading-relaxed text-ivory/60">{ABROAD_SUMMARY}</p>
-              <div className="mt-6 flex flex-col gap-3 min-[420px]:flex-row">{buttons}</div>
-            </div>
-            <div className="lg:col-span-7 lg:border-l lg:border-white/[0.06] lg:pl-12">
-              <CountryLinks />
-              <p className="mt-6 font-sans text-xs leading-relaxed text-ivory/45">
-                See how it works step by step on our{" "}
-                <Link href="/nri" className="text-champagne-gold/85 underline underline-offset-2 hover:text-champagne-gold">
-                  NRI advisory page
-                </Link>
-                , or watch project walkthroughs on our{" "}
-                <a
-                  href={SOCIAL_LINKS.youtube}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-champagne-gold/85 underline underline-offset-2 hover:text-champagne-gold"
-                >
-                  YouTube channel
-                </a>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section
@@ -124,19 +86,17 @@ export function BuyingFromAbroad({ pagePath, enquireHref = "#enquire", variant =
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <p className="mb-4 font-sans text-[10px] uppercase tracking-[0.25em] text-champagne-gold">
-              For Buyers Living Abroad
+              {ABROAD_EYEBROW}
             </p>
             <h2
               id="buying-from-abroad-heading"
-              className="font-display text-[clamp(1.5rem,3vw,2.4rem)] font-light uppercase leading-tight tracking-wider"
+              className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-light uppercase leading-tight tracking-wider"
             >
-              Buying from abroad?
+              {ABROAD_HEADING}
             </h2>
             <div className="mt-6 h-px w-8 bg-champagne-gold/40" aria-hidden="true" />
-            <p className="mt-6 font-sans text-sm leading-relaxed text-ivory/60">
-              You can choose, check and buy a home in Ahmedabad without flying in until it&rsquo;s time
-              to move in or register. This is how it works.
-            </p>
+            <p className="mt-6 font-sans text-sm font-medium leading-relaxed text-ivory/85">{ABROAD_LEAD}</p>
+            <p className="mt-4 font-sans text-sm leading-relaxed text-ivory/60">{ABROAD_INTRO}</p>
             <div className="mt-8 flex flex-col gap-3">{buttons}</div>
           </div>
 

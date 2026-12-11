@@ -5,7 +5,17 @@ import { useMarqueeSpeed } from "@/hooks/useMarqueeSpeed";
 import { STATIC_TOURS } from "@/lib/data/tours";
 
 interface VirtualToursProps {
-  tours?: { id: string; title: string; subtitle: string; location?: string }[];
+  tours?: { id: string; title: string; subtitle: string; thumbnail?: string }[];
+}
+
+/** Thin gold play mark (icon strokes are an allowed use of gold). */
+function PlayMark() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 flex-shrink-0" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="7.25" stroke="currentColor" strokeWidth="1" />
+      <path d="M6.6 5.4v5.2L10.8 8 6.6 5.4Z" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export function VirtualTours({ tours }: VirtualToursProps = {}) {
@@ -88,44 +98,36 @@ export function VirtualTours({ tours }: VirtualToursProps = {}) {
               onClick={() => setActiveVideoId(tour.id)}
               className="group relative flex flex-col justify-end w-[290px] h-[190px] sm:w-[380px] sm:h-[240px] rounded-xl overflow-hidden bg-soft-black border border-white/[0.06] hover:shadow-[0_8px_32px_rgba(0,0,0,0.4)] hover:-translate-y-1 transition-all duration-300 flex-shrink-0 cursor-pointer"
             >
-              {/* YouTube Thumbnail Image */}
+              {/* One clean photo of the home (set per tour in /admin); YouTube cover until then.
+                  The same soft grade on every card keeps the row calm. */}
               <img
-                src={`https://img.youtube.com/vi/${tour.id}/maxresdefault.jpg`}
-                alt={tour.title && tour.title.trim() ? tour.title : "Property Walkthrough Video"}
+                src={tour.thumbnail?.trim() || `https://img.youtube.com/vi/${tour.id}/maxresdefault.jpg`}
+                alt={`${tour.title}${tour.subtitle ? `, ${tour.subtitle}` : ""}: video walkthrough`}
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover saturate-[0.85] brightness-[0.85] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = `https://img.youtube.com/vi/${tour.id}/hqdefault.jpg`;
+                  const img = e.target as HTMLImageElement;
+                  const fallback = `https://img.youtube.com/vi/${tour.id}/hqdefault.jpg`;
+                  if (img.src !== fallback) img.src = fallback;
                 }}
               />
 
-              {/* Luxury Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/30 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-t from-lux-black/90 via-lux-black/30 to-transparent" aria-hidden="true" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 border-b-2 border-transparent transition-colors duration-300">
-                {tour.location !== undefined ? (
-                  tour.location && (
-                    <>
-                      <p className="font-serif italic font-light text-[clamp(1.5rem,2.5vw,2.2rem)] text-white/95 leading-none mb-1">
-                        {tour.location}
-                      </p>
-                      <div className="h-px bg-white/10 my-2" aria-hidden="true" />
-                    </>
-                  )
-                ) : (
-                  <>
-                    <p className="font-serif italic font-light text-[clamp(1.5rem,2.5vw,2.2rem)] text-white/95 leading-none mb-1">
-                      Ahmedabad
-                    </p>
-                    <div className="h-px bg-white/10 my-2" aria-hidden="true" />
-                  </>
-                )}
-                <p className="text-[10px] sm:text-[11px] font-sans text-ivory/70 group-hover:text-champagne-gold transition-colors duration-300 uppercase tracking-widest leading-relaxed">
+              <div className="relative p-5 sm:p-6">
+                <p className="mb-2 flex items-center gap-2 font-sans text-[9px] uppercase tracking-[0.25em] text-ivory/60">
+                  <span className="text-champagne-gold/80"><PlayMark /></span>
+                  Walkthrough
+                </p>
+                <p className="font-display text-lg sm:text-xl font-normal leading-snug tracking-wide text-ivory">
                   {tour.title}
                 </p>
-                <p className="text-[8px] sm:text-[9px] font-sans text-ivory/40 uppercase tracking-[0.15em] mt-0.5">
-                  {tour.subtitle}
-                </p>
+                {tour.subtitle && (
+                  <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.15em] text-ivory/55 transition-colors duration-300 group-hover:text-champagne-gold">
+                    {tour.subtitle}
+                  </p>
+                )}
               </div>
             </div>
           ))}

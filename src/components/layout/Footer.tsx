@@ -18,7 +18,28 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-const FOOTER_LOCATION_LINKS = LOCATION_LANDING_PAGES.slice(0, 6);
+// Every corridor PIKORUA works in, in management's order (11 Dec 2026). Area
+// pages are looked up by slug, so a renamed or removed page drops out instead
+// of 404ing. GIFT City has its own section at /gift-city.
+const GIFT_CITY_LINK = { href: "/gift-city", label: "GIFT City" };
+const FOOTER_LOCATION_LINKS: { href: string; label: string }[] = [
+  "sindhu-bhavan",
+  "iskon-ambli",
+  "bodakdev",
+  "thaltej",
+  "vastrapur",
+  "satellite",
+  "rajpath-rangoli-road",
+  "science-park",
+  "vaishno-devi",
+  "shilaj",
+  GIFT_CITY_LINK,
+  "dholera",
+].flatMap((item) => {
+  if (typeof item !== "string") return [item];
+  const page = LOCATION_LANDING_PAGES.find((p) => p.slug === item);
+  return page ? [{ href: page.href, label: page.label }] : [];
+});
 const FOOTER_TYPE_LINK_SLUGS = [
   // Main luxury, 4 BHK and 5 BHK pages added 7 Nov 2026: before this no page
   // in the site's navigation linked to them.

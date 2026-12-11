@@ -625,8 +625,8 @@ export default async function PropertyDetailPage({ params }: PropertyPageProps) 
           </div>
         </div>
 
-        {/* ─── BUYING FROM ABROAD (compact; the call button goes to this page's form) ─── */}
-        <BuyingFromAbroad pagePath={`/properties/${property.slug}`} enquireHref="#enquiry-form" variant="compact" />
+        {/* ─── NRI SECTION (the call button goes to this page's form) ─── */}
+        <BuyingFromAbroad pagePath={`/properties/${property.slug}`} enquireHref="#enquiry-form" />
 
         {/* ─── SIMILAR HOMES ─── */}
         {similarProperties.length > 0 && (

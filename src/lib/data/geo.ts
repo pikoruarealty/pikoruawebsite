@@ -94,6 +94,8 @@ export interface GeoLandingPage {
   collectionHref?: string;
   nriDetails?: NriExecutionDetails;
   marketGuide?: LocationMarketGuide;
+  /** Replaces the generic "Is X a good luxury property location?" block where that question doesn't fit. */
+  shortAnswer?: { heading: string; answer: string };
   wikipediaUrl?: string;
   wikidataUrl?: string;
   coordinates?: {
@@ -800,7 +802,7 @@ const LEGACY_LOCATION_LANDING_PAGES: GeoLandingPage[] = [
     title: "Luxury Property near Rajpath Club, Ahmedabad",
     h1: "Luxury Property near Rajpath Club",
     description:
-      "Premium residences and luxury properties near Rajpath Club and Rajpath Rangoli Road, Bodakdev — one of Ahmedabad's most prestigious addresses on SG Highway.",
+      "Premium residences and luxury properties near Rajpath Club, Bodakdev — one of Ahmedabad's most prestigious addresses on SG Highway.",
     heroImage: "/properties/swati-senor/swati-senor-2-hall.jpg",
     intro:
       "Rajpath Club on SG Highway is Ahmedabad's most prestigious social address. Properties within 1–2 km of the club carry a distinct prestige premium, attracting HNI buyers who value both lifestyle access and the social cachet of a Rajpath Club-adjacent address.",
@@ -828,7 +830,7 @@ const LEGACY_LOCATION_LANDING_PAGES: GeoLandingPage[] = [
       {
         question: "Where is Rajpath Rangoli Road in Ahmedabad?",
         answer:
-          "Rajpath Rangoli Road is in Bodakdev, on the SG Highway side of west Ahmedabad, beside Rajpath Club; addresses on it are also written as Rajpath Club Road, and some are filed under Thaltej. With Sindhu Bhavan Road it is one of Bodakdev's main streets, so homes on it are usually compared with the Rajpath Club, Sindhu Bhavan Road and Thaltej micro-markets.",
+          "Rajpath Rangoli Road is in Bodakdev, on the SG Highway side of west Ahmedabad, beside Rajpath Club; addresses on it are also written as Rajpath Club Road, and some are filed under Thaltej. With Sindhu Bhavan Road it is one of Bodakdev's main streets, so homes on it are usually compared with the Rajpath Club, Sindhu Bhavan Road and Thaltej micro-markets. See our Rajpath Rangoli Road guide for homes on the road itself.",
       },
       {
         question: "Which corridors are closest to Rajpath Club?",
@@ -836,7 +838,7 @@ const LEGACY_LOCATION_LANDING_PAGES: GeoLandingPage[] = [
           "Rajpath Club sits on SG Highway near Ambli, making Iskon-Ambli Road, Sindhu Bhavan Road, and Thaltej all within 8–12 minutes. It is also connected to Bodakdev and Satellite by the SG Highway spine.",
       },
     ],
-    relatedSlugs: ["iskon-ambli", "sg-highway", "karnavati-club"],
+    relatedSlugs: ["rajpath-rangoli-road", "iskon-ambli", "karnavati-club"],
     bodyContent: [
       "### Rajpath Club: The Address That Defines Prestige in Ahmedabad",
       "In Ahmedabad's luxury real estate lexicon, few landmarks carry the weight of Rajpath Club. Founded in 1988, the club's membership reads like a roster of Gujarat's most prominent industrial families. It offers golf, squash, swimming, fine dining, and one of the city's finest event venues — and its proximity is a primary search filter for a specific segment of Ahmedabad's most discerning luxury home buyers.",

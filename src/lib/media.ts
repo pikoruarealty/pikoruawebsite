@@ -13,3 +13,14 @@ export const MEDIA = {
     heroPoster: `/images/hero-living.jpg`,
   },
 } as const;
+
+/**
+ * Default home hero: bg.mp4 with its 0.9 s fade from black cut off (11 Dec 2026),
+ * shipped in the app image (public/hero/), and its first frame as the photo
+ * shown before the video starts. Re-export both together if the video changes:
+ *   ffmpeg -i loop.mp4 -frames:v 1 -q:v 3 hero-first-frame.jpg
+ *   ffmpeg -i loop.mp4 -frames:v 1 -vf "crop=810:1080,scale=900:1200" -q:v 3 hero-first-frame-mobile.jpg
+ */
+export const HERO_LOOP_VIDEO = "/hero/loop-2026-12.mp4";
+export const HERO_FIRST_FRAME = "/images/hero-first-frame.jpg";
+export const HERO_FIRST_FRAME_MOBILE = "/images/hero-first-frame-mobile.jpg";

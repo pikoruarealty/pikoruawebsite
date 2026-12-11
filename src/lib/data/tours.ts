@@ -9,7 +9,7 @@ export interface VirtualTour {
   id: string;
   title: string;
   subtitle: string;
-  location?: string;
+  thumbnail?: string;
   uploadDate: string;
 }
 

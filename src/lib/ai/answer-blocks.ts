@@ -402,8 +402,8 @@ export function getLandingShortAnswer(page: GeoLandingPage): LandingShortAnswer 
   if (page.kind === "location") {
     return {
       eyebrow: "Short Answer",
-      heading: `Is ${page.label} a good luxury property location?`,
-      answer: `${page.label} is a relevant Ahmedabad luxury residential corridor for buyers comparing address quality, connectivity, privacy, and long-term resale depth. ${stripTerminalPunctuation(page.description)}. PIKORUA Realty evaluates this corridor against buyer intent, property format, possession stage, and verified availability before recommending options.`,
+      heading: page.shortAnswer?.heading ?? `Is ${page.label} a good luxury property location?`,
+      answer: page.shortAnswer?.answer ?? `${page.label} is a relevant Ahmedabad luxury residential corridor for buyers comparing address quality, connectivity, privacy, and long-term resale depth. ${stripTerminalPunctuation(page.description)}. PIKORUA Realty evaluates this corridor against buyer intent, property format, possession stage, and verified availability before recommending options.`,
       facts: [
         firstSignal,
         firstFit,

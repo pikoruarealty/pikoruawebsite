@@ -7,7 +7,8 @@ interface Tour {
   id: string;
   title: string;
   subtitle: string;
-  location?: string;
+  /** Photo URL set in /admin; the card falls back to the YouTube cover. */
+  thumbnail?: string;
 }
 
 interface LazyVirtualToursProps {

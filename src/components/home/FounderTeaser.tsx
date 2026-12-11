@@ -12,7 +12,7 @@ interface FounderTeaserProps {
 export function FounderTeaser({
   founderImageUrl,
   founderImageBlur,
-  founderName = "Jitendra",
+  founderName = "Jitendra Pareek",
   founderTitle = "Founder, PIKORUA Realty",
   quote = "I started PIKORUA because the finest homes in Ahmedabad deserved a quieter way to be found — and sold.",
 }: FounderTeaserProps) {
@@ -52,7 +52,7 @@ export function FounderTeaser({
               </p>
             </div>
             
-            <blockquote className="font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-light italic text-white/90 leading-[1.35] tracking-wide">
+            <blockquote className="font-display text-[clamp(1.15rem,1.9vw,1.6rem)] font-light italic text-white/90 leading-[1.45] tracking-wide">
               &ldquo;{quote}&rdquo;
             </blockquote>
             

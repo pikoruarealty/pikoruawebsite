@@ -1,32 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface HeroDesktopVideoProps {
   videoUrl?: string;
+  /** Tailwind classes for the video (brightness must match the photo under it). */
+  className?: string;
 }
 
-export function HeroDesktopVideo({ videoUrl }: HeroDesktopVideoProps) {
+/**
+ * Hero background video. The <video> is in the server HTML, so the browser
+ * starts downloading it with the page instead of after JavaScript loads, and
+ * it is visible from the start: until its first frame is decoded it is
+ * transparent and the photo underneath shows. When that photo is the video's
+ * own first frame (the default hero), the switch is invisible.
+ *
+ * Visitors who ask for reduced motion get no source at all (media query on
+ * <source>); on Save-Data or 2G connections the download is stopped once
+ * JavaScript runs.
+ */
+export function HeroDesktopVideo({ videoUrl, className }: HeroDesktopVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!videoUrl || !videoRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
 
     const conn = (
       navigator as Navigator & {
         connection?: { saveData?: boolean; effectiveType?: string };
       }
     ).connection;
+    const slow = conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g";
+    // Older browsers ignore `media` on <source>, so check reduced motion here too.
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (conn?.saveData || conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const video = videoRef.current;
-    video.src = videoUrl;
-    video.load();
-  }, [videoUrl]);
+    if (slow || reduced) {
+      video.pause();
+      video.removeAttribute("src");
+      video.querySelectorAll("source").forEach((s) => s.remove());
+      video.load();
+      video.style.display = "none";
+    }
+  }, []);
 
   if (!videoUrl) return null;
 
@@ -38,12 +55,11 @@ export function HeroDesktopVideo({ videoUrl }: HeroDesktopVideoProps) {
       loop
       preload="auto"
       playsInline
+      disablePictureInPicture
       aria-hidden="true"
-      className={cn(
-        "absolute inset-0 h-full w-full object-cover object-center brightness-125 transition-opacity duration-1000",
-        ready ? "opacity-100" : "opacity-0"
-      )}
-      onCanPlay={() => setReady(true)}
-    />
+      className={cn("absolute inset-0 h-full w-full object-cover object-center", className)}
+    >
+      <source src={videoUrl} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+    </video>
   );
 }
