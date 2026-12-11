@@ -8,9 +8,9 @@ import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/se
 
 export async function generateMetadata(): Promise<Metadata> {
   return createMetadata({
-    title: "Posh Areas in Ahmedabad: Luxury Locality Guide",
+    title: "Posh Areas in Ahmedabad: 7 Top Addresses (2026)",
     description:
-      "The posh and luxury areas of Ahmedabad compared: Sindhu Bhavan Road, Bodakdev, Iskon-Ambli Road, Thaltej and 19 more corridors, with buyer fit and access.",
+      "Ahmedabad's posh areas: Sindhu Bhavan Road, Bodakdev, Iskon-Ambli, Thaltej, Satellite–Vastrapur, Navrangpura and Shilaj. What each is like and who it suits.",
     path: "/locations",
   });
 }

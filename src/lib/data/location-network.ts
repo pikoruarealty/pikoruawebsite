@@ -105,6 +105,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "bodakdev",
     label: "Bodakdev",
+    seoTitle: "Bodakdev, Ahmedabad: Area Guide & Flat Prices",
+    seoDescription: "Bodakdev, Ahmedabad: flats and bungalows at ₹8,000–14,000+/sq.ft near Rajpath Club and schools; quiet lanes vs busy edges, and homes for sale.",
     group: "Established luxury area",
     positioning: "A mature residential neighbourhood where school runs, healthcare, clubs and daily retail matter more than living inside a newly branded corridor.",
     formats: "Premium apartments, redevelopment-led residences, bungalows and selective large-format resales.",
@@ -124,6 +126,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "thaltej",
     label: "Thaltej",
+    seoTitle: "Thaltej, Ahmedabad: Area Guide & Flat Prices",
+    seoDescription: "Thaltej, Ahmedabad: flats, penthouses and bungalows at ₹7,000–12,500+/sq.ft; inner Thaltej vs SG Highway edge, Metro access, and homes for sale.",
     group: "Established luxury area",
     positioning: "A broad, internally varied residential market linking the metro terminus, SG Highway, Science City and the SBR–Bodakdev belt.",
     formats: "3 and 4 BHK apartments, penthouses, duplexes, bungalows and small pockets of villas.",
@@ -143,6 +147,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "vastrapur",
     label: "Vastrapur",
+    seoTitle: "Vastrapur, Ahmedabad: Is It Posh? Prices & Guide",
+    seoDescription: "Is Vastrapur a posh area? Near the lake, IIM and malls, flats sell at ₹7,500–13,000+/sq.ft. Quiet streets vs busy ones, parking, and homes for sale.",
     group: "Established luxury area",
     positioning: "A central-west neighbourhood for buyers who want the lake, retail, healthcare and short cross-city access rather than a peripheral gated corridor.",
     formats: "Premium apartments, older large residences, redevelopment opportunities and limited bungalows.",
@@ -162,6 +168,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "satellite",
     label: "Satellite",
+    seoTitle: "Satellite, Ahmedabad: Area Guide & Flat Prices",
+    seoDescription: "Satellite area, Ahmedabad: 3–4 BHK flats and bungalows at ₹6,500–11,500+/sq.ft, the best internal roads, schools, parking and traffic, and homes for sale.",
     group: "Established luxury area",
     positioning: "A dense, practical west-Ahmedabad neighbourhood chosen for daily convenience, schools and multi-directional access rather than trophy-address signalling.",
     formats: "3 and 4 BHK apartments, established societies, bungalows and redevelopment-led premium residences.",
@@ -181,6 +189,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "prahlad-nagar",
     label: "Prahlad Nagar",
+    seoTitle: "Prahlad Nagar, Ahmedabad: Area Guide & Prices",
+    seoDescription: "Prahlad Nagar, Ahmedabad: 3–4 BHK flats at ₹7,000–12,000+/sq.ft, walk to Corporate Road offices, quiet blocks vs busy ones, rental demand, homes for sale.",
     group: "Established luxury area",
     positioning: "Ahmedabad's clearest live-near-work premium market, serving executives and investors focused on the Corporate Road employment catchment.",
     formats: "Premium 3 and 4 BHK apartments, serviced residences and a limited stock of larger ready homes.",
@@ -219,6 +229,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "nehru-nagar",
     label: "Nehrunagar",
+    seoTitle: "Nehrunagar (Nehru Nagar), Ahmedabad: Home Prices",
+    seoDescription: "Nehru Nagar (Nehrunagar), Ahmedabad: flats at ₹7,000–12,000+/sq.ft, circle-facing vs quiet inner lanes, redevelopment projects, schools and access.",
     group: "Established luxury area",
     positioning: "A compact central-west node that works for buyers needing access to Ambawadi, Satellite, Paldi and the SG Highway direction.",
     formats: "Premium apartments, redevelopment projects and established mid-rise residences.",
@@ -235,7 +247,6 @@ const PROFILES: LocationProfile[] = [
     anchors: ["Nehrunagar Circle", "132 Feet Ring Road", "Ambawadi", "Paldi"],
     coordinates: ["23.0153", "72.5338"],
     // "nehru nagar ahmedabad" (749 impressions) is searched more than "nehrunagar" (606).
-    seoTitle: "Nehrunagar (Nehru Nagar), Ahmedabad: Area Guide & Prices",
   },
   {
     slug: "cg-road",
@@ -335,6 +346,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "hebatpur",
     label: "Hebatpur",
+    seoTitle: "Hebatpur, Ahmedabad: Area Guide & Flat Prices",
+    seoDescription: "Hebatpur, Ahmedabad: new 3–4 BHK flats at ₹6,000–10,000+/sq.ft near Science City and Thaltej, cheaper than inner Thaltej; roads and checks before buying.",
     group: "Growth and landed-property corridor",
     positioning: "An emerging pocket between Science City, Thaltej and the SP Ring Road side, offering newer supply near established western catchments.",
     formats: "Premium apartments, 3 and 4 BHK developments and selective low-density projects.",
@@ -354,6 +367,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "bhadaj",
     label: "Bhadaj",
+    seoTitle: "Bhadaj, Ahmedabad: Area Guide, Prices & Plots",
+    seoDescription: "Bhadaj, Ahmedabad: flats at ₹5,500–9,500+/sq.ft, villas and plotted schemes near SP Ring Road; roads, services and what to check before you buy.",
     group: "Growth and landed-property corridor",
     positioning: "A north-west growth corridor where larger campuses, plots and newer family housing trade current convenience for space and future connectivity.",
     formats: "Apartments, villas, plotted schemes and larger integrated residential projects.",
@@ -373,6 +388,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "rancharda",
     label: "Rancharda",
+    seoTitle: "Rancharda, Ahmedabad: Plots, Villas & Area Guide",
+    seoDescription: "Rancharda, Ahmedabad: plots, villas and weekend homes on the western edge near SP Ring Road; how land prices vary, roads, services and checks before buying.",
     group: "Growth and landed-property corridor",
     positioning: "An institution-adjacent western fringe for plotted homes, villas and buyers with a long view on Ahmedabad's outward growth.",
     formats: "Plots, villas, weekend-home style developments and emerging apartment communities.",
@@ -411,6 +428,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "sg-highway",
     label: "SG Highway",
+    seoTitle: "SG Highway (SG Road), Ahmedabad: Prices & Guide",
+    seoDescription: "Living on SG Highway, Ahmedabad: homes at ₹6,500–14,000+/sq.ft, which stretch suits families or office-goers, noise and U-turn checks, and homes for sale.",
     seoH1: "Luxury Property on SG Highway",
     group: "Growth and landed-property corridor",
     positioning: "Ahmedabad's principal north–south business and residential spine, containing multiple micro-markets rather than one uniform luxury address.",
@@ -431,6 +450,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "sp-ring-road",
     label: "SP Ring Road",
+    seoTitle: "SP Ring Road, Ahmedabad: Which Stretch to Buy On",
+    seoDescription: "SP Ring Road, Ahmedabad: townships, villas and plots along the ring road; why the stretch matters more than the road, and what to check before buying.",
     group: "Growth and landed-property corridor",
     positioning: "A regional growth arc whose residential case depends on the exact interchange, feeder road and nearby employment or social anchor.",
     formats: "Integrated townships, apartments, villas, plotted schemes, warehouses and mixed-use growth nodes.",
@@ -450,6 +471,8 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "shela",
     label: "Shela",
+    seoTitle: "Shela, Ahmedabad: Area Guide & Flat Prices",
+    seoDescription: "Shela, Ahmedabad: 2–4 BHK flats, villas and gated townships at ₹5,000–8,500+/sq.ft near South Bopal and SP Ring Road; schools, traffic and homes for sale.",
     group: "Growth and landed-property corridor",
     positioning: "A south-west family housing market with large gated communities, schools and comparatively accessible new-build supply.",
     formats: "2 to 4 BHK apartments, villas, penthouses and integrated township-style projects.",
