@@ -692,5 +692,5 @@ export function keyNumbersHtml(keyNumbers: ParsedBlogDraft["keyNumbers"], source
 export const AUTOMATED_BYLINE = {
   name: "PIKORUA Editorial Desk",
   role: "AI-assisted market briefing",
-  avatar: "/logo-icon.png",
+  avatar: "/logo-icon-512.png",
 } as const;

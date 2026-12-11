@@ -105,7 +105,7 @@ export function CallAgentWidget() {
 
           {/* Brand glyph */}
           <Image
-            src="/logo-icon.png"
+            src="/logo-icon-512.png"
             alt=""
             width={24}
             height={24}

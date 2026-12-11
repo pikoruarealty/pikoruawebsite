@@ -273,7 +273,7 @@ export function getRealEstateAgentSchema({
     "@id": ENTITY_IDS.realEstateAgent,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl("/logo-icon.png"),
+    logo: absoluteUrl("/logo-icon-512.png"),
     image,
     description,
     founder: {
@@ -354,7 +354,7 @@ export function getAiEntitySnapshot() {
     name: SITE_NAME,
     type: ["Organization", "RealEstateAgent", "LocalBusiness"],
     url: SITE_URL,
-    logo: absoluteUrl("/logo-icon.png"),
+    logo: absoluteUrl("/logo-icon-512.png"),
     description: BUSINESS_DESCRIPTION,
     founder: {
       entityId: ENTITY_IDS.founder,

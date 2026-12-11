@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import type { HeroVideoSource } from "@/lib/media";
 
 interface HeroDesktopVideoProps {
-  videoUrl?: string;
+  /** Tried in order; the browser plays the first whose type and media match. */
+  sources: HeroVideoSource[];
   /** Tailwind classes for the video (brightness must match the photo under it). */
   className?: string;
 }
@@ -20,7 +22,7 @@ interface HeroDesktopVideoProps {
  * <source>); on Save-Data or 2G connections the download is stopped once
  * JavaScript runs.
  */
-export function HeroDesktopVideo({ videoUrl, className }: HeroDesktopVideoProps) {
+export function HeroDesktopVideo({ sources, className }: HeroDesktopVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export function HeroDesktopVideo({ videoUrl, className }: HeroDesktopVideoProps)
     }
   }, []);
 
-  if (!videoUrl) return null;
+  if (sources.length === 0) return null;
 
   return (
     <video
@@ -59,7 +61,14 @@ export function HeroDesktopVideo({ videoUrl, className }: HeroDesktopVideoProps)
       aria-hidden="true"
       className={cn("absolute inset-0 h-full w-full object-cover object-center", className)}
     >
-      <source src={videoUrl} type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+      {sources.map((source) => (
+        <source
+          key={source.src}
+          src={source.src}
+          type={source.type ?? "video/mp4"}
+          media={source.media ? `${source.media} and (prefers-reduced-motion: no-preference)` : "(prefers-reduced-motion: no-preference)"}
+        />
+      ))}
     </video>
   );
 }

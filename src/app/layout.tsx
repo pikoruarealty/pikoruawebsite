@@ -58,9 +58,9 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   icons: {
-    icon: "/logo-icon.png",
-    shortcut: "/logo-icon.png",
-    apple: "/logo-icon.png",
+    icon: "/logo-icon-512.png",
+    shortcut: "/logo-icon-512.png",
+    apple: "/logo-icon-512.png",
   },
   description:
     "Private luxury real estate consultants in Ahmedabad for HNIs and NRIs seeking curated homes, discreet advisory, and verified premium property access.",
@@ -127,7 +127,7 @@ const organizationSchema = {
       // markup Google treats alternateName as real alternate names.
       alternateName: ["PIKORUA", "Pikorua Realty"],
       url: SITE_URL,
-      logo: absoluteUrl("/logo-icon.png"),
+      logo: absoluteUrl("/logo-icon-512.png"),
       image: absoluteUrl("/logo.png"),
       description:
         "Luxury real estate consultants in Ahmedabad for HNIs and NRIs, providing private residential advisory, NRI purchase support, and market intelligence.",

@@ -102,6 +102,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Hero video files carry a version in their name, so they can be cached for a year.
+        // Without this Cloudflare re-checked the server on every request (1–5 s on 11 Dec 2026).
+        source: "/hero/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/videos/:path*",
         headers: [
           {
@@ -112,6 +123,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/logo.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/logo-icon-512.png",
         headers: [
           {
             key: "Cache-Control",

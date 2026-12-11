@@ -74,7 +74,7 @@ export function CallAgentPopup({ visible, onDismiss, contextLine }: CallAgentPop
                     style={{ animationDuration: "2.8s" }}
                   />
                   <Image
-                    src="/logo-icon.png"
+                    src="/logo-icon-512.png"
                     alt=""
                     width={26}
                     height={26}

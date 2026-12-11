@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { HERO_FIRST_FRAME, HERO_FIRST_FRAME_MOBILE, HERO_LOOP_VIDEO, MEDIA } from "@/lib/media";
+import { HERO_FIRST_FRAME, HERO_FIRST_FRAME_MOBILE, HERO_LOOP_SOURCES, MEDIA } from "@/lib/media";
 import { HeroDesktopVideo } from "./HeroDesktopVideo";
 
 interface HeroSectionProps {
@@ -17,7 +17,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   // Default: trimmed loop + its exact first frame (desktop, and a centre crop for phones).
   // Custom /admin video: the old interior photo shows until the video covers it.
-  const videoUrl = customVideoUrl ?? HERO_LOOP_VIDEO;
+  const videoSources = customVideoUrl ? [{ src: customVideoUrl, type: "video/mp4" }] : HERO_LOOP_SOURCES;
   const desktopSrc = customVideoUrl ? MEDIA.videos.heroPoster : HERO_FIRST_FRAME;
   const mobileSrc = customVideoUrl ? "/images/hero-mobile.jpg" : HERO_FIRST_FRAME_MOBILE;
   // The photo and the video must look identical where one hands over to the other.
@@ -51,7 +51,7 @@ export function HeroSection({
         />
       </picture>
 
-      <HeroDesktopVideo videoUrl={videoUrl} className="brightness-125" />
+      <HeroDesktopVideo sources={videoSources} className="brightness-125" />
 
       <div
         className="absolute inset-0 bg-gradient-to-r from-lux-black/70 via-lux-black/35 to-transparent"
