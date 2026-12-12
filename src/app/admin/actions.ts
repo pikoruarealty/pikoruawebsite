@@ -7,6 +7,7 @@ import { MEDIA_BASE } from "@/lib/media";
 import { promises as fs } from "fs";
 import path from "path";
 import { fetchRealEstateNews, generateBlogDraftFromNews } from "@/lib/ai/blogAutomation";
+import { ADMIN_AI_MODEL } from "@/lib/ai/models";
 import { submitToIndexNow } from "@/lib/index-now";
 import { notifyGoogleIndexing } from "@/lib/google-indexing";
 import { SITE_URL } from "@/lib/seo";
@@ -794,7 +795,7 @@ ${sampleContent}`;
         "X-Title": "PIKORUA Realty Console",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ADMIN_AI_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
@@ -892,7 +893,7 @@ Highlights: ${highlightsText ? highlightsText.substring(0, 1000) : ""}`;
         "X-Title": "PIKORUA Realty Console",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ADMIN_AI_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
@@ -986,7 +987,7 @@ Optional Context: ${pageContext || ""}`;
         "X-Title": "PIKORUA Realty Console",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ADMIN_AI_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
@@ -1048,7 +1049,7 @@ export async function generateBlogFromNewsAction(title: string, url?: string, cu
 }
 
 /**
- * Call OpenRouter (multimodal Gemini 2.5 Flash) to analyze the property image and generate an SEO-optimized Alt text.
+ * Call OpenRouter (multimodal Gemini Flash, ADMIN_AI_MODEL) to analyze the property image and generate an SEO-optimized Alt text.
  */
 export async function generateImageAltAction(
   imageUrl: string,
@@ -1090,7 +1091,7 @@ Strict Rules:
         "X-Title": "PIKORUA Realty Console",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ADMIN_AI_MODEL,
         messages: [
           { role: "system", content: systemPrompt },
           {
@@ -1135,7 +1136,7 @@ Strict Rules:
 }
 
 /**
- * Call OpenRouter (Gemini 2.5 Flash) to generate a personalized luxury WhatsApp follow-up greeting.
+ * Call OpenRouter (Gemini Flash, ADMIN_AI_MODEL) to generate a personalized luxury WhatsApp follow-up greeting.
  */
 export async function generateLeadReplyAction(
   leadName: string,
@@ -1182,7 +1183,7 @@ Strict Guidelines:
         "X-Title": "PIKORUA Realty Console",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: ADMIN_AI_MODEL,
         messages: [{ role: "system", content: systemPrompt }],
         temperature: 0.5,
         max_tokens: 150

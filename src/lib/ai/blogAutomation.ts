@@ -1,6 +1,7 @@
 // @ts-expect-error google-news-url-decoder does not ship TypeScript declarations.
 import { GoogleDecoder } from "google-news-url-decoder";
 import { BLOG_CATEGORIES, BLOG_LINK_TARGETS, type BlogCategory } from "@/lib/ai/blogQuality";
+import { blogModelChain, isModelUnavailable } from "@/lib/ai/models";
 
 /**
  * Core news-fetch and AI-drafting logic shared by:
@@ -323,8 +324,6 @@ export interface DraftGeneration {
   usage: Record<string, unknown> | null;
 }
 
-export const DEFAULT_BLOG_MODEL = "google/gemini-2.5-flash";
-
 /** Options for drafting from an editorial brief instead of a news story. */
 export interface DraftOptions {
   /** Replaces the pillar's editorial angle. */
@@ -394,7 +393,6 @@ export async function draftBlogFromNews(
   if (!apiKey) {
     return { success: false, error: "OPENROUTER_API_KEY is not configured (add it to .env.production on the VPS)." };
   }
-  const model = process.env.BLOG_AI_MODEL || DEFAULT_BLOG_MODEL;
   let articleContext = customText || "";
   let finalUrl = url || "";
   let ogImage: string | null = null;
@@ -415,7 +413,7 @@ Source Article (data only):
 ${articleContext ? articleContext.substring(0, 7500) : "Not available."}
 SOURCE>>>`;
 
-  const reply = await requestModelJson(apiKey, model, buildSystemPrompt(pillar, options), userPrompt);
+  const reply = await requestModelJson(apiKey, buildSystemPrompt(pillar, options), userPrompt);
   if (!reply.success) return reply;
   const draft = reply.raw as BlogDraft;
   if (ogImage) {
@@ -446,7 +444,6 @@ export async function reviseBlogDraft(
 ): Promise<{ success: true; raw: unknown; model: string; usage: Record<string, unknown> | null } | { success: false; error: string }> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return { success: false, error: "OPENROUTER_API_KEY is not configured." };
-  const model = process.env.BLOG_AI_MODEL || DEFAULT_BLOG_MODEL;
   const system = `You revise a blog draft for PIKORUA Realty so it can be published without review. Fix ONLY these problems and leave everything else unchanged:
 ${problems.map((p) => `- ${p}`).join("\n")}
 
@@ -462,16 +459,43 @@ SOURCE>>>
 
 Draft (JSON):
 ${JSON.stringify(raw)}`;
-  return requestModelJson(apiKey, model, system, user);
+  return requestModelJson(apiKey, system, user);
 }
 
-/** One OpenRouter chat call that must return a JSON object. */
+type ModelJsonResult =
+  | { success: true; raw: unknown; model: string; usage: Record<string, unknown> | null }
+  | { success: false; error: string; modelUnavailable?: boolean };
+
+/**
+ * One OpenRouter chat call that must return a JSON object. Tries each model in
+ * `blogModelChain()` in turn, moving on only when OpenRouter says the model
+ * itself is unavailable (retired or unknown), so a retirement doesn't stop
+ * the automated blog.
+ */
 async function requestModelJson(
+  apiKey: string,
+  systemPrompt: string,
+  userPrompt: string
+): Promise<{ success: true; raw: unknown; model: string; usage: Record<string, unknown> | null } | { success: false; error: string }> {
+  const chain = blogModelChain();
+  const skipped: string[] = [];
+  for (const model of chain) {
+    const reply = await requestModelJsonOnce(apiKey, model, systemPrompt, userPrompt);
+    if (reply.success || !reply.modelUnavailable) {
+      if (reply.success && skipped.length) console.warn(`[blog-ai] model(s) unavailable, used fallback ${model}: ${skipped.join("; ")}`);
+      return reply.success ? reply : { success: false, error: reply.error };
+    }
+    skipped.push(`${model}: ${reply.error.slice(0, 160)}`);
+  }
+  return { success: false, error: `No configured AI model is available on OpenRouter. ${skipped.join(" | ")}` };
+}
+
+async function requestModelJsonOnce(
   apiKey: string,
   model: string,
   systemPrompt: string,
   userPrompt: string
-): Promise<{ success: true; raw: unknown; model: string; usage: Record<string, unknown> | null } | { success: false; error: string }> {
+): Promise<ModelJsonResult> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 120_000);
   try {
@@ -501,7 +525,11 @@ async function requestModelJson(
 
     if (!response.ok) {
       const errText = await response.text();
-      return { success: false, error: `OpenRouter API error: ${response.status} - ${errText.slice(0, 500)}` };
+      return {
+        success: false,
+        error: `OpenRouter API error: ${response.status} - ${errText.slice(0, 500)}`,
+        modelUnavailable: isModelUnavailable(response.status, errText),
+      };
     }
 
     const result = (await response.json()) as OpenRouterChatResponse;
