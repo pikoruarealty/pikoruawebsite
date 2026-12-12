@@ -57,14 +57,16 @@ export const NEWS_PILLARS = {
     label: "NRI and Non-Resident Gujarati buyers",
     query: "NRI property India OR NRI real estate investment India OR NRI home buying OR NRI Gujarat property",
     mustMatch: /\bNRIs?\b|non-resident|overseas indian|diaspora|gujarati/i,
-    topicMatch: /propert|real ?estate|realty|home|housing|invest/i,
+    // No bare "invest": "NRIs can invest in corporate bonds" is not property news.
+    topicMatch: /propert|real ?estate|realty|home|housing|flat|apartment|villa|plot|land/i,
     defaultCategory: "nri-insights",
     angle: "Explain what the news means for Non-Resident Indians and Non-Resident Gujaratis considering a home or investment in Ahmedabad.",
   },
   "investment-commercial": {
     label: "Investors and commercial property",
-    query: "Ahmedabad office space OR Ahmedabad commercial real estate OR GIFT City office leasing OR India office leasing OR Ahmedabad rental",
-    mustMatch: /ahmedabad|gujarat|gift city|gandhinagar|india/i,
+    query: "Ahmedabad office space OR Ahmedabad commercial real estate OR GIFT City office leasing OR Gandhinagar office space OR Ahmedabad rental",
+    // Local only: matching "India" let pan-India office deals (Bengaluru leases, flex-space trends) through.
+    mustMatch: /ahmedabad|amdavad|gujarat|gift city|gandhinagar|sg highway/i,
     topicMatch: /office|commercial|leasing|absorption|grade a|rental|yield|showroom|investment/i,
     defaultCategory: "advisory",
     angle: "Analyse what the news means for investors weighing Ahmedabad residential or office/showroom property, without promising returns.",

@@ -385,6 +385,12 @@ test("news relevance filter (headlines from the live feed, 29 Oct 2026)", () => 
   assert.ok(isRelevantHeadline("Real estate investment for NRIs: Why you shouldn't treat your property in India as passive asset", "nri"));
   assert.ok(!isRelevantHeadline("In 2007, Bryan Cranston bought a California beach bungalow for $2.5 million", "nri"));
   assert.ok(isRelevantHeadline("South West Ahmedabad Sports Arena to get 36m-wide, 7km link", "infrastructure"));
+  // Off-topic stories that were auto-published on 12 Dec 2026.
+  assert.ok(!isRelevantHeadline("Denmark's biotech firm's Indian subsidiary Novozymes leases 2.01 lakh sq ft office space in Bengaluru for a total rent of ₹167 crore | Real Estate News", "investment-commercial"));
+  assert.ok(!isRelevantHeadline("Managed Workspaces Reshape India's Commercial Office Leasing Market", "investment-commercial"));
+  assert.ok(!isRelevantHeadline("RBI allows NRIs and OCIs to invest in corporate bonds without limits: What overseas Indian investors should know", "nri"));
+  assert.ok(isRelevantHeadline("GIFT City office leasing hits record as firms expand in Gandhinagar", "investment-commercial"));
+  assert.ok(isRelevantHeadline("NRIs drive demand for luxury flats in Ahmedabad", "nri"));
 });
 
 // ─── Editorial queue ────────────────────────────────────────────────────────
