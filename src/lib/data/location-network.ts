@@ -53,9 +53,12 @@ const PROFILES: LocationProfile[] = [
     alternatives: ["Iskon–Ambli Road for newer ultra-luxury towers", "Bodakdev for mature neighbourhood living", "Shilaj for lower-density homes"],
     anchors: ["Sindhu Bhavan", "Taj Skyline", "SG Highway", "Rajpath Club"],
     coordinates: ["23.0418", "72.4996"],
-    seoTitle: "Sindhu Bhavan Road Luxury Flats & Penthouses",
+    // 12 Dec 2026: the blog guide (/blog/sindhu-bhavan-road-luxury-market-guide)
+    // was merged here; it held "sindhu bhavan road" (11k impressions, pos 9)
+    // with this title, while this page converted better. Keep the title.
+    seoTitle: "Sindhu Bhavan Road, Ahmedabad: Prices & Guide",
     seoH1: "Luxury Property on Sindhu Bhavan Road",
-    seoDescription: "Luxury 4 and 5 BHK flats, penthouses and duplexes on Sindhu Bhavan Road, Ahmedabad: what the road offers, current homes and how to buy privately.",
+    seoDescription: "Sindhu Bhavan Road (SBR), Ahmedabad: luxury flat prices of about ₹9,000–₹15,000+ per sq.ft., current 4–5 BHK homes and penthouses, and what to check first.",
     intro: "Sindhu Bhavan Road is Ahmedabad's best-known address for premium towers, restaurants, clubs and offices in one stretch. Buyers choose it for the address and convenience, and accept that homes here are mostly in tall towers rather than standalone bungalows. If you want more land and quiet, we also show you Shilaj and Iskon–Ambli. Browse the homes below, or ask for off-market options.",
     extraFaqs: [
       {
@@ -69,6 +72,18 @@ const PROFILES: LocationProfile[] = [
       {
         question: "Are there gated villa communities on Sindhu Bhavan Road?",
         answer: "Very few. Most luxury homes on Sindhu Bhavan Road are apartments in towers with controlled entry, basement parking and amenity decks. Villa and bungalow options are limited, sit in adjoining lanes and are generally priced above ₹8 Crore given land scarcity. Buyers who want a larger gated villa community usually compare Shilaj and Vaishno Devi.",
+      },
+      {
+        question: "Is every property advertised as Sindhu Bhavan Road actually on the road?",
+        answer: "Not always. Some projects use the Sindhu Bhavan Road name loosely for buildings in Bodakdev or Ambli that are 2–3 km away. Check the exact location, the access road and the distance from the main road before you compare prices: road-facing towers, inner lanes and nearby areas are priced very differently.",
+      },
+      {
+        question: "Why are there so few new luxury projects on Sindhu Bhavan Road?",
+        answer: "The main road is largely commercial, so land for new homes is scarce. Most new residential projects need several plots combined or an older building redeveloped, which takes years, and projects here are usually smaller than on newer corridors. Good homes therefore come up for sale less often, and older buildings need a closer look at parking, maintenance and lobby standards.",
+      },
+      {
+        question: "Can I see Sindhu Bhavan Road homes that are not listed publicly?",
+        answer: "Yes. Some owners on Sindhu Bhavan Road prefer to sell privately rather than advertise on portals. Share your budget, size and timeline with PIKORUA and we introduce homes that match, including ones that are not advertised online.",
       },
     ],
   },

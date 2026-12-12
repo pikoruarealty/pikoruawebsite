@@ -1,3 +1,4 @@
+import { PAGE_MERGES } from "../src/lib/data/page-merges";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getPublishedBlogPosts, resolvePublicBlogPost, STATIC_BLOG_POSTS } from "@/lib/data/blog";
@@ -75,8 +76,15 @@ assert.ok(
 const withdrawnOnly = getPublishedBlogPosts([inactivePost, { ...pendingPost, id: "pending", slug: STATIC_BLOG_POSTS[1].slug }]);
 assert.deepEqual(
   withdrawnOnly.map((post) => post.slug),
-  STATIC_BLOG_POSTS.slice(2).map((post) => post.slug),
+  STATIC_BLOG_POSTS.slice(2).filter((post) => !PAGE_MERGES[`/blog/${post.slug}`]).map((post) => post.slug),
   "with no published DB rows, only static posts without a DB row are public"
+);
+
+// A blog post merged into another page (page-merges.ts) redirects there, so
+// it must leave the blog index, sitemap and feeds.
+assert.ok(
+  !getPublishedBlogPosts([]).some((post) => PAGE_MERGES[`/blog/${post.slug}`]),
+  "merged blog posts must not be listed"
 );
 
 // Property sitemap: the detail route renders a DB row whenever one exists,

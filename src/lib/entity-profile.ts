@@ -29,7 +29,7 @@ export const BUSINESS_RERA_DISCLOSURE =
   "PIKORUA Realty is registered with GujRERA as a real estate agent. Project-specific GujRERA registration details are verified and shared where applicable.";
 
 export const BUSINESS_ADDRESS = {
-  streetAddress: "Satyamev Elite, Ambli T-Junction, Ambli-Bopal Road",
+  streetAddress: "7th Floor, Satyamev Elite, Ambli T-Junction, Ambli-Bopal Road",
   addressLocality: "Ahmedabad",
   addressRegion: "Gujarat",
   postalCode: "380058",
@@ -40,6 +40,19 @@ export const BUSINESS_ADDRESS = {
 export const BUSINESS_GEO = {
   latitude: "23.0252363",
   longitude: "72.476119",
+} as const;
+
+/**
+ * Public client rating shown on landing pages. Visible text only: Google does
+ * not allow a business to mark up third-party reviews of itself, so this never
+ * goes into structured data. Re-check on the Justdial listing and update
+ * `asOf` when it changes.
+ */
+export const REVIEW_SUMMARY = {
+  source: "Justdial",
+  rating: "4.9",
+  count: 52,
+  asOf: "December 2026",
 } as const;
 
 export const BUSINESS_LANGUAGES = ["en", "hi", "gu"] as const;

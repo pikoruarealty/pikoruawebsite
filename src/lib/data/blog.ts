@@ -1,5 +1,6 @@
 import type { BlogPost } from "@/types/blog";
 import { MEDIA_BASE } from "@/lib/media";
+import { PAGE_MERGES } from "@/lib/data/page-merges";
 
 const ALL_STATIC_BLOG_POSTS: BlogPost[] = [
   {
@@ -352,10 +353,12 @@ export function getPublishedBlogPosts(databasePosts: BlogPost[]): BlogPost[] {
     }
   }
 
+  // A post merged into another page (page-merges.ts) 301-redirects there, so
+  // it leaves the blog index, sitemap and feeds too.
   return [
     ...[...postsBySlug.values()].filter(isPublishedBlogPost),
     ...STATIC_BLOG_POSTS.filter((post) => !postsBySlug.has(post.slug)),
-  ];
+  ].filter((post) => !PAGE_MERGES[`/blog/${post.slug}`]);
 }
 
 /** Resolve a requested blog slug using the same publication rule as its sitemap. */

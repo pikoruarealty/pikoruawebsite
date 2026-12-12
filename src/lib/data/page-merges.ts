@@ -54,6 +54,11 @@ export const PAGE_MERGES: Readonly<Record<string, string>> = {
   "/invest/ahmedabad-luxury-market-outlook-2026": "/ahmedabad-luxury-property-market-report",
   // Ready-to-move vs under-construction (near-identical pages)
   "/ahmedabad/ready-to-move-vs-under-construction": "/compare/under-construction-vs-ready-to-move",
+  // Sindhu Bhavan Road (12 Dec 2026): the blog guide took "sindhu bhavan
+  // road" (2,878 impressions / 7 clicks in 14 days, pos 8.8) from the area
+  // page (828 / 9, pos 8.4), which has the listings and enquiry form. Its
+  // unique points moved into the area page's FAQs and title.
+  "/blog/sindhu-bhavan-road-luxury-market-guide": "/locations/sindhu-bhavan",
   // Luxury homes umbrella
   "/luxury-homes-ahmedabad": "/luxury-real-estate-ahmedabad",
   "/ahmedabad/luxury-homes": "/luxury-real-estate-ahmedabad",

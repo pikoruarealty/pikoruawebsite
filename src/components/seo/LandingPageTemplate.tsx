@@ -17,6 +17,7 @@ import { NriCurrencyConverter } from "./NriCurrencyConverter";
 import { BuyingFromAbroad } from "./BuyingFromAbroad";
 import { showsBuyingFromAbroad } from "@/lib/data/buying-from-abroad";
 import { ReturnsDisclaimer } from "@/components/seo/ReturnsDisclaimer";
+import { REVIEW_SUMMARY } from "@/lib/entity-profile";
 import { mentionsReturnFigures } from "@/lib/data/returns-disclaimer";
 import type { ExchangeRates } from "@/lib/exchange-rates";
 import { getExploreLinkGroups } from "@/lib/data/internal-links";
@@ -122,7 +123,7 @@ export function LandingPageTemplate({
       ? "Book a Call in Your Time Zone"
       : page.kind === "private-client"
         ? "Request Private Advisory"
-        : "Private Advisory";
+        : "Book a Private Viewing";
 
   return (
     <>
@@ -212,6 +213,16 @@ export function LandingPageTemplate({
                   {secondaryCtaLabel}
                 </a>
               </div>
+
+              {page.kind !== "nri" && (
+                <p className="mt-5 font-sans text-xs text-ivory/55">
+                  <span className="text-champagne-gold" aria-hidden="true">★</span>{" "}
+                  {REVIEW_SUMMARY.rating} on {REVIEW_SUMMARY.source} · {REVIEW_SUMMARY.count} client reviews ·{" "}
+                  <Link href="/testimonials" className="underline decoration-white/25 underline-offset-4 hover:text-champagne-gold">
+                    Read client stories
+                  </Link>
+                </p>
+              )}
 
               {page.kind === "nri" && (
                 <div

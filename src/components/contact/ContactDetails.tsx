@@ -74,7 +74,7 @@ export function ContactDetails() {
           Principal Office
         </p>
         <address className="not-italic text-[14px] font-sans text-ivory/40 leading-[1.8]">
-          Satyamev Elite, Ambli T-Junction<br />
+          7th Floor, Satyamev Elite, Ambli T-Junction<br />
           Ambli-Bopal Road, Ahmedabad<br />
           Gujarat, India — 380058
         </address>
