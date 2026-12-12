@@ -12,7 +12,8 @@ import { submitToIndexNow } from "@/lib/index-now";
 import { notifyGoogleIndexing } from "@/lib/google-indexing";
 import { SITE_URL } from "@/lib/seo";
 import { revalidateBlogPaths, revalidateSitemap } from "@/lib/blog-revalidation";
-import { getAutoBlogPause, getRecentAutoBlogRuns, isAutoPublishEnabled, setAutoBlogPause } from "@/lib/ai/blogPipeline";
+import { getAutoBlogPause, getRecentAutoBlogRuns, isAutoPublishEnabled, runAutoBlog, setAutoBlogPause } from "@/lib/ai/blogPipeline";
+import { after } from "next/server";
 
 import crypto, { createHash } from "crypto";
 
@@ -511,6 +512,46 @@ export async function getBlogAutomationStatus() {
     console.error("Error reading blog automation status:", error);
     return { available: false as const, error: "Automation tables missing (apply migrations 014 and 015)." };
   }
+}
+
+/** Most admin-started runs allowed in 24 hours (catching up missed slots, not bulk posting). */
+const MAX_ADMIN_RUNS_PER_DAY = 5;
+
+/**
+ * Starts one automated-blog run now (same pipeline and quality gate as the
+ * cron job, ignoring the 20-hour spacing). A run takes minutes, longer than
+ * Nginx's 60 s proxy timeout, so it runs after the response via `after()`;
+ * its result shows in the Blogs tab run list (blog_automation_runs).
+ */
+export async function runBlogAutomationNow(): Promise<{ success: boolean; error?: string }> {
+  await requireAuth();
+  try {
+    const pause = await getAutoBlogPause();
+    if (pause.paused) return { success: false, error: "Automated posting is paused. Resume it first." };
+    const running = await queryOne(
+      "SELECT id FROM blog_automation_runs WHERE status = 'running' AND started_at > now() - interval '15 minutes' LIMIT 1"
+    );
+    if (running) return { success: false, error: "A run is already in progress. Wait for it to finish." };
+    const today = await queryOne<{ n: string }>(
+      "SELECT count(*) AS n FROM blog_automation_runs WHERE trigger = 'admin' AND started_at > now() - interval '24 hours'"
+    );
+    if (Number(today?.n ?? 0) >= MAX_ADMIN_RUNS_PER_DAY) {
+      return { success: false, error: `At most ${MAX_ADMIN_RUNS_PER_DAY} manual runs a day. Try again tomorrow.` };
+    }
+  } catch (error) {
+    console.error("Error checking blog automation state:", error);
+    return { success: false, error: "Could not read the automation state (are migrations 014 and 015 applied?)." };
+  }
+
+  after(async () => {
+    try {
+      const result = await runAutoBlog({ trigger: "admin", force: true });
+      console.log("[admin/auto-blog]", result.status, result.reason ?? "");
+    } catch (err) {
+      console.error("[admin/auto-blog] run failed:", err);
+    }
+  });
+  return { success: true };
 }
 
 /**

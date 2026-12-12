@@ -29,6 +29,7 @@ import {
   submitToGoogleIndexingAction,
   getBlogAutomationStatus,
   setBlogAutomationPause,
+  runBlogAutomationNow,
 } from "./actions";
 import { STATIC_PROPERTIES, type StaticProperty } from "@/lib/data/properties";
 import {
@@ -420,6 +421,24 @@ export default function AdminDashboard({
       setAutomation(await getBlogAutomationStatus());
     } catch (err: unknown) {
       alert("Error updating automated posting: " + (err instanceof Error ? err.message : String(err)));
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRunAutomationNow = async () => {
+    if (!confirm("Write and publish one automated blog post now? It takes 2–4 minutes and goes live without review, like the scheduled posts.")) return;
+    setActionLoading(true);
+    try {
+      const result = await runBlogAutomationNow();
+      if (!result.success) {
+        alert(result.error);
+        return;
+      }
+      alert("Started. The post takes 2–4 minutes; its result appears in the run list below (reopen the Blogs tab to refresh).");
+      setTimeout(() => getBlogAutomationStatus().then(setAutomation).catch(() => {}), 4000);
+    } catch (err: unknown) {
+      alert("Error starting the run: " + (err instanceof Error ? err.message : String(err)));
     } finally {
       setActionLoading(false);
     }
@@ -2248,6 +2267,13 @@ export default function AdminDashboard({
                             </button>
                           ) : (
                             <>
+                              <button
+                                onClick={handleRunAutomationNow}
+                                disabled={actionLoading}
+                                className="border border-champagne-gold/40 text-champagne-gold text-[10px] uppercase tracking-wider font-semibold py-1.5 px-3 rounded-sm hover:border-champagne-gold transition-all cursor-pointer disabled:opacity-50"
+                              >
+                                Publish one post now
+                              </button>
                               <button
                                 onClick={() => handleSetAutomationPause(istDateFromNow(7))}
                                 disabled={actionLoading}
