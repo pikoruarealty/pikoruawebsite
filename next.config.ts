@@ -32,12 +32,14 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net https://www.clarity.ms https://scripts.clarity.ms",
+      // static.cloudflareinsights.com: Cloudflare Web Analytics, injected at the edge.
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://connect.facebook.net https://www.clarity.ms https://scripts.clarity.ms https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https: http:",
       "media-src 'self' https://cdn.sanity.io",
-      "connect-src 'self' https://api.sanity.io https://cdn.sanity.io https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://open.er-api.com https://www.clarity.ms https://*.clarity.ms",
+      // GA4 hosts per Google's CSP guide, incl. Google Signals (*.g.doubleclick.net, google.com/.co.in).
+      "connect-src 'self' https://api.sanity.io https://cdn.sanity.io https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.co.in https://cloudflareinsights.com https://open.er-api.com https://www.clarity.ms https://*.clarity.ms",
       "frame-src https://www.youtube.com https://youtube.com https://www.google.com https://maps.google.com",
       "frame-ancestors 'self'",
     ].join("; "),

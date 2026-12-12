@@ -447,6 +447,7 @@ export default function AdminDashboard({
       "Source",
       "Status",
       "Hot Lead",
+      "In CRM",
       "Budget",
       "Location Preference",
       "Category",
@@ -480,6 +481,7 @@ export default function AdminDashboard({
         lead.source || "",
         lead.status || "",
         lead.is_hot ? "YES" : "NO",
+        lead.crm_synced ? "YES" : "NO",
         lead.budget_band || "",
         lead.location || "",
         lead.category || "",
@@ -1904,6 +1906,13 @@ export default function AdminDashboard({
                               <span className="capitalize px-2 py-0.5 rounded-sm bg-white/5 border border-white/10 text-[10px]">
                                 {lead.source}
                               </span>
+                              {/* crm_synced: set when the CRM accepted the push or acked the pull. */}
+                              <div
+                                className={`mt-1.5 text-[10px] ${lead.crm_synced ? "text-emerald-400/80" : "text-amber-300/80"}`}
+                                title={lead.crm_synced ? "The CRM has received this lead" : "Not yet received by the CRM"}
+                              >
+                                {lead.crm_synced ? "CRM ✓" : "CRM: not yet"}
+                              </div>
                             </td>
                             <td className="p-4">
                               <div className="text-ivory/80 max-w-xs truncate">
