@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import {
   getNriGeoPage,
   getLandingProperties,
@@ -15,12 +14,15 @@ import {
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { getPriorityKeywordsForPath } from "@/lib/data/six-month-priority-keywords";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface NriGeoPageProps {
   params: Promise<{ slug: string; detail: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 /**
  * Generates static params for all /nri/[slug]/[detail] pages.
@@ -86,7 +88,7 @@ export default async function NriGeoLandingPage({ params }: NriGeoPageProps) {
 
   if (!page) notFound();
 
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const pageUrl = absoluteUrl(page.href);
   const countryLabel = getCountryLabel(country);
 

@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
 import { PRIVATE_CLIENT_PAGES, getPrivateClientPageByUrlSlug } from "@/lib/data/private-client-advisory";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import { getLandingProperties } from "@/lib/data/geo";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { BUSINESS_LANGUAGES, ENTITY_IDS, getAhmedabadAreaServedSchema } from "@/lib/entity-profile";
 import { getPriorityKeywordsForPath } from "@/lib/data/six-month-priority-keywords";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface PrivateClientPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return PRIVATE_CLIENT_PAGES.map((page) => ({ slug: page.href.replace("/private-client-advisory/", "") }));
@@ -42,7 +44,7 @@ export default async function PrivateClientPage({ params }: PrivateClientPagePro
   if (!page) notFound();
 
   const pageUrl = absoluteUrl(page.href);
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",

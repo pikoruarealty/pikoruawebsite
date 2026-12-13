@@ -32,10 +32,12 @@ export const PAGE_MERGES: Readonly<Record<string, string>> = {
   // ₹2.5–5.5 Cr.
   "/ahmedabad/3-bhk-luxury-flats": "/ahmedabad/luxury-flats/3-bhk",
   // Single-area /p/ filter pages that duplicated an area guide (2 Nov 2026).
-  // Held back: /p/iscon-ambli-road (ranks near its area page; revisit ~late
-  // Nov 2026 with fresh Search Console data), /p/ambli (no matching area page),
+  // Held back: /p/ambli (no matching area page),
   // /p/prahlad-nagar-garden (a sub-area), /p/drive-in-road (no area page).
   "/p/thaltej": "/locations/thaltej",
+  // 13 Dec 2026: 394 impressions / 0 clicks in 28 days, splitting "iscon ambli
+  // road" with the area page (480 / 4).
+  "/p/iscon-ambli-road": "/locations/iskon-ambli",
   "/p/bodakdev": "/locations/bodakdev",
   "/p/shilaj": "/locations/shilaj",
   "/p/vastrapur": "/locations/vastrapur",

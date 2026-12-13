@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import { NRI_MAIN_INDEX_PAGE, NRI_COUNTRY_INDEX_PAGES } from "@/lib/data/nri-index-pages";
 import { getLandingProperties } from "@/lib/data/geo";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { ENTITY_IDS, getNriAdvisoryServiceSchema } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { getPublicListings } from "@/lib/db/queries";
 
 export const metadata: Metadata = createMetadata({
   title: NRI_MAIN_INDEX_PAGE.title,
@@ -22,7 +22,7 @@ export const metadata: Metadata = createMetadata({
 
 export default async function NriIndexPage() {
   const page = NRI_MAIN_INDEX_PAGE;
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const { rates, isLive } = await getExchangeRates();
   const pageUrl = absoluteUrl(page.href);
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import {
   PROPERTY_TYPE_LANDING_PAGES,
   getLandingProperties,
@@ -10,12 +9,15 @@ import {
 import { getKeywordClusterTermsForSlug } from "@/lib/data/keyword-clusters";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface PropertyTypePageProps {
   params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return PROPERTY_TYPE_LANDING_PAGES.map((page) => ({ slug: page.slug }));
@@ -53,7 +55,7 @@ export default async function PropertyTypeLandingPage({ params }: PropertyTypePa
     permanentRedirect(page.href);
   }
 
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const pageUrl = absoluteUrl(page.href);
   const collectionPageSchema = {
     "@context": "https://schema.org",

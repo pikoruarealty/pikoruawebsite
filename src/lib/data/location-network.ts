@@ -90,6 +90,9 @@ const PROFILES: LocationProfile[] = [
   {
     slug: "iskon-ambli",
     label: "Iskon–Ambli Road",
+    // Most people search "Iscon"; the page covers both spellings (13 Dec 2026).
+    seoTitle: "Iscon–Ambli Road, Ahmedabad: Area Guide & Home Prices",
+    seoDescription: "Iscon–Ambli Road (also Iskon–Ambli), Ahmedabad: large 4 and 5 BHK homes, duplexes and penthouses at about ₹8,000–15,000+ per sq.ft., and homes for sale.",
     seoH1: "Luxury Property on Iskon–Ambli Road",
     group: "Established luxury area",
     positioning: "A tower-led ultra-luxury corridor suited to buyers seeking very large floor plates, newer specifications and proximity to western Ahmedabad's premium social circuit.",
@@ -841,3 +844,22 @@ export const LUXURY_LIVING_AREAS = PROFILES.map((profile) => ({
   schoolsAndHospitals: profile.schoolsAndHospitals,
   businessConnectivity: profile.businessConnectivity,
 }));
+
+export interface AreaPriceBand {
+  label: string;
+  href: string;
+  /** Indicative rupees per sq.ft., from the profile's `range`. */
+  min: number;
+  max: number;
+}
+
+/** Indicative flat prices for the given areas, read from the same `range` text their guides show. */
+export function getAreaPriceBands(slugs: string[]): AreaPriceBand[] {
+  return slugs.map((slug) => {
+    const profile = PROFILES.find((p) => p.slug === slug);
+    const band = profile?.range.match(/₹([\d,]+)–₹([\d,]+)\+? per sq\.ft\./);
+    if (!profile || !band) throw new Error(`No per-sq.ft. price band for area "${slug}"`);
+    const toNumber = (v: string) => Number(v.replace(/,/g, ""));
+    return { label: profile.label, href: `/locations/${slug}`, min: toNumber(band[1]), max: toNumber(band[2]) };
+  });
+}

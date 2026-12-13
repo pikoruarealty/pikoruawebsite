@@ -17,6 +17,11 @@
  */
 
 import type { GeoLandingPage } from "@/lib/data/geo";
+import { getAreaPriceBands } from "@/lib/data/location-network";
+
+const inCrore = (rupees: number) => (rupees / 10_000_000).toFixed(1);
+/** The size the 3 BHK price table works out, in sq.ft. */
+const THREE_BHK_SIZE = 2_000;
 
 // ─── Hero image shortcuts (reuse from existing properties) ───────────────────
 const HERO = {
@@ -597,23 +602,59 @@ export const AHMEDABAD_FILTER_PAGES: GeoLandingPage[] = [
     href: "/ahmedabad/luxury-flats/3-bhk",
     label: "3 BHK Luxury Flats Ahmedabad",
     eyebrow: "Ahmedabad · 3 BHK Luxury",
-    title: "3 BHK Luxury Flats & Apartments in Ahmedabad: Prices",
+    // 13 Dec 2026: prices are worked out from the area guides' own bands. The
+    // old "₹2.5–5.5 Cr" had no source and contradicted those bands.
+    title: "3 BHK Luxury Flats in Ahmedabad: Prices by Area (2026)",
     h1: "3 BHK Luxury Flats in Ahmedabad",
-    description: "Curated 3 BHK luxury flats in Ahmedabad — premium 1,800–2,800 sq.ft. apartments with private balconies, clubhouse amenities & verified RERA compliance.",
+    description: "What a 2,000 sq.ft. 3 BHK luxury flat costs in Ahmedabad: about ₹1.8–3.0 Cr on Sindhu Bhavan Road, ₹1.4–2.5 Cr in Thaltej. Compare prices in 9 areas.",
     heroImage: HERO.maruti,
     categories: ["apartment"],
+    bhkFirst: 3,
+    collectionHeading: "Homes We Can Show You",
     matchKeywords: ["3 bhk", "3bhk", "3 bedroom", "three bhk luxury flat"],
     seoKeywords: ["3 bhk luxury flat Ahmedabad", "3 bhk flat Ahmedabad", "3 bhk luxury apartment Ahmedabad"],
     relatedSlugs: ["ahmedabad-luxury-flats-2-bhk", "ahmedabad-luxury-flats-4-bhk", "ahmedabad-luxury-flats", "iskon-ambli", "sindhu-bhavan"],
     collectionHref: "/properties?category=apartment",
-    intro: "3 BHK luxury flats are the most transacted format in Ahmedabad's premium residential market — balancing spaciousness (typically 1,800–2,800 sq.ft.) with manageable price points (₹2.5–5 Cr) across prime western corridors.",
-    marketSignals: ["3 BHK luxury flats have the broadest buyer depth in Ahmedabad — ideal for both family self-use and investor exit liquidity.", "Strong rental demand from corporate professionals and NRI family members visiting Ahmedabad for extended stays."],
-    idealFor: ["HNI families seeking a spacious primary or secondary Ahmedabad residence.", "NRIs wanting a comfortable India home that can be rented when unoccupied.", "Investors seeking the most liquid luxury residential format for future resale."],
+    intro: "A luxury 3 BHK in western Ahmedabad is usually 1,800–2,800 sq.ft. Price depends mostly on the area and the age of the building, so compare areas first and flats second.",
+    priceTable: {
+      heading: "3 BHK Prices by Area",
+      intro: `What a ${THREE_BHK_SIZE.toLocaleString("en-IN")} sq.ft. 3 BHK works out to at each area's indicative rate (July 2026). These are asking-price guides, not quotes: new towers, high floors and larger flats cost more. Parking, club, stamp duty and registration are extra.`,
+      columns: ["Area", "Indicative rate per sq.ft.", "2,000 sq.ft. 3 BHK"],
+      rows: getAreaPriceBands([
+        "sindhu-bhavan",
+        "iskon-ambli",
+        "bodakdev",
+        "vastrapur",
+        "thaltej",
+        "prahlad-nagar",
+        "satellite",
+        "science-city",
+        "shela",
+      ]).map((area) => ({
+        href: area.href,
+        cells: [
+          area.label,
+          `₹${area.min.toLocaleString("en-IN")}–${area.max.toLocaleString("en-IN")}+`,
+          `₹${inCrore(area.min * THREE_BHK_SIZE)}–${inCrore(area.max * THREE_BHK_SIZE)} Cr`,
+        ],
+      })),
+    },
+    marketSignals: ["At the same size, a 3 BHK on Sindhu Bhavan Road can cost nearly twice as much as one in Shela.", "Many new luxury towers on Iskon-Ambli Road and Sindhu Bhavan Road start at 4 BHK, so 3 BHK choice there is limited."],
+    idealFor: ["Families who want a premium address without paying for a fourth bedroom.", "NRIs who want a manageable home for visits or for parents.", "Buyers comparing a newer 3 BHK with an older, larger flat in the same area."],
     faqs: [
-      { question: "What is the price of a 3 BHK luxury flat in Ahmedabad?", answer: "3 BHK luxury flats in Ahmedabad are priced between ₹2.5 Cr and ₹5.5 Cr depending on corridor, floor, and specification. Iscon Ambli Road and Sindhu Bhavan Road command the highest per sq.ft. pricing; SG Highway and Thaltej offer strong value." },
-      { question: "Which areas have the best 3 BHK luxury flats in Ahmedabad?", answer: "Iscon Ambli Road, Sindhu Bhavan Road, Thaltej, and SG Highway are the primary corridors for luxury 3 BHK flats in Ahmedabad. Each offers different lifestyle access, pricing, and resale depth." },
+      { question: "What is the price of a 3 BHK luxury flat in Ahmedabad?", answer: "At July 2026 indicative rates, a 2,000 sq.ft. 3 BHK works out to about ₹1.8–3.0 Cr on Sindhu Bhavan Road, ₹1.6–3.0 Cr on Iskon–Ambli Road, ₹1.4–2.5 Cr in Thaltej and ₹1.0–1.7 Cr in Shela. Newer towers, high floors and flats above 2,000 sq.ft. cost more." },
+      { question: "Which areas have 3 BHK luxury flats in Ahmedabad?", answer: "Satellite, Prahlad Nagar, Vastrapur, Bodakdev, Thaltej, Science City and Shela all have 3 BHK flats. On Iskon–Ambli Road and Sindhu Bhavan Road most new luxury supply is 4 and 5 BHK, so a 3 BHK there is often a resale home." },
+      { question: "How big is a luxury 3 BHK flat in Ahmedabad?", answer: "Usually 1,800–2,800 sq.ft. Ask whether that figure is carpet area or super built-up area: the usable carpet area is smaller, and it is the right number for comparing two flats." },
+      { question: "Should I buy a 3 BHK or a 4 BHK?", answer: "Choose a 3 BHK if the fourth room would stay empty most of the year, and put the saving into a better area or a newer building. Choose a 4 BHK if parents live with you, you work from home or you host guests often." },
     ],
-    bodyContent: ["### The 3 BHK Luxury Segment", "The 3 BHK luxury segment is the deepest and most liquid part of Ahmedabad's premium residential market. At 1,800–2,800 sq.ft. with specifications including private balconies, clubhouse access, and quality construction, these homes appeal to a broad buyer pool — from young families and corporate professionals to NRI buyers seeking a manageable, premium India base. Resale liquidity is the highest of any luxury format in the city."],
+    bodyContent: [
+      "### What Makes a 3 BHK a Luxury Flat",
+      "Size alone does not. Look for a proper foyer, a living and dining space that is not used as a corridor, a separate utility area, two covered parking spaces, few flats per floor and enough lifts for the number of homes. A well-planned 1,900 sq.ft. flat can live better than a careless 2,400 sq.ft. one.",
+      "### New Tower or Resale?",
+      "A new 3 BHK usually gives newer lifts, parking and amenities, but you wait for possession and pay GST while it is under construction. A resale flat in Satellite, Bodakdev or Vastrapur lets you inspect the actual home, light and neighbours, and often gives more carpet area for the price. Ask about the age of the building, pending repairs and any redevelopment talks.",
+      "### Check Before You Pay a Token",
+      "Compare carpet area, not super built-up area. Check the GujRERA registration of any under-construction project on gujrera.gujarat.gov.in, the number and type of parking spaces, the monthly maintenance, and all charges on top of the base price. Have your advocate read the title papers before you sign.",
+    ],
   },
   {
     kind: "property-type",

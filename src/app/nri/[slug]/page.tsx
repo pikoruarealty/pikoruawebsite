@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import {
   NRI_LANDING_PAGES,
   getLandingProperties,
@@ -12,12 +11,15 @@ import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/se
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { getKeywordClusterTermsForSlug } from "@/lib/data/keyword-clusters";
 import { getPriorityKeywordsForPath } from "@/lib/data/six-month-priority-keywords";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface NriPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return NRI_LANDING_PAGES.map((page) => ({ slug: page.slug }));
@@ -57,7 +59,7 @@ export default async function NriLandingPage({ params }: NriPageProps) {
     permanentRedirect(page.href);
   }
 
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const pageUrl = absoluteUrl(page.href);
 
   const serviceSchema = getNriAdvisoryServiceSchema({

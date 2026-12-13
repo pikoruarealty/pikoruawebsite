@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import {
   type GeoLandingPage,
   getLandingProperties,
@@ -18,12 +17,15 @@ import {
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { getPriorityKeywordsForPath } from "@/lib/data/six-month-priority-keywords";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface RootLandingPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return getRootLandingPages().map((page) => ({ slug: page.href.slice(1) }));
@@ -156,7 +158,7 @@ export default async function RootLandingPage({ params }: RootLandingPageProps) 
     notFound();
   }
 
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const pageUrl = absoluteUrl(page.href);
   const serviceSchema = getServiceSchema(page, pageUrl);
 

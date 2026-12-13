@@ -143,6 +143,16 @@ export const getSupabaseProperties = cache(async function getSupabaseProperties(
   }
 });
 
+/**
+ * The listings as management last saved them in /admin, for any page that shows
+ * property cards. STATIC_PROPERTIES is only the fallback when the database
+ * can't be read: its sizes and area names are older and differ from /admin.
+ */
+export const getPublicListings = cache(async function getPublicListings(): Promise<StaticProperty[]> {
+  const listings = await getSupabaseProperties({ onlyActive: true });
+  return listings.length > 0 ? listings : STATIC_PROPERTIES;
+});
+
 export const getSupabaseFeaturedProperties = cache(async function getSupabaseFeaturedProperties(): Promise<StaticProperty[]> {
   try {
     const rows = await query(

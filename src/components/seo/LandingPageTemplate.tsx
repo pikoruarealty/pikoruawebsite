@@ -13,6 +13,7 @@ import { env } from "@/lib/env";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 import { InlineEnquirySection } from "@/components/contact/InlineEnquirySection";
 import { PriceListButton } from "./PriceListButton";
+import { buildListingTable, FactTable } from "./FactTable";
 import { ArrowRight, PhoneCall, MapPin, ShieldCheck, Landmark, FileText, CheckCircle2 } from "lucide-react";
 import { NriCurrencyConverter } from "./NriCurrencyConverter";
 import { BuyingFromAbroad } from "./BuyingFromAbroad";
@@ -327,6 +328,11 @@ export function LandingPageTemplate({
             </div>
           </div>
         </section>
+
+        {page.listingTable && (
+          <FactTable id="listing-table-heading" table={buildListingTable(page.listingTable, properties)} />
+        )}
+        {page.priceTable && <FactTable id="price-table-heading" table={page.priceTable} />}
 
         <section className="py-20 lg:py-28 border-b border-white/[0.06]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:items-center">

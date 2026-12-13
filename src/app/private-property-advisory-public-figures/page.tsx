@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
 import { PUBLIC_FIGURES_ADVISORY_PAGE as page } from "@/lib/data/private-client-advisory";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import { getLandingProperties } from "@/lib/data/geo";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { BUSINESS_LANGUAGES, ENTITY_IDS, getAhmedabadAreaServedSchema } from "@/lib/entity-profile";
+import { getPublicListings } from "@/lib/db/queries";
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = createMetadata({
   title: page.title,
@@ -14,9 +16,9 @@ export const metadata: Metadata = createMetadata({
   keywords: [page.label, ...(page.seoKeywords ?? [])],
 });
 
-export default function PublicFiguresPropertyAdvisoryPage() {
+export default async function PublicFiguresPropertyAdvisoryPage() {
   const pageUrl = absoluteUrl(page.href);
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",

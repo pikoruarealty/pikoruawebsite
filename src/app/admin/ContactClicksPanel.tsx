@@ -30,6 +30,7 @@ function countryName(code: string | null): string {
 const PLACEMENT_LABEL: Record<string, string> = {
   price_list_top: "Price list button, top of page",
   price_list_listings: "Price list button, under the listings",
+  jantri_help: "Jantri help button",
   floating_button: "Floating WhatsApp button",
   form_error: "WhatsApp link after a form failed",
   header: "Header",

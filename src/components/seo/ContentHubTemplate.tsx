@@ -14,6 +14,7 @@ import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import type { ContentHubPage } from "@/lib/data/content-hubs";
 import { parseComboSegments } from "@/lib/data/seo-dimensions";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { env } from "@/lib/env";
 import {
   ArrowRight,
@@ -198,6 +199,26 @@ export function ContentHubTemplate({ page, relatedPages, moreGuides = [] }: Cont
               ))}
             </ul>
           </div>
+
+          {/* ─── WhatsApp help ─── */}
+          {page.whatsappHelp && (
+            <div className="flex flex-col gap-6 rounded-sm border border-champagne-gold/25 bg-soft-black/50 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+              <div className="max-w-xl">
+                <h2 className="font-display text-xl font-light text-ivory sm:text-2xl">{page.whatsappHelp.heading}</h2>
+                <p className="mt-3 font-sans text-sm leading-relaxed text-ivory/65">{page.whatsappHelp.body}</p>
+              </div>
+              <a
+                href={buildWhatsAppUrl(env.WHATSAPP_NUMBER, page.whatsappHelp.message)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-contact-placement={page.whatsappHelp.placement}
+                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2.5 rounded-sm border border-champagne-gold/40 px-6 py-3 font-sans text-[11px] uppercase tracking-[0.13em] text-ivory transition-colors duration-200 hover:border-champagne-gold hover:bg-champagne-gold/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+              >
+                <WhatsAppIcon className="h-[18px] w-[18px] shrink-0 text-whatsapp" />
+                {page.whatsappHelp.button}
+              </a>
+            </div>
+          )}
 
           {/* ─── Side-by-Side Comparison Table ─── */}
           {page.comparisonTable && page.comparisonTable.length > 0 && (

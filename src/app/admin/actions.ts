@@ -176,6 +176,28 @@ async function autoGeneratePropertySeo(property: any) {
   return null;
 }
 
+/** Pages that show listing cards read them from the database: refresh them all after a change. */
+function revalidateListingPages() {
+  revalidatePath("/");
+  revalidatePath("/properties");
+  revalidatePath("/nri");
+  revalidatePath("/private-property-advisory-public-figures");
+  for (const route of [
+    "/[slug]",
+    "/locations/[slug]",
+    "/property-types/[slug]",
+    "/ahmedabad/[type]",
+    "/ahmedabad/[type]/[filter]",
+    "/ahmedabad/locations/[location]/[type]",
+    "/nri/[slug]",
+    "/nri/[slug]/[detail]",
+    "/private-client-advisory/[slug]",
+    "/p/[...combo]",
+  ]) {
+    revalidatePath(route, "page");
+  }
+}
+
 /**
  * Creates or updates a property in the database.
  */
@@ -228,7 +250,7 @@ export async function createOrUpdateProperty(property: any) {
   }
 
   // Revalidate frontend caches
-  revalidatePath("/properties");
+  revalidateListingPages();
   revalidatePath(`/properties/${property.slug}`);
   revalidateSitemap("properties");
 
@@ -273,7 +295,7 @@ export async function deleteProperty(id: string, slug: string) {
   }
 
   // Revalidate frontend caches
-  revalidatePath("/properties");
+  revalidateListingPages();
   revalidatePath(`/properties/${slug}`);
   revalidateSitemap("properties");
 

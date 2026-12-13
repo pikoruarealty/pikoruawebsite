@@ -51,6 +51,15 @@ export interface ContentHubPage {
   heroImage: string;
   /** 3 key expert takeaways — shown in the summary card */
   keyTakeaways: string[];
+  /** A WhatsApp offer of help under the takeaways, for guides readers act on. */
+  whatsappHelp?: {
+    heading: string;
+    body: string;
+    button: string;
+    message: string;
+    /** Names the button in /admin → Calls & WhatsApp. */
+    placement: string;
+  };
   sections: ContentSection[];
   /** Only for /compare pages */
   comparisonTable?: ComparisonRow[];
@@ -145,7 +154,7 @@ export const COMPARISON_PAGES: ContentHubPage[] = [
       { question: "Are Sindhu Bhavan Road and Iscon Ambli Road close to each other?", answer: "Yes. Both are in western Ahmedabad near SG Highway, and both are close to Karnavati Club and Rajpath Club, so many buyers shortlist homes on both roads." },
       { question: "Which road is better for NRI buyers?", answer: "Both suit NRIs. Sindhu Bhavan Road's name is widely recognised and supports resale. Iscon Ambli Road offers newer buildings with large amenity programmes. For buying from abroad, the developer's delivery record and the building's management usually matter more than the road." },
     ],
-    relatedListingHrefs: ["/p/iscon-ambli-road", "/p/iscon-ambli-road/luxury-flats/4-bhk"],
+    relatedListingHrefs: ["/p/iscon-ambli-road/luxury-flats/4-bhk"],
     relatedHubSlugs: ["sg-highway-vs-iscon-ambli-road", "thaltej-vs-bodakdev-investment", "luxury-flats-vs-villas-ahmedabad"],
     marketSignals: ["Sindhu Bhavan Road: indicatively ₹9,000–₹15,000+ per sq.ft.", "Iscon Ambli Road: indicatively ₹8,000–₹15,000+ per sq.ft.", "Both roads: mainly large 4 and 5 BHK homes, penthouses and duplexes."],
     publishedAt: "2026-11-07",
@@ -1193,6 +1202,13 @@ export const EDUCATION_PAGES: ContentHubPage[] = [
       "The statement currently published on GARVI is the Annual Statement of Rate - 2023, revised under a Revenue Department resolution dated 13 April 2023. Reports since 2024 have described a proposed further revision, so confirm on GARVI whether a newer statement has been notified before you rely on any figure.",
       "Jantri is a government reference value, not a market price. A property's agreed price can be above or below it; stamp duty and registration are worked out under the Gujarat rules and the official jantri guidelines, so ask your advocate or the registration office to confirm the amount for your deal.",
     ],
+    whatsappHelp: {
+      heading: "Need help finding your jantri rate?",
+      body: "Send us the area and, if you have it, the survey or final plot number. Our team will help you look it up on the official GARVI portal, usually within a few hours. If you are buying or selling, tell us and we can also share current asking prices nearby.",
+      button: "Get jantri help on WhatsApp",
+      message: "Hi PIKORUA Realty, please help me check a jantri rate.\nArea: \nSurvey or final plot number (if known): \nI am buying / selling / just checking: \n(Page: Jantri Rates)",
+      placement: "jantri_help",
+    },
     sections: [
       {
         heading: "What jantri means",

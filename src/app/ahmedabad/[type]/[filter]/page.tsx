@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LandingPageTemplate } from "@/components/seo/LandingPageTemplate";
-import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import {
   getAhmedabadTypePage,
   getLandingProperties,
@@ -16,12 +15,15 @@ import {
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { mergedHref } from "@/lib/data/page-merges";
+import { getPublicListings } from "@/lib/db/queries";
 
 interface AhmedabadFilterPageProps {
   params: Promise<{ type: string; filter: string }>;
 }
 
 export const dynamicParams = false;
+// Picks up listing changes daily; saving a property in /admin refreshes it at once.
+export const revalidate = 86400;
 
 /**
  * Generates static params for /ahmedabad/[type]/[filter] pages.
@@ -101,7 +103,7 @@ export default async function AhmedabadFilterPage({ params }: AhmedabadFilterPag
 
   if (!page) notFound();
 
-  const properties = getLandingProperties(page, STATIC_PROPERTIES);
+  const properties = getLandingProperties(page, await getPublicListings());
   const pageUrl = absoluteUrl(page.href);
   const serviceSchema = getServiceSchema(page, pageUrl);
 

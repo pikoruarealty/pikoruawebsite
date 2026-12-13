@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { STATIC_PROPERTIES } from "@/lib/data/properties";
+import { getPublicListings } from "@/lib/db/queries";
 import {
   parseComboSegments,
   buildComboHref,
@@ -139,7 +140,13 @@ export default async function ComboPage({ params }: ComboPageProps) {
   if (!parsed) notFound();
 
   const page = generateComboPage(parsed);
+  // Whether the page is indexable stays decided by the fixed list that the
+  // sitemap uses (combo-indexable.ts); the cards show what /admin says today.
   const properties = matchComboProperties(parsed, STATIC_PROPERTIES);
+  const listings = await getPublicListings();
+  const liveMatches = matchComboProperties(parsed, listings);
+  const shownProperties =
+    liveMatches.length > 0 ? liveMatches : properties.flatMap((p) => listings.find((l) => l.slug === p.slug) ?? []);
   // Link only to combo pages that are indexable (see combo-indexable.ts).
   const relatedLinks = filterLinkableClusters(getRelatedCombos(parsed));
   const linkableParentHrefs = indexableParentComboHrefs(page.href);
@@ -167,7 +174,7 @@ export default async function ComboPage({ params }: ComboPageProps) {
       />
       <ProgrammaticPageTemplate
         page={page}
-        properties={properties}
+        properties={shownProperties}
         relatedLinks={relatedLinks}
         linkableParentHrefs={linkableParentHrefs}
       />

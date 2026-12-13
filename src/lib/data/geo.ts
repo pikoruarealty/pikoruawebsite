@@ -3,6 +3,7 @@ import type { LocationSlug, ResidentialCategory } from "@/types";
 import { isRenderableGeoPage } from "@/lib/data/public-routes";
 import type { StaticProperty } from "@/lib/data/properties";
 import { propertyMatchesCategoryIntent } from "@/lib/propertyFilters";
+import { parseBhkCounts } from "@/lib/data/combo-matching";
 import { ALL_AHMEDABAD_SEO_PAGES, AHMEDABAD_TYPE_PAGES, AHMEDABAD_FILTER_PAGES, AHMEDABAD_LONGTAIL_PAGES } from "@/lib/data/ahmedabad-seo-pages";
 import { NRI_GEO_PAGES } from "@/lib/data/nri-geo-pages";
 import { AHMEDABAD_LOCATION_PAGES } from "@/lib/data/ahmedabad-location-pages";
@@ -50,6 +51,14 @@ export interface LocationMarketGuide {
   mapQuery?: string;
 }
 
+/** The first column may link to another page. */
+export interface FactTableData {
+  heading: string;
+  intro: string;
+  columns: string[];
+  rows: { cells: string[]; href?: string }[];
+}
+
 export interface GeoLandingPage {
   kind: LandingPageKind;
   slug: string;
@@ -90,6 +99,12 @@ export interface GeoLandingPage {
    * cause false-positive property matches if placed in matchKeywords.
    */
   seoKeywords?: string[];
+  /** A fixed table near the top of the page, e.g. indicative prices by area. */
+  priceTable?: FactTableData;
+  /** Lists this page's homes (size, status, price) in a table filled from /admin. */
+  listingTable?: { heading: string; intro: string };
+  /** Cards for homes with this many bedrooms come first. */
+  bhkFirst?: number;
   /** Heading of the property cards section; "Matching Residences" unless set. */
   collectionHeading?: string;
   relatedSlugs?: string[];
@@ -1399,7 +1414,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
           "Yes. Sindhu Bhavan Road is one of Ahmedabad's main luxury corridors, with large 4 and 5 BHK apartments, penthouses and duplexes. Indicative asking prices are about ₹9,000–₹15,000+ per sq.ft. (July 2026); PIKORUA's Sindhu Bhavan Road area guide compares it with nearby areas.",
       },
     ],
-    relatedSlugs: ["luxury-real-estate-ahmedabad", "luxury-4bhk-ahmedabad", "luxury-5bhk-ahmedabad", "penthouses-duplexes-ahmedabad", "iskon-ambli", "sindhu-bhavan", "sg-highway"],
+    relatedSlugs: ["luxury-real-estate-ahmedabad", "ahmedabad-luxury-flats-3-bhk", "luxury-4bhk-ahmedabad", "luxury-5bhk-ahmedabad", "penthouses-duplexes-ahmedabad", "iskon-ambli", "sindhu-bhavan", "sg-highway"],
     bodyContent: [
       "### What Defines a Truly Luxury Apartment in Ahmedabad",
       "The definition of 'luxury apartment' in Ahmedabad has shifted materially over the past five years. Size alone is no longer sufficient. The strongest residences now compete on a different set of criteria: fewer apartments per floor (the best buildings have 2–4 per floor), private or semi-private lift lobbies, double-height living volumes with ceiling heights above 12 feet, wrap-around sundecks of 400–800 sq.ft., and clubhouse programming that includes sky-level pools, screening rooms, and professional-grade gyms. Buildings that were considered premium in 2018 may not qualify as true luxury by 2026 buyer standards.",
@@ -1964,7 +1979,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
           "A luxury 4 BHK in Ahmedabad typically runs 3,000–4,500 sq.ft. and prices between ₹3.5 Crore and ₹8 Crore depending on corridor, floor, and building specification. Iscon Ambli Road and Sindhu Bhavan Road command the upper end of this range; Thaltej and Vastrapur offer comparable layouts at a lower entry price.",
       },
     ],
-    relatedSlugs: ["luxury-real-estate-ahmedabad", "luxury-5bhk-ahmedabad", "luxury-apartments-ahmedabad", "iskon-ambli", "sindhu-bhavan"],
+    relatedSlugs: ["luxury-real-estate-ahmedabad", "ahmedabad-luxury-flats-3-bhk", "luxury-5bhk-ahmedabad", "luxury-apartments-ahmedabad", "iskon-ambli", "sindhu-bhavan"],
     bodyContent: [
       "### Why 4 BHK Is a High-Intent Search",
       "A luxury 4 BHK search usually comes from a buyer with a defined family requirement. The buyer is not browsing generic property inventory; they are comparing usable space, bedroom count, location, parking, staff access, and amenity quality against a real move-in or investment timeline. This is the single most searched configuration in Ahmedabad's luxury segment, because it is the format most large families actually need rather than aspire to.",
@@ -2052,10 +2067,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/penthouses-ahmedabad",
     label: "Penthouses And Duplexes",
     eyebrow: "Property Type",
-    title: "Penthouses in Ahmedabad: Duplex & Sky Villas for Sale",
+    title: "Penthouses in Ahmedabad for Sale: Sizes & Prices (2026)",
     h1: "Penthouses and Duplex Homes in Ahmedabad",
     description:
-      "Penthouses for sale in Ahmedabad on Iscon-Ambli, Sindhu Bhavan Road, Thaltej and SG Highway: current homes, terrace and privacy checks, private viewings.",
+      "Penthouses and duplexes for sale on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej: 3,200–15,500 sq.ft., priced listings from ₹5.5 Cr to ₹15 Cr.",
     heroImage: "/properties/ikebana/ikebana1.png",
     categories: ["penthouse", "duplex"],
     matchKeywords: ["penthouse", "penthouses", "duplex", "duplex penthouse", "triplex penthouse", "sky villa"],
@@ -2072,6 +2087,11 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     ],
     intro:
       "Penthouses and duplex residences sit at the top end of Ahmedabad's vertical luxury market. The best opportunities are judged by privacy, ceiling height, terrace utility, view corridor, and building quality.",
+    listingTable: {
+      heading: "Penthouses and Duplexes for Sale Now",
+      intro:
+        "Buildings we currently list that have penthouse or duplex homes. Sizes and prices cover all the homes offered in that building, so ask us for the price of a specific unit.",
+    },
     marketSignals: [
       "Many of the strongest penthouse and duplex options are held privately or released selectively.",
       "The premium is justified when the layout solves privacy, entertainment, and multi-generational living needs.",
@@ -2099,9 +2119,9 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
           "Premium penthouses in Ahmedabad are available on Iskon-Ambli Road, Sindhu Bhavan Road, and select Thaltej towers. Most top-tier penthouse inventory is not listed publicly — PIKORUA Realty provides access to private and off-market penthouse opportunities across all three corridors.",
       },
       {
-        question: "What is the price of a luxury duplex in Ahmedabad?",
+        question: "What is the price of a penthouse or duplex in Ahmedabad?",
         answer:
-          "Luxury duplex homes in Ahmedabad typically price between ₹4 Crore and ₹12 Crore depending on size, location, and specification. The most in-demand duplexes are in Iskon-Ambli Road towers, where 4,000–6,000 sq.ft. duplexes with private terraces trade at ₹6 Crore to ₹12 Crore.",
+          "It depends on the building, size and terrace. Among the homes we list with a price (December 2026), a Sindhu Bhavan Road building with 4 and 5 BHK homes and penthouses of 5,200–7,500 sq.ft. is ₹6.20–9.50 Cr, another with penthouses and duplexes of 7,300–15,500 sq.ft. is ₹10.50–15 Cr, and 4 and 5 BHK duplexes of 5,700–7,500 sq.ft. on Iskon-Ambli Road are ₹5.50–8.25 Cr. Others are priced on request.",
       },
       {
         question: "Is every penthouse in Ahmedabad an ultra luxury property?",
@@ -2126,7 +2146,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### Penthouse vs. Duplex: What to Choose",
       "Penthouses suit buyers who want seamless single-floor flow — no internal staircase, no split between social and private zones, all spaces on one level connected by an uninterrupted visual axis. Duplexes suit buyers who want explicit physical separation between zones — entertainment and guest quarters on one level, family bedrooms on another. For multi-generational families or buyers who frequently host guests, a well-designed duplex can offer superior privacy management. For couples or compact families who value spatial continuity, a penthouse is the stronger choice. PIKORUA Realty's advisory process aligns the format recommendation to the specific family configuration.",
       "### Pricing in Ahmedabad's Penthouse Market",
-      "Top-tier penthouses in Ahmedabad transact between ₹8 Crore and ₹25 Crore depending on corridor, floor height, terrace size, and specification. Signature penthouses on Iskon-Ambli Road and Sindhu Bhavan Road have achieved prices above ₹20 Crore. Duplex homes of 3,500–6,000 sq.ft. typically trade at ₹5 Crore to ₹15 Crore. The key price determinants are terrace rights (legally documented versus informally assumed), private pool rights, building quality, and the existence of fewer than 3 other residences sharing the top two floors.",
+      "Homes we currently list with a price run from ₹5.50 Cr for duplexes on Iskon-Ambli Road to ₹15 Cr for the largest penthouse and duplex homes on Sindhu Bhavan Road (December 2026). What moves the price most is the terrace (how big it is and whether exclusive use is written into the sale deed), a private pool, the floor and view, how many homes share the top floors, and whether the building is ready or still under construction. Compare two penthouses on carpet area and terrace area separately: a single price per sq.ft. that mixes the two hides what you are paying for.",
       "### Penthouses by Area",
       "Penthouse and duplex supply in Ahmedabad is concentrated in four western areas. Iskon–Ambli Road has the newest towers, with large 4 and 5 BHK residences, duplexes, penthouses and sky villas (indicatively ₹8,000–₹15,000+ per sq.ft.). Sindhu Bhavan Road pairs penthouses and duplexes with Ahmedabad's main luxury high street (₹9,000–₹15,000+ per sq.ft.). Thaltej offers penthouses and duplexes at a lower entry point (₹7,000–₹12,500+ per sq.ft.), and Vaishno Devi has penthouses alongside larger integrated gated developments (₹5,500–₹10,000+ per sq.ft.). These are each area's editorial asking-price guide bands as of July 2026, not penthouse quotes: top floors, terraces and low-density buildings often sit above them. Each area guide compares schools, access and buyer fit in more detail.",
       "### What to Check Before Buying a Penthouse",
@@ -2323,10 +2343,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/luxury-plots-ahmedabad",
     label: "Luxury Plots",
     eyebrow: "Property Type",
-    title: "Luxury & Villa Plots in Ahmedabad",
-    h1: "Luxury Plots in Ahmedabad",
+    title: "Residential Plots in Ahmedabad: Shilaj & Vaishno Devi",
+    h1: "Residential Plots in Ahmedabad",
     description:
-      "Advisory on luxury plots in Ahmedabad, premium residential land, NA-title checks, zoning, and western corridor opportunities.",
+      "Premium residential plots for sale in Shilaj (1,100–2,000 sq.yd.) and Vaishno Devi (700–2,500 sq.yd.). Ask for prices and see what to check first.",
     heroImage: "/properties/kalrav-alpines/kalrav-alpines-1.jpg",
     categories: ["plot"],
     matchKeywords: ["plot", "plots", "land", "luxury plot", "residential plot", "premium land"],
@@ -2341,6 +2361,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     ],
     intro:
       "Premium residential plots require more diligence than finished homes. The right parcel should balance title strength, access, permissible use, neighborhood maturity, infrastructure, and long-term family or investment plans.",
+    listingTable: {
+      heading: "Plots for Sale Now",
+      intro: "Plot sizes we currently list. Prices depend on the plot number, road width and corner position, so we share them on request.",
+    },
     marketSignals: [
       "Shilaj and Vaishno Devi remain relevant for larger plotted residential opportunities.",
       "Micro-location differences can materially change livability and exit value.",
@@ -2365,7 +2389,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       {
         question: "Where can I find a luxury plot for sale in Ahmedabad?",
         answer:
-          "Luxury residential plots for sale in Ahmedabad are available in Shilaj, Vaishno Devi, and selected Bopal-Ambli pockets. Premium 400–1,000 sq.yd. plots with NA permissions and road access typically price from ₹2 Crore to ₹8 Crore depending on location and specification. PIKORUA Realty advises on plot purchases including full legal and development diligence.",
+          "We currently list plots of 1,100–2,000 sq.yd. in Shilaj and 700–2,500 sq.yd. in Vaishno Devi (December 2026), priced on request. Premium 400–1,000 sq.yd. plots with NA permissions and road access typically price from ₹2 Crore to ₹8 Crore depending on location and specification. PIKORUA Realty advises on plot purchases including full legal and development diligence.",
       },
       {
         question: "Should I buy a plot and build, or buy a ready villa or bungalow?",
@@ -2385,6 +2409,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     ],
     relatedSlugs: ["luxury-bungalows-ahmedabad", "luxury-villas-ahmedabad", "shilaj", "vaishno-devi"],
     bodyContent: [
+      "### How to Compare Plot Prices",
+      "Two plots quoted at the same rate per sq.yd. can cost very different amounts. First ask whether the rate applies to the plot you will own or to a larger figure that includes a share of roads and common areas. Then ask what is added on top: development charges, maintenance deposit, club membership, stamp duty and registration. Last, compare what you can actually build: the permitted floor area, the margins you must leave and the road width decide the size of the house, not only the size of the plot.",
+      "### Shilaj or Vaishno Devi?",
+      "Shilaj is a lower-density western area with access to Sindhu Bhavan Road and Ambli, and suits families who want land and privacy near the city's main dining and clubs. Vaishno Devi is on the north-west side, better placed for SG Highway, Gandhinagar and the airport, with larger gated developments. Visit both at peak hour, and check the approach road, water and drainage at the exact plot rather than relying on the area name.",
       "### Residential Plots in Ahmedabad: Land as a Long-Term Asset",
       "Premium residential plots in Ahmedabad represent one of the most compelling long-term wealth preservation assets available to HNI and NRI buyers. Unlike an apartment — which depreciates through use and maintenance intensity — a correctly positioned residential plot appreciates through both land scarcity and infrastructure development. Compare land parcels with dated, like-for-like completed transactions and include title, zoning, infrastructure, holding costs, and liquidity risks. Do not infer future land returns from past price changes or broad equity comparisons.",
       "### What 'Premium' Means for Plots in Ahmedabad",
@@ -4927,6 +4955,14 @@ export function getRelatedLandingPagesForText(
 }
 
 export function getLandingProperties(page: GeoLandingPage, properties: StaticProperty[]): StaticProperty[] {
+  const matches = matchLandingProperties(page, properties);
+  const bhk = page.bhkFirst;
+  if (!bhk) return matches;
+  const hasBhk = (p: StaticProperty) => Number(parseBhkCounts(p.configuration).has(bhk));
+  return [...matches].sort((a, b) => hasBhk(b) - hasBhk(a));
+}
+
+function matchLandingProperties(page: GeoLandingPage, properties: StaticProperty[]): StaticProperty[] {
   const keywords = page.matchKeywords ?? [];
   const matchesKeyword = (property: StaticProperty) => {
     const searchable = `${property.category} ${property.configuration} ${property.sizeRange} ${property.locationLabel} ${property.suitableFor ?? ""}`.toLowerCase();
