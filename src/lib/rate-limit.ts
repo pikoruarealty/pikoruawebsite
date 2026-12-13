@@ -65,9 +65,12 @@ export function getClientIdentifier(request: Request): string {
 
 // Pre-configured limiters for the two main use cases
 
-/** 10 lead submissions per IP per 10 minutes */
+/**
+ * 30 lead submissions per IP per 10 minutes. Corrected and retried attempts
+ * count too, and Indian mobile networks put many people behind one IP.
+ */
 export const leadRateLimit = (ip: string) =>
-  rateLimit(ip, { limit: 10, windowMs: 10 * 60 * 1000 });
+  rateLimit(ip, { limit: 30, windowMs: 10 * 60 * 1000 });
 
 /** 30 revalidation calls per IP per minute (webhook only) */
 export const revalidateRateLimit = (ip: string) =>

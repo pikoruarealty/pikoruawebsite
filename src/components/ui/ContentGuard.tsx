@@ -25,6 +25,10 @@ import { useEffect } from "react";
  *  6. Blanking body during print (beforeprint / afterprint)
  *  7. Iframe-busting — prevents embedding the site in a frame
  *
+ * Never applies inside form fields, or to phone, email and address details
+ * (tel:/mailto: links and [data-allow-copy]): visitors must be able to paste
+ * and correct their own details, and to copy ours.
+ *
  * Note: This is a deterrent layer, not DRM. Determined users with
  * technical skills can still read source HTML. The goal is to prevent
  * casual copy-paste, save-as, and print workflows.
@@ -32,7 +36,14 @@ import { useEffect } from "react";
 export function ContentGuard() {
   useEffect(() => {
     // ── Helpers ───────────────────────────────────────────────────────
-    const prevent = (e: Event) => e.preventDefault();
+    const ALLOWED = 'input, textarea, select, [contenteditable="true"], a[href^="tel:"], a[href^="mailto:"], [data-allow-copy]';
+    const isAllowed = (node: EventTarget | null) => {
+      const el = node instanceof Element ? node : node instanceof Node ? node.parentElement : null;
+      return Boolean(el?.closest(ALLOWED));
+    };
+    const prevent = (e: Event) => {
+      if (!isAllowed(e.target)) e.preventDefault();
+    };
 
     // ── 1. Context menu (right-click) ────────────────────────────────
     document.addEventListener("contextmenu", prevent);
@@ -65,6 +76,9 @@ export function ContentGuard() {
       }
 
       if (!ctrl) return;
+
+      // Select all / copy while typing in a field, or copying our own contact details.
+      if (!shift && (isAllowed(e.target) || isAllowed(window.getSelection()?.anchorNode ?? null))) return;
 
       // Ctrl+Shift combos (DevTools)
       if (ctrl && shift) {

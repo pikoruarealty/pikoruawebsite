@@ -8,9 +8,9 @@ export const FOUNDER_NAME = "Jitendra Pareek";
 /** Full legal name: only in structured data, as alternateName, so search engines tie the two together. */
 export const FOUNDER_FULL_NAME = "Jitendra KallashChandra Pareek";
 
-/** The founder's own words, quoted on the home page (supplied by management, 11 Dec 2026). */
+/** The founder's own words, quoted on the home page (supplied by management, 11 Dec 2026). "\n" starts a new line (asked for 13 Dec 2026). */
 export const FOUNDER_HOME_QUOTE =
-  "My ambition has always been to build a real estate brand that stands for something bigger than business. A brand respected for its knowledge, trusted for its integrity and remembered for always doing what is right for its customers. That is the legacy I want PIKORUA to create.";
+  "My ambition has always been to build a real estate brand that stands for something bigger than business.\nA brand respected for its knowledge, trusted for its integrity and remembered for always doing what is right for its customers. That is the legacy I want PIKORUA to create.";
 
 export const DEFAULT_HERO_TITLE = "About PIKORUA";
 

@@ -118,7 +118,7 @@ export function Footer({
                   <span className="text-ivory/35 text-xs"> — Private Advisory Line ({CALL_AGENT_NAME})</span>
                 </li>
               )}
-              <li className="text-ivory/50 leading-relaxed text-xs">
+              <li data-allow-copy className="text-ivory/50 leading-relaxed text-xs">
                 Ambli-Bopal Road, Ahmedabad<br />Gujarat, India — 380058
               </li>
               {googleMapsUrl && (

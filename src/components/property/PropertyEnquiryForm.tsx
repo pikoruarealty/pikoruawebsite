@@ -2,10 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { cn, leadFieldErrors } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { trackLeadSubmit } from "@/lib/analytics";
-import { getLeadUtm } from "@/lib/attribution";
+import { submitLead } from "@/lib/lead-submit";
+import { useEarlyInput } from "@/lib/early-input";
 import { CALL_WINDOWS, callTimeHint, useCallTimeChoice } from "@/lib/call-time";
+import {
+  LeadFormErrorLine,
+  PhoneCountrySelect,
+  usePhoneCountry,
+  type LeadFormFailure,
+} from "@/components/contact/LeadFormParts";
 
 interface PropertyEnquiryFormProps {
   propertySlug: string;
@@ -44,9 +51,11 @@ export function PropertyEnquiryForm({
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [serverError, setServerError] = useState("");
+  const [failure, setFailure] = useState<LeadFormFailure | null>(null);
   // Visitors abroad pick a call window in their own time zone instead.
   const call = useCallTimeChoice();
+  const phone = usePhoneCountry();
+  useEarlyInput("property", (typed) => setForm((f) => ({ ...f, ...typed })));
 
   function set(field: keyof FormState, value: string | boolean) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -67,41 +76,27 @@ export function PropertyEnquiryForm({
     ev.preventDefault();
     if (!validate()) return;
     setSubmitting(true);
-    setServerError("");
-
-    try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "enquiry",
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          message: form.message,
-          preferredCallbackTime: call.callbackTime(form.preferredCallbackTime),
-          propertyRef: propertySlug,
-          consent: true,
-          honeypot: form.honeypot,
-          utm: getLeadUtm(),
-        }),
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        const fieldErrors = leadFieldErrors(body);
-        setErrors(fieldErrors as Partial<Record<keyof FormState, string>>);
-        setServerError(Object.values(fieldErrors)[0] ?? body.error ?? "Something went wrong. Please try again.");
-        return;
-      }
-
+    setFailure(null);
+    const result = await submitLead({
+      source: "enquiry",
+      name: form.name,
+      phone: form.phone,
+      phoneCountry: phone.country || undefined,
+      email: form.email,
+      message: form.message,
+      preferredCallbackTime: call.callbackTime(form.preferredCallbackTime),
+      propertyRef: propertySlug,
+      consent: true,
+      honeypot: form.honeypot,
+    });
+    if (result.ok) {
       trackLeadSubmit("enquiry", { property_ref: propertySlug });
       router.push(`/thank-you?source=enquiry&property=${propertySlug}`);
-    } catch {
-      setServerError("Could not send your enquiry. Please reach us via WhatsApp directly.");
-    } finally {
-      setSubmitting(false);
+      return;
     }
+    setErrors(result.fieldErrors as Partial<Record<keyof FormState, string>>);
+    setFailure(result);
+    setSubmitting(false);
   }
 
   return (
@@ -118,11 +113,14 @@ export function PropertyEnquiryForm({
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 relative">
+      <form onSubmit={handleSubmit} method="post" noValidate data-lead-form="property" className="space-y-4 relative">
         {/* Honeypot */}
         <input
           type="text"
-          name="website"
+          // Not a word password managers know: they filled "website" and the lead was dropped as spam.
+          name="hp_note"
+          data-1p-ignore
+          data-lpignore="true"
           value={form.honeypot}
           onChange={(e) => set("honeypot", e.target.value)}
           className="sr-only"
@@ -132,11 +130,14 @@ export function PropertyEnquiryForm({
         />
 
         <div>
-          <label htmlFor="property-callback-time" className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
+          <label htmlFor="property-name" className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
             Your Name <span className="text-champagne-gold">*</span>
           </label>
           <input
+            id="property-name"
             type="text"
+            name="name"
+            maxLength={100}
             placeholder="Aarav Shah"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
@@ -151,29 +152,42 @@ export function PropertyEnquiryForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
+            <label htmlFor="property-phone" className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
               Phone Number <span className="text-champagne-gold">*</span>
             </label>
-            <input
-              type="tel"
-              placeholder="+91 98765 43210"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-              className={cn(
-                "w-full px-4 py-3 bg-lux-black border text-ivory text-xs font-sans placeholder-ivory/20 rounded-sm focus:outline-none transition-colors duration-200",
-                errors.phone ? "border-red-400 focus:border-red-400" : "border-white/[0.08] focus:border-champagne-gold/50"
+            <div className="flex gap-2">
+              {phone.showPicker && (
+                <PhoneCountrySelect
+                  value={phone.country}
+                  onChange={phone.setCountry}
+                  className="bg-lux-black border border-white/[0.08] text-ivory text-xs font-sans rounded-sm px-3"
+                />
               )}
-              autoComplete="tel"
-            />
+              <input
+                id="property-phone"
+                type="tel"
+                name="phone"
+                placeholder={phone.showPicker ? "Phone number" : "+91 98765 43210"}
+                value={form.phone}
+                onChange={(e) => set("phone", e.target.value)}
+                className={cn(
+                  "w-full px-4 py-3 bg-lux-black border text-ivory text-xs font-sans placeholder-ivory/20 rounded-sm focus:outline-none transition-colors duration-200",
+                  errors.phone ? "border-red-400 focus:border-red-400" : "border-white/[0.08] focus:border-champagne-gold/50"
+                )}
+                autoComplete="tel"
+              />
+            </div>
             {errors.phone && <p className="text-[11px] text-red-400 mt-1">{errors.phone}</p>}
           </div>
 
           <div>
-            <label className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
+            <label htmlFor="property-email" className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
               Email Address <span className="text-champagne-gold">*</span>
             </label>
             <input
+              id="property-email"
               type="email"
+              name="email"
               placeholder="aarav@example.com"
               value={form.email}
               onChange={(e) => set("email", e.target.value)}
@@ -240,6 +254,8 @@ export function PropertyEnquiryForm({
           </label>
           <textarea
             rows={3}
+            name="message"
+            maxLength={1000}
             value={form.message}
             onChange={(e) => set("message", e.target.value)}
             className="w-full px-4 py-3 bg-lux-black border border-white/[0.08] text-ivory text-xs font-sans placeholder-ivory/20 rounded-sm focus:outline-none focus:border-champagne-gold/50 transition-colors duration-200 resize-none"
@@ -281,8 +297,12 @@ export function PropertyEnquiryForm({
           )}
         </div>
 
-        {serverError && (
-          <p className="text-xs text-red-400 font-sans">{serverError}</p>
+        {failure && (
+          <LeadFormErrorLine
+            failure={failure}
+            className="text-xs"
+            details={[["Name", form.name], ["Phone", form.phone], ["Email", form.email], ["Property", propertyName], ["Message", form.message]]}
+          />
         )}
 
         <button

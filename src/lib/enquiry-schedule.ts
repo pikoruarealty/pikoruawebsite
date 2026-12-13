@@ -7,8 +7,9 @@
  * away. State lives in sessionStorage, so it carries across pages and reloads
  * and starts fresh on the next visit.
  *
- * Schedule (agreed with the business, 24 Nov 2026):
- *   - first pop-up after 20 s;
+ * Schedule (agreed with the business, 24 Nov 2026; first pop-up moved from 20 s
+ * to 12 s on 13 Dec 2026 because leads fell after the 20 s change):
+ *   - first pop-up after 12 s;
  *   - after the first close, the next one 1 min later;
  *   - after every later close, 2 min later;
  *   - a WhatsApp tap restarts the countdown: next pop-up 2 min after it;
@@ -17,7 +18,7 @@
  *   - after any lead form is submitted, no more pop-ups or nudges this visit.
  */
 
-export const FIRST_POPUP_MS = 20_000;
+export const FIRST_POPUP_MS = 12_000;
 export const SECOND_POPUP_GAP_MS = 60_000;
 export const LATER_POPUP_GAP_MS = 120_000;
 export const WHATSAPP_RESTART_MS = 120_000;

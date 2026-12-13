@@ -27,6 +27,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.40.0",
     "google-news-url-decoder": "^1.2.2",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.17.0",
     "mammoth": "^1.12.0",
     "next": "16.2.7",

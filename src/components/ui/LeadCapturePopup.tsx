@@ -5,7 +5,8 @@ import Image from "next/image";
 import { animate, motion, useReducedMotion, type AnimationPlaybackControls } from "framer-motion";
 import { X, CheckCircle, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getLeadUtm } from "@/lib/attribution";
+import { submitLead } from "@/lib/lead-submit";
+import { LeadFormErrorLine, PhoneCountrySelect, usePhoneCountry, type LeadFormFailure } from "@/components/contact/LeadFormParts";
 import { trackLeadSubmit } from "@/lib/analytics";
 import { clearDraft, loadDraft, saveDraft, type PopupDraft } from "@/lib/enquiry-schedule";
 import { CALL_WINDOWS, describeCallTime, isIndiaZone, useVisitorTimeZone, windowInIst, zoneOptions } from "@/lib/call-time";
@@ -20,15 +21,9 @@ import { CALL_WINDOWS, describeCallTime, isIndiaZone, useVisitorTimeZone, window
  */
 export type PopupPhase = "closed" | "opening" | "open" | "closing";
 
-type FormState = "idle" | "submitting" | "success" | "error";
+type FormState = "idle" | "submitting" | "success";
 
-interface FieldError {
-  name?: string[];
-  phone?: string[];
-  email?: string[];
-  category?: string[];
-  budgetBand?: string[];
-}
+type FieldErrors = Partial<Record<"name" | "phone" | "email", string>>;
 
 const CATEGORIES = [
   { value: "apartment", label: "4 BHK or 5 BHK Apartment" },
@@ -110,8 +105,9 @@ export function LeadCapturePopup({
   // form is still filled in when the pop-up comes back.
   const [draft, setDraft] = useState<PopupDraft>(() => loadDraft());
   const [formState, setFormState] = useState<FormState>("idle");
-  const [fieldErrors, setFieldErrors] = useState<FieldError>({});
-  const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [failure, setFailure] = useState<LeadFormFailure | null>(null);
+  const phoneCountry = usePhoneCountry();
 
   const backdropRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
@@ -265,56 +261,40 @@ export function LeadCapturePopup({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFieldErrors({});
-    setErrorMsg("");
+    setFailure(null);
     setFormState("submitting");
 
     const fullName = [draft.firstName.trim(), draft.lastName.trim()].filter(Boolean).join(" ");
 
-    try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "popup",
-          name: fullName,
-          phone: draft.phone,
-          email: draft.email,
-          category: draft.category || undefined,
-          budgetBand: draft.budgetBand || undefined,
-          preferredCallbackTime: abroad ? describeCallTime(visitorZone, draft.callWindow || "any") : undefined,
-          consent: true,
-          honeypot: "",
-          utm: getLeadUtm(),
-        }),
-      });
-
-      const json = await res.json();
-
-      if (!res.ok) {
-        if (res.status === 422 && json.fields) {
-          setFieldErrors(json.fields as FieldError);
-          setFormState("idle");
-          return;
-        }
-        throw new Error(json.error ?? "Submission failed");
-      }
-
-      setFormState("success");
-      // Also tells EnquiryDock: no more pop-ups this visit.
-      trackLeadSubmit("popup");
-      clearDraft();
-
-      // Give the confirmation a moment, then show the thank-you page like
-      // every other lead form (one URL to measure all enquiries by).
-      window.setTimeout(() => {
-        window.location.assign("/thank-you?source=popup");
-      }, 1400);
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Something went wrong. Please try again."
-      );
-      setFormState("error");
+    const result = await submitLead({
+      source: "popup",
+      name: fullName,
+      phone: draft.phone,
+      phoneCountry: phoneCountry.country || undefined,
+      email: draft.email,
+      category: draft.category || undefined,
+      budgetBand: draft.budgetBand || undefined,
+      preferredCallbackTime: abroad ? describeCallTime(visitorZone, draft.callWindow || "any") : undefined,
+      consent: true,
+      honeypot: "",
+    });
+    if (!result.ok) {
+      setFieldErrors(result.fieldErrors);
+      setFailure(result);
+      setFormState("idle");
+      return;
     }
+
+    setFormState("success");
+    // Also tells EnquiryDock: no more pop-ups this visit.
+    trackLeadSubmit("popup");
+    clearDraft();
+
+    // Give the confirmation a moment, then show the thank-you page like
+    // every other lead form (one URL to measure all enquiries by).
+    window.setTimeout(() => {
+      window.location.assign("/thank-you?source=popup");
+    }, 1400);
   };
 
   if (phase === "closed") return null;
@@ -432,7 +412,7 @@ export function LeadCapturePopup({
                   {/* Honeypot */}
                   <input
                     type="text"
-                    name="honeypot"
+                    name="hp_note"
                     tabIndex={-1}
                     aria-hidden="true"
                     className="hidden"
@@ -444,7 +424,6 @@ export function LeadCapturePopup({
                     <select
                       id="popup-category"
                       aria-label="Property type"
-                      aria-invalid={Boolean(fieldErrors.category?.length)}
                       value={draft.category}
                       onChange={(e) => update("category")(e.target.value)}
                       className={cn(
@@ -469,7 +448,6 @@ export function LeadCapturePopup({
                     <select
                       id="popup-budget"
                       aria-label="Budget range in Indian rupees"
-                      aria-invalid={Boolean(fieldErrors.budgetBand?.length)}
                       value={draft.budgetBand}
                       onChange={(e) => update("budgetBand")(e.target.value)}
                       className={cn(
@@ -494,6 +472,7 @@ export function LeadCapturePopup({
                     <div>
                       <input
                         id="popup-first-name"
+                        maxLength={50}
                         type="text"
                         autoComplete="given-name"
                         required
@@ -509,6 +488,7 @@ export function LeadCapturePopup({
                     <div>
                       <input
                         id="popup-last-name"
+                        maxLength={50}
                         type="text"
                         autoComplete="family-name"
                         value={draft.lastName}
@@ -520,12 +500,12 @@ export function LeadCapturePopup({
                   </div>
                   {fieldErrors.name && (
                     <p className="text-[10px] text-red-400 font-sans -mt-1">
-                      {fieldErrors.name[0]}
+                      {fieldErrors.name}
                     </p>
                   )}
 
-                  {/* Email + Phone */}
-                  <div className="grid grid-cols-2 gap-3">
+                  {/* Email + Phone (one per row on phones, and when the country code picker needs the room) */}
+                  <div className={cn("grid gap-3", phoneCountry.showPicker ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2")}>
                     <div>
                       <input
                         id="popup-email"
@@ -542,27 +522,36 @@ export function LeadCapturePopup({
                       />
                       {fieldErrors.email && (
                         <p className="text-[10px] text-red-400 font-sans mt-1">
-                          {fieldErrors.email[0]}
+                          {fieldErrors.email}
                         </p>
                       )}
                     </div>
                     <div>
-                      <input
-                        id="popup-phone"
-                        type="tel"
-                        autoComplete="tel"
-                        required
-                        value={draft.phone}
-                        onChange={(e) => update("phone")(e.target.value)}
-                        placeholder="+1234567890"
-                        className={cn(
-                          inputBase,
-                          fieldErrors.phone ? "border-red-400" : ""
+                      <div className="flex gap-2">
+                        {phoneCountry.showPicker && (
+                          <PhoneCountrySelect
+                            value={phoneCountry.country}
+                            onChange={phoneCountry.setCountry}
+                            className="bg-lux-black border border-white/[0.08] text-ivory text-xs font-sans rounded-sm px-3"
+                          />
                         )}
-                      />
+                        <input
+                          id="popup-phone"
+                          type="tel"
+                          autoComplete="tel"
+                          required
+                          value={draft.phone}
+                          onChange={(e) => update("phone")(e.target.value)}
+                          placeholder="Phone Number"
+                          className={cn(
+                            inputBase,
+                            fieldErrors.phone ? "border-red-400" : ""
+                          )}
+                        />
+                      </div>
                       {fieldErrors.phone && (
                         <p className="text-[10px] text-red-400 font-sans mt-1">
-                          {fieldErrors.phone[0]}
+                          {fieldErrors.phone}
                         </p>
                       )}
                     </div>
@@ -603,10 +592,18 @@ export function LeadCapturePopup({
                   )}
 
                   {/* Global error */}
-                  {formState === "error" && errorMsg && (
-                    <p className="text-[10px] text-red-400 font-sans">
-                      {errorMsg}
-                    </p>
+                  {failure && (failure.failed || Object.keys(fieldErrors).length === 0) && (
+                    <LeadFormErrorLine
+                      failure={failure}
+                      className="text-xs"
+                      details={[
+                        ["Name", `${draft.firstName} ${draft.lastName}`],
+                        ["Phone", draft.phone],
+                        ["Email", draft.email],
+                        ["Looking for", CATEGORIES.find((c) => c.value === draft.category)?.label],
+                        ["Budget", BUDGETS.find((b) => b.value === draft.budgetBand)?.label],
+                      ]}
+                    />
                   )}
 
                   {/* Submit */}

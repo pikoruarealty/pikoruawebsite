@@ -52,13 +52,13 @@ export function FounderTeaser({
               </p>
             </div>
             
-            <blockquote className="font-display text-[clamp(1.15rem,1.9vw,1.6rem)] font-light italic text-white/90 leading-[1.45] tracking-wide">
+            <blockquote className="font-display text-[clamp(1.15rem,1.9vw,1.6rem)] font-light italic text-white/90 leading-[1.45] tracking-wide whitespace-pre-line">
               &ldquo;{quote}&rdquo;
             </blockquote>
             
             <div className="pt-2">
               <p className="text-sm font-sans text-ivory/90 font-medium tracking-wide">{founderName}</p>
-              <p className="text-xs font-sans text-champagne-gold mt-1 uppercase tracking-wider">{founderTitle}</p>
+              <p className="text-xs font-sans text-champagne-gold mt-1 tracking-wide">{founderTitle}</p>
             </div>
             
             <div className="pt-4">

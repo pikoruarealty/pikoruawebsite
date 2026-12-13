@@ -4,6 +4,7 @@ import { Preloader } from "@/components/ui/Preloader";
 import { EnquiryDock } from "@/components/layout/EnquiryDock";
 import { CallAgentWidget } from "@/components/layout/CallAgentWidget";
 import { env } from "@/lib/env";
+import { EARLY_INPUT_SCRIPT } from "@/lib/early-input-script";
 import { ContentGuard } from "@/components/ui/ContentGuard";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
@@ -378,6 +379,8 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-lux-black text-ivory antialiased">
+        {/* First, so nothing typed into a lead form before the scripts load is lost. */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT_SCRIPT }} />
         <GoogleAnalytics />
         <UtmCapture />
         <GoogleTagManager />

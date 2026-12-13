@@ -1650,7 +1650,12 @@ body * {
 /* Allow selection inside inputs and textareas (UX necessity) */
 input,
 textarea,
-[contenteditable="true"] {
+[contenteditable="true"],
+/* Visitors must be able to copy our phone number, email and address. */
+a[href^="tel:"],
+a[href^="mailto:"],
+[data-allow-copy],
+[data-allow-copy] * {
   -webkit-user-select: text;
   -moz-user-select: text;
   -ms-user-select: text;
@@ -1665,6 +1670,15 @@ textarea,
 ::-moz-selection {
   background: transparent;
   color: inherit;
+}
+
+/* ...except where selecting is allowed (form fields, our contact details). */
+input::selection,
+textarea::selection,
+a[href^="tel:"]::selection,
+a[href^="mailto:"]::selection,
+[data-allow-copy]::selection {
+  background: color-mix(in srgb, var(--champagne-gold) 35%, transparent);
 }
 
 /*
@@ -1697,6 +1711,15 @@ textarea,
     min-height: 44px;
     font-size: 16px;
     line-height: 1.25;
+  }
+}
+
+/* iOS zooms the page in (and leaves it there) when a field under 16px gets focus. */
+@media (max-width: 767px) {
+  [data-lead-form] input,
+  [data-lead-form] textarea,
+  .popup-mobile-surface input {
+    font-size: 16px;
   }
 }
 

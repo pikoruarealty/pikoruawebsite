@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { cn, leadFieldErrors } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { trackLeadSubmit } from "@/lib/analytics";
-import { getLeadUtm } from "@/lib/attribution";
+import { submitLead } from "@/lib/lead-submit";
+import { useEarlyInput } from "@/lib/early-input";
 import { CALL_WINDOWS, callTimeHint, useCallTimeChoice } from "@/lib/call-time";
+import { LeadFormErrorLine, PhoneCountrySelect, usePhoneCountry, type LeadFormFailure } from "./LeadFormParts";
 
 interface FormState {
   name: string;
@@ -39,8 +41,10 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [serverError, setServerError] = useState("");
+  const [failure, setFailure] = useState<LeadFormFailure | null>(null);
   const call = useCallTimeChoice(timeZoneCall);
+  const phone = usePhoneCountry(timeZoneCall);
+  useEarlyInput("quick", (typed) => setForm((f) => ({ ...f, ...typed })));
 
   function set(field: keyof FormState, value: string | boolean) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -61,46 +65,38 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
     ev.preventDefault();
     if (!validate()) return;
     setSubmitting(true);
-    setServerError("");
-    try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "contact",
-          interest,
-          name: form.name,
-          phone: form.phone,
-          email: form.email,
-          message: form.message,
-          preferredCallbackTime: call.callbackTime(form.preferredCallbackTime),
-          consent: true,
-          honeypot: form.honeypot,
-          utm: getLeadUtm(),
-        }),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        const fieldErrors = leadFieldErrors(body);
-        setErrors(fieldErrors as Partial<Record<keyof FormState, string>>);
-        setServerError(Object.values(fieldErrors)[0] ?? body.error ?? "Something went wrong. Please try again.");
-        return;
-      }
+    setFailure(null);
+    const result = await submitLead({
+      source: "contact",
+      interest,
+      name: form.name,
+      phone: form.phone,
+      phoneCountry: phone.country || undefined,
+      email: form.email,
+      message: form.message,
+      preferredCallbackTime: call.callbackTime(form.preferredCallbackTime),
+      consent: true,
+      honeypot: form.honeypot,
+    });
+    if (result.ok) {
       trackLeadSubmit(trackingSource, interest ? { lead_interest: interest } : undefined);
       router.push("/thank-you?source=contact");
-    } catch {
-      setServerError("Could not send your message. Please call or WhatsApp us directly.");
-    } finally {
-      setSubmitting(false);
+      return;
     }
+    setErrors(result.fieldErrors as Partial<Record<keyof FormState, string>>);
+    setFailure(result);
+    setSubmitting(false);
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form onSubmit={handleSubmit} method="post" noValidate data-lead-form="quick" className="space-y-5">
       {/* Honeypot — hidden from real users */}
       <input
         type="text"
-        name="website"
+        // Not a word password managers know: they filled "website" and the lead was dropped as spam.
+        name="hp_note"
+        data-1p-ignore
+        data-lpignore="true"
         value={form.honeypot}
         onChange={(e) => set("honeypot", e.target.value)}
         className="sr-only"
@@ -113,6 +109,8 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
         <Field label="Your Name" error={errors.name} required>
           <Input
             type="text"
+            name="name"
+            maxLength={100}
             placeholder="Rajesh Mehta"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
@@ -121,20 +119,31 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
           />
         </Field>
         <Field label="Phone Number" error={errors.phone} required>
-          <Input
-            type="tel"
-            placeholder="+91 98765 43210"
-            value={form.phone}
-            onChange={(e) => set("phone", e.target.value)}
-            hasError={!!errors.phone}
-            autoComplete="tel"
-          />
+          <div className="flex gap-2">
+            {phone.showPicker && (
+              <PhoneCountrySelect
+                value={phone.country}
+                onChange={phone.setCountry}
+                className="bg-soft-black border border-white/[0.10] text-ivory text-sm font-sans rounded-sm px-3"
+              />
+            )}
+            <Input
+              type="tel"
+              name="phone"
+              placeholder={phone.showPicker ? "Phone number" : "+91 98765 43210"}
+              value={form.phone}
+              onChange={(e) => set("phone", e.target.value)}
+              hasError={!!errors.phone}
+              autoComplete="tel"
+            />
+          </div>
         </Field>
       </div>
 
       <Field label="Email Address" error={errors.email} required>
         <Input
           type="email"
+          name="email"
           placeholder="rajesh@example.com"
           value={form.email}
           onChange={(e) => set("email", e.target.value)}
@@ -146,6 +155,8 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
       <Field label="Message" error={errors.message}>
         <textarea
           rows={4}
+          name="message"
+          maxLength={1000}
           placeholder="Tell us what you're looking for, or just say hello."
           value={form.message}
           onChange={(e) => set("message", e.target.value)}
@@ -236,8 +247,12 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
         )}
       </div>
 
-      {serverError && (
-        <p className="text-sm text-red-400 font-sans">{serverError}</p>
+      {failure && (
+        <LeadFormErrorLine
+          failure={failure}
+          className="text-sm"
+          details={[["Name", form.name], ["Phone", form.phone], ["Email", form.email], ["About", interest], ["Message", form.message]]}
+        />
       )}
 
       <button

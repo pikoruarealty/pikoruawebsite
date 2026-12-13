@@ -31,8 +31,18 @@ function matchesPath(pathname: string, path: string): boolean {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-/** Is the visitor typing somewhere else, or looking at another dialog (menu, property details)? */
+/** Marks the lead form a visitor has started on, so the pop-up never lands on top of it. */
+function markEngagedForm(e: Event) {
+  const form = e.target instanceof Element ? e.target.closest("[data-lead-form]") : null;
+  form?.setAttribute("data-engaged", "");
+}
+
+/**
+ * Is the visitor typing somewhere else, part-way through a form on this page,
+ * or looking at another dialog (menu, property details)?
+ */
 function somethingElseIsActive(): boolean {
+  if (document.querySelector("[data-lead-form][data-engaged]")) return true;
   const el = document.activeElement;
   if (
     el instanceof HTMLElement &&
@@ -161,7 +171,13 @@ export function EnquiryDock({ liftWhatsApp = false }: EnquiryDockProps) {
       if (due.whatsapp) setWaGlint((g) => g + 1);
     }, TICK_MS);
 
-    return () => window.clearInterval(id);
+    document.addEventListener("input", markEngagedForm, true);
+    document.addEventListener("click", markEngagedForm, true);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("input", markEngagedForm, true);
+      document.removeEventListener("click", markEngagedForm, true);
+    };
   }, [hidden, getSchedule, setSchedule, open]);
 
   if (hidden) return null;

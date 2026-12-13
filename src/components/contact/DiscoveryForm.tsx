@@ -2,10 +2,12 @@
 
 import { useState, useId } from "react";
 import { useRouter } from "next/navigation";
-import { cn, leadFieldErrors } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { trackLeadSubmit } from "@/lib/analytics";
 import type { ResidentialCategory, LocationSlug, BudgetBand, LeadPurpose, Timeline } from "@/types";
-import { getLeadUtm } from "@/lib/attribution";
+import { submitLead } from "@/lib/lead-submit";
+import { useEarlyInput } from "@/lib/early-input";
+import { LeadFormErrorLine, PhoneCountrySelect, usePhoneCountry, type LeadFormFailure } from "./LeadFormParts";
 
 // ─── Static data ────────────────────────────────────────────────────────────
 
@@ -94,7 +96,9 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
   const startsAtStep2 = Boolean(initialPurpose);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(startsAtStep2 ? 2 : 1);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
+  const [failure, setFailure] = useState<LeadFormFailure | null>(null);
+  const phone = usePhoneCountry();
+  useEarlyInput("discovery", () => {});
   const [errors, setErrors] = useState<StepErrors>({});
 
   const [form, setForm] = useState<FormState>({
@@ -142,7 +146,7 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
     }
     if (s === 4) {
       if (!form.name.trim() || form.name.trim().length < 2) errs.name = "Please enter your name";
-      if (!form.phone.trim() || form.phone.trim().length < 7) errs.phone = "Please enter a valid phone number";
+      if (!form.phone.trim()) errs.phone = "Please enter your phone number";
       if (!form.consent) errs.consent = "Please give consent to continue";
     }
     return errs;
@@ -167,9 +171,9 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
     setSubmitting(true);
-    setSubmitError("");
+    setFailure(null);
 
-    const payload = {
+    const result = await submitLead({
       source: "discovery",
       honeypot: form.honeypot,
       purpose: form.purpose || undefined,
@@ -179,38 +183,27 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
       timeline: form.timeline || undefined,
       name: form.name.trim(),
       phone: form.phone.trim(),
+      phoneCountry: phone.country || undefined,
       whatsapp: form.sameWhatsApp ? undefined : (form.whatsapp.trim() || undefined),
       email: form.email.trim() || undefined,
       preferredCallbackTime: form.preferredCallbackTime || undefined,
       consent: form.consent,
-      utm: getLeadUtm(),
-    };
-
-    try {
-      const res = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        const fieldErrors = leadFieldErrors(data);
-        if (Object.keys(fieldErrors).length) setErrors(fieldErrors);
-        throw new Error(Object.values(fieldErrors)[0] ?? data?.error ?? "Submission failed. Please try again.");
-      }
+    });
+    if (result.ok) {
       trackLeadSubmit("discovery", { lead_purpose: form.purpose });
       router.push(`/thank-you?source=discovery&purpose=${form.purpose}`);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setSubmitting(false);
+      return;
     }
+    setErrors(result.fieldErrors);
+    setFailure(result);
+    setSubmitting(false);
   };
 
   const isSelling = form.purpose === "selling";
   const progress = (step / 4) * 100;
 
   return (
-    <div id={id} className="w-full">
+    <div id={id} data-lead-form="discovery" className="w-full">
       {/* Progress bar */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-3 gap-1">
@@ -246,6 +239,9 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
         <input
           tabIndex={-1}
           autoComplete="off"
+          name="hp_note"
+          data-1p-ignore
+          data-lpignore="true"
           value={form.honeypot}
           onChange={(e) => set("honeypot", e.target.value)}
         />
@@ -534,18 +530,27 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
               <label htmlFor={`${uid}-phone`} className="block text-[10px] uppercase tracking-[0.15em] font-sans text-ivory/50 mb-2">
                 Phone <span className="text-champagne-gold">*</span>
               </label>
-              <input
-                id={`${uid}-phone`}
-                type="tel"
-                autoComplete="tel"
-                value={form.phone}
-                onChange={(e) => set("phone", e.target.value)}
-                placeholder="+91 XXXXX XXXXX"
-                className={cn(
-                  "w-full px-4 py-3 text-sm font-sans text-ivory bg-soft-black border outline-none transition-colors duration-150 placeholder:text-ivory/20",
-                  errors.phone ? "border-red-400" : "border-white/[0.10] focus:border-champagne-gold/55"
+              <div className="flex gap-2">
+                {phone.showPicker && (
+                  <PhoneCountrySelect
+                    value={phone.country}
+                    onChange={phone.setCountry}
+                    className="bg-soft-black border border-white/[0.10] text-ivory text-sm font-sans px-3"
+                  />
                 )}
-              />
+                <input
+                  id={`${uid}-phone`}
+                  type="tel"
+                  autoComplete="tel"
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  placeholder={phone.showPicker ? "Phone number" : "+91 XXXXX XXXXX"}
+                  className={cn(
+                    "w-full px-4 py-3 text-sm font-sans text-ivory bg-soft-black border outline-none transition-colors duration-150 placeholder:text-ivory/20",
+                    errors.phone ? "border-red-400" : "border-white/[0.10] focus:border-champagne-gold/55"
+                  )}
+                />
+              </div>
               {errors.phone && <p className="text-xs font-sans text-red-500 mt-1.5">{errors.phone}</p>}
             </div>
 
@@ -604,6 +609,7 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
                 placeholder="you@example.com"
                 className="w-full px-4 py-3 text-sm font-sans text-ivory bg-soft-black border border-white/[0.10] focus:border-champagne-gold/55 outline-none transition-colors duration-150 placeholder:text-ivory/20"
               />
+              {errors.email && <p className="text-xs font-sans text-red-500 mt-1.5">{errors.email}</p>}
             </div>
 
             {/* Preferred callback time */}
@@ -668,10 +674,20 @@ export function DiscoveryForm({ initialPurpose = "", id = "discovery" }: Discove
             </div>
           </div>
 
-          {submitError && (
-            <div className="mt-5 px-4 py-3 border border-red-900/30 bg-red-950/20 text-xs font-sans text-red-400">
-              {submitError}
-            </div>
+          {failure && (
+            <LeadFormErrorLine
+              failure={failure}
+              className="mt-5 px-4 py-3 border border-red-900/30 bg-red-950/20 text-xs"
+              details={[
+                ["Name", form.name],
+                ["Phone", form.phone],
+                ["Email", form.email],
+                ["I want to", PURPOSES.find((p) => p.id === form.purpose)?.label],
+                ["Looking for", CATEGORIES.find((c) => c.id === form.category)?.label],
+                ["Areas", LOCATION_OPTIONS.filter((l) => form.locations.includes(l.id)).map((l) => l.label).join(", ")],
+                ["Budget", BUDGETS.find((b) => b.id === form.budgetBand)?.label],
+              ]}
+            />
           )}
 
           <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 sm:gap-6 mt-8">

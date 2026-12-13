@@ -7,6 +7,11 @@ import type { BlogPost } from "@/types/blog";
 import { ABROAD_CALL_FALLBACK_HREF, ABROAD_COUNTRY_LINKS, showsBuyingFromAbroad } from "@/lib/data/buying-from-abroad";
 import { describeCallTime, windowInIst } from "@/lib/call-time";
 import { mentionsReturnFigures } from "@/lib/data/returns-disclaimer";
+import { getCountryCallingCode, type CountryCode, type MetadataJson } from "libphonenumber-js/core";
+import phoneMetadata from "libphonenumber-js/max/metadata";
+import { contactSchema } from "@/lib/validations/lead";
+import { resolvePhone } from "@/lib/phone";
+import { PHONE_COUNTRIES, phoneCountryForZone } from "@/lib/phone-countries";
 
 function getBaseline404Paths(): string[] {
   return readFileSync("docs/seo/baseline-live-2026-10-29.csv", "utf8")
@@ -18,6 +23,59 @@ function getBaseline404Paths(): string[] {
       return [new URL(match[1]).pathname];
     });
 }
+
+// Lead forms: every way people really type a phone number, by the country the form sends.
+for (const [typed, country, saved] of [
+  ["98250 41376", undefined, "+919825041376"],
+  ["09825041376", undefined, "+919825041376"],
+  ["91 98250 41376", undefined, "+919825041376"],
+  ["0091 9825041376", undefined, "+919825041376"],
+  ["+91 (0) 98250 41376", undefined, "+919825041376"],
+  ["+9825041376", undefined, "+919825041376"],
+  ["૯૮૨૫૦૪૧૩૭૬", undefined, "+919825041376"],
+  ["\u202a+91 98250 41376\u202c", undefined, "+919825041376"],
+  ["9825041376 / 9898012345", undefined, "+919825041376"],
+  ["98888 88888", undefined, "+919888888888"],
+  ["079 2685 1234", undefined, "+917926851234"],
+  ["(732) 555-0148", "US", "+17325550148"],
+  ["416-555-0123", "US", "+14165550123"],
+  ["9825041376", "US", "+919825041376"],
+  ["07911 123456", "GB", "+447911123456"],
+  ["0044 7911 123456", undefined, "+447911123456"],
+  ["050 123 4567", "AE", "+971501234567"],
+  ["12345", undefined, null],
+  ["9999999999", undefined, null],
+  ["1234567890", undefined, null],
+  ["", undefined, null],
+] as const) {
+  assert.equal(resolvePhone(typed, country)?.number ?? null, saved, `phone ${typed} (${country ?? "no country"})`);
+}
+assert.equal(phoneCountryForZone("America/New_York"), "US");
+assert.equal(phoneCountryForZone("Asia/Calcutta"), "IN");
+assert.equal(phoneCountryForZone("America/Sao_Paulo"), "");
+for (const country of PHONE_COUNTRIES) {
+  assert.equal(`+${getCountryCallingCode(country.id as CountryCode, phoneMetadata as unknown as MetadataJson)}`, country.code, `calling code of ${country.label}`);
+}
+
+// ...and only an enquiry we couldn't answer is refused.
+const enquiry = { phone: "9825041376", email: "a@gmail.com", consent: true };
+for (const name of ["KK", "Nana", "Shah, Rakesh", "Mr Shah (HUF)", "Priya & Rakesh Shah", "રાકેશ પટેલ", "D'Souza", "Dr. R. K. Patel", "Ng"]) {
+  assert.equal(contactSchema.safeParse({ ...enquiry, name }).success, true, `name ${name} must be accepted`);
+}
+for (const name of ["", "1", "aaaa", "asdasd", "sdfghjk", "http://spam.example"]) {
+  assert.equal(contactSchema.safeParse({ ...enquiry, name }).success, false, `name ${name} must be refused`);
+}
+const messy = contactSchema.safeParse({
+  ...enquiry,
+  name: "Jay Shah",
+  message: "x".repeat(9000),
+  whatsapp: "same",
+  category: "castle",
+  budgetBand: 7,
+  utm: { utm_source: 1 },
+  interest: null,
+});
+assert.equal(messy.success, true, "bad optional fields never block a lead");
 
 const baseline404Paths = getBaseline404Paths();
 assert.equal(baseline404Paths.length, 29, "the saved live baseline should contain all 29 route 404s");
