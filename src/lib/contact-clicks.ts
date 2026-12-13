@@ -40,6 +40,7 @@ export interface ContactClickReport {
   /** One row per India-time day with at least one tap, newest first. */
   byDay: ({ day: string } & ChannelCounts)[];
   byPage: ({ page: string } & ChannelCounts)[];
+  byPlacement: ({ placement: string } & ChannelCounts)[];
   byCountry: { country: string | null; count: number }[];
   recent: { created_at: string; channel: ContactChannel; page_path: string; placement: string; country: string | null; device: string }[];
 }
@@ -54,7 +55,7 @@ const IN_PERIOD = `created_at >= ((date_trunc('day', now() AT TIME ZONE 'Asia/Ko
 
 export async function readContactClickReport(requestedDays: number): Promise<ContactClickReport> {
   const days = Math.min(Math.max(Math.trunc(Number(requestedDays)) || 30, 1), 365);
-  const [since, totals, leads, byDay, byPage, byCountry, recent] = await Promise.all([
+  const [since, totals, leads, byDay, byPage, byPlacement, byCountry, recent] = await Promise.all([
     query<{ since: string | null }>("SELECT min(created_at) AS since FROM contact_clicks"),
     query<ChannelCounts>(`SELECT ${COUNTS} FROM contact_clicks WHERE ${IN_PERIOD}`, [days]),
     query<{ count: number }>(`SELECT count(*)::int AS count FROM leads WHERE ${IN_PERIOD}`, [days]),
@@ -65,6 +66,11 @@ export async function readContactClickReport(requestedDays: number): Promise<Con
     ),
     query<{ page: string } & ChannelCounts>(
       `SELECT page_path AS page, ${COUNTS}
+       FROM contact_clicks WHERE ${IN_PERIOD} GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 20`,
+      [days]
+    ),
+    query<{ placement: string } & ChannelCounts>(
+      `SELECT placement, ${COUNTS}
        FROM contact_clicks WHERE ${IN_PERIOD} GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 20`,
       [days]
     ),
@@ -79,5 +85,5 @@ export async function readContactClickReport(requestedDays: number): Promise<Con
       [days]
     ),
   ]);
-  return { days, since: since[0]?.since ?? null, totals: totals[0], formLeads: leads[0]?.count ?? 0, byDay, byPage, byCountry, recent };
+  return { days, since: since[0]?.since ?? null, totals: totals[0], formLeads: leads[0]?.count ?? 0, byDay, byPage, byPlacement, byCountry, recent };
 }

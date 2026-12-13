@@ -26,6 +26,21 @@ function countryName(code: string | null): string {
   }
 }
 
+/** `data-contact-placement` values in plain words; new ones fall back to their own name. */
+const PLACEMENT_LABEL: Record<string, string> = {
+  price_list_top: "Price list button, top of page",
+  price_list_listings: "Price list button, under the listings",
+  floating_button: "Floating WhatsApp button",
+  form_error: "WhatsApp link after a form failed",
+  header: "Header",
+  footer: "Footer",
+  page_content: "Other links in the page",
+};
+
+function placementName(placement: string): string {
+  return PLACEMENT_LABEL[placement] ?? placement.replace(/_/g, " ");
+}
+
 function dayLabel(day: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 }
@@ -113,6 +128,8 @@ export function ContactClicksPanel() {
                 <CountTable title="Top pages" rows={report.byPage.map((r) => ({ ...r, name: r.page }))} />
               </div>
 
+              <CountTable title="By button" rows={report.byPlacement.map((r) => ({ ...r, name: placementName(r.placement) }))} />
+
               <section className="space-y-3">
                 <h2 className="text-[10px] uppercase tracking-[0.15em] text-ivory/50">By country</h2>
                 <ul className="flex flex-wrap gap-2">
@@ -143,7 +160,7 @@ export function ContactClicksPanel() {
                           <td className="p-3 whitespace-nowrap text-ivory/50">{timeLabel(r.created_at)}</td>
                           <td className="p-3">{CHANNEL_LABEL[r.channel]}</td>
                           <td className="p-3 break-all">{r.page_path}</td>
-                          <td className="p-3 capitalize">{r.placement.replace(/_/g, " ")}</td>
+                          <td className="p-3">{placementName(r.placement)}</td>
                           <td className="p-3 whitespace-nowrap">
                             {countryName(r.country)}, {r.device}
                           </td>

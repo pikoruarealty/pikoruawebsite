@@ -12,6 +12,7 @@ import { PROPERTY_STATUS_LABELS, RESIDENTIAL_CATEGORY_LABELS } from "@/types";
 import { env } from "@/lib/env";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 import { InlineEnquirySection } from "@/components/contact/InlineEnquirySection";
+import { PriceListButton } from "./PriceListButton";
 import { ArrowRight, PhoneCall, MapPin, ShieldCheck, Landmark, FileText, CheckCircle2 } from "lucide-react";
 import { NriCurrencyConverter } from "./NriCurrencyConverter";
 import { BuyingFromAbroad } from "./BuyingFromAbroad";
@@ -103,6 +104,8 @@ export function LandingPageTemplate({
     env.WHATSAPP_NUMBER,
     `Hi PIKORUA Realty, I am inquiring from abroad regarding the NRI residential advisory page: "${page.title}". I would like to schedule a private video consultation.`
   );
+  // Area and property-type pages: most listings say "Price on Request", so offer the prices directly.
+  const offersPriceList = page.kind === "location" || page.kind === "property-type";
   const parentCrumb =
     page.kind === "location"
       ? { label: "Locations", href: "/properties" }
@@ -213,6 +216,10 @@ export function LandingPageTemplate({
                   {secondaryCtaLabel}
                 </a>
               </div>
+
+              {offersPriceList && (
+                <PriceListButton page={page} hasListings={properties.length > 0} placement="price_list_top" className="mt-3 min-[560px]:w-full" />
+              )}
 
               {page.kind !== "nri" && (
                 <p className="mt-5 font-sans text-xs text-ivory/55">
@@ -870,6 +877,17 @@ export function LandingPageTemplate({
                 <p className="text-sm text-ivory/65 font-sans leading-relaxed max-w-2xl">
                   Public inventory for this brief is intentionally limited. Share your requirement and PIKORUA Realty can review private or off-market options aligned with this search.
                 </p>
+              </div>
+            )}
+
+            {offersPriceList && (
+              <div className="mt-8 flex flex-col gap-5 border border-white/[0.07] bg-soft-black/40 rounded-sm p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                <p className="max-w-md font-sans text-sm leading-relaxed text-ivory/65">
+                  {properties.length > 0
+                    ? "Want the prices for these homes? Message us and our team will send them, usually within a few hours."
+                    : "Want to know what is available and at what price? Message us and our team will reply, usually within a few hours."}
+                </p>
+                <PriceListButton page={page} hasListings={properties.length > 0} placement="price_list_listings" className="shrink-0" />
               </div>
             )}
           </div>
