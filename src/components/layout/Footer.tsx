@@ -119,7 +119,7 @@ export function Footer({
                 </li>
               )}
               <li data-allow-copy className="text-ivory/50 leading-relaxed text-xs">
-                Ambli-Bopal Road, Ahmedabad<br />Gujarat, India — 380058
+                7th Floor, Satyamev Elite, Ambli T-Junction<br />Ambli-Bopal Road, Ahmedabad<br />Gujarat, India — 380058
               </li>
               {googleMapsUrl && (
                 <li>

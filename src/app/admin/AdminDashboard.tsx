@@ -55,10 +55,12 @@ import {
   Sparkles,
   CheckCircle,
   CirclePause,
+  Phone,
 } from "lucide-react";
 import type { Lead, Testimonial, GeneralFaq } from "@/types";
 import type { BlogPost } from "@/types/blog";
 import Image from "next/image";
+import { ContactClicksPanel } from "./ContactClicksPanel";
 
 /** The date `days` from now in India, as YYYY-MM-DD. */
 const istDateFromNow = (days: number) =>
@@ -157,7 +159,7 @@ export default function AdminDashboard({
   initialPagesSeo,
   initialGeneralFaqs,
 }: AdminDashboardProps) {
-  const [activeTab, setActiveTab] = useState<"leads" | "properties" | "testimonials" | "blogs" | "home" | "about" | "seo" | "faqs">("leads");
+  const [activeTab, setActiveTab] = useState<"leads" | "clicks" | "properties" | "testimonials" | "blogs" | "home" | "about" | "seo" | "faqs">("leads");
 
   // General FAQs state
   const [generalFaqs, setGeneralFaqs] = useState<GeneralFaq[]>(initialGeneralFaqs || []);
@@ -1714,6 +1716,18 @@ export default function AdminDashboard({
             </button>
 
             <button
+              onClick={() => setActiveTab("clicks")}
+              className={`w-full flex items-center gap-3 px-4 py-3 text-xs uppercase tracking-wider rounded-sm transition-all text-left cursor-pointer ${
+                activeTab === "clicks"
+                  ? "bg-champagne-gold/10 text-champagne-gold font-medium border-l-2 border-champagne-gold"
+                  : "text-ivory/50 hover:bg-white/[0.02] hover:text-white"
+              }`}
+            >
+              <Phone className="w-4 h-4" />
+              Calls & WhatsApp
+            </button>
+
+            <button
               onClick={() => setActiveTab("properties")}
               className={`w-full flex items-center gap-3 px-4 py-3 text-xs uppercase tracking-wider rounded-sm transition-all text-left cursor-pointer ${
                 activeTab === "properties"
@@ -1817,6 +1831,8 @@ export default function AdminDashboard({
           <h1 className="font-display text-sm tracking-[0.2em] text-ivory uppercase">
             {activeTab === "leads"
               ? "Leads & Inquiries"
+              : activeTab === "clicks"
+              ? "Calls & WhatsApp"
               : activeTab === "properties"
               ? "Curated Properties"
               : activeTab === "testimonials"
@@ -1998,6 +2014,9 @@ export default function AdminDashboard({
               )}
             </div>
           )}
+
+          {/* WhatsApp, phone and email taps */}
+          {activeTab === "clicks" && <ContactClicksPanel />}
 
           {/* Tab 2: PROPERTIES */}
           {activeTab === "properties" && (

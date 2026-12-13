@@ -79,3 +79,7 @@ export const revalidateRateLimit = (ip: string) =>
 /** 60 CRM feed calls per IP per minute (in-house CRM polling) */
 export const crmRateLimit = (ip: string) =>
   rateLimit(`crm:${ip}`, { limit: 60, windowMs: 60 * 1000 });
+
+/** 20 counted contact taps per IP per 10 minutes */
+export const contactClickRateLimit = (ip: string) =>
+  rateLimit(`contact-click:${ip}`, { limit: 20, windowMs: 10 * 60 * 1000 });

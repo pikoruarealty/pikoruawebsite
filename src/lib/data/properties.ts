@@ -507,7 +507,6 @@ const ALL_STATIC_PROPERTIES: StaticProperty[] = [
     ],
     amenitiesSummary: "Clubhouse, celebration lawn, yoga zone, walking track, box cricket, multipurpose court, children's play area, senior sit-outs & golf promenade access.",
     builtUpArea: "Starting approx. 3,853 sq.ft.",
-    floor: "5 BHK",
   },
   {
     id: "atman",

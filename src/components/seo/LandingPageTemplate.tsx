@@ -814,7 +814,7 @@ export function LandingPageTemplate({
                   id="matching-properties-heading"
                   className="font-display text-[clamp(1.4rem,2.6vw,2.2rem)] font-light uppercase tracking-wider"
                 >
-                  Matching Residences
+                  {page.collectionHeading ?? "Matching Residences"}
                 </h2>
               </div>
               <Link

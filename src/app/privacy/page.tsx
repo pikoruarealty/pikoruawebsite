@@ -41,6 +41,9 @@ export default function PrivacyPage() {
                 <p>
                   We may use analytics tools, including Google Analytics, Google Tag Manager, and Microsoft Clarity, to understand site performance, page usage, and visitor experience. These tools may collect device, browser, interaction, and approximate location information to help us improve the website.
                 </p>
+                <p className="mt-3">
+                  We also count how often our WhatsApp, phone, and email links are used. We record the page, the link, and the country only, not who used it.
+                </p>
               </section>
               <section>
                 <h2 className="text-xs uppercase tracking-[0.2em] text-champagne-gold mb-3">Confidentiality</h2>

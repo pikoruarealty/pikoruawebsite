@@ -90,6 +90,8 @@ export interface GeoLandingPage {
    * cause false-positive property matches if placed in matchKeywords.
    */
   seoKeywords?: string[];
+  /** Heading of the property cards section; "Matching Residences" unless set. */
+  collectionHeading?: string;
   relatedSlugs?: string[];
   collectionHref?: string;
   nriDetails?: NriExecutionDetails;
@@ -2482,28 +2484,27 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     title: "Commercial Property in Ahmedabad",
     h1: "Premium Commercial Properties in Ahmedabad",
     description:
-      "Private advisory for premium commercial properties in Ahmedabad — luxury office spaces, showrooms, and weekend villas for HNI and corporate buyers.",
+      "Private advisory for premium commercial properties in Ahmedabad — luxury office spaces and showrooms for business owners, investors, and corporate buyers.",
     heroImage: "/properties/eminence-96/emini96-1.png",
     categories: ["investment"],
-    matchKeywords: ["commercial", "office", "showroom", "weekend villa"],
+    matchKeywords: ["commercial", "office", "showroom"],
+    collectionHeading: "Commercial Spaces",
     collectionHref: "/properties",
     intro:
-      "PIKORUA Realty advises on select premium commercial and lifestyle properties in Ahmedabad — including luxury office spaces, flagship showrooms, and weekend villa estates near the city.",
+      "PIKORUA Realty advises on select premium commercial properties in Ahmedabad, including luxury office spaces and flagship showrooms.",
     marketSignals: [
       "Demand for premium office spaces in Prahlad Nagar and SG Highway corporate corridors remains strong.",
       "Flagship showroom spaces in Ahmedabad's high-footfall luxury zones are limited and rarely listed publicly.",
-      "Weekend villa estates within 60–90 minutes of Ahmedabad are an emerging luxury category for HNI buyers.",
     ],
     idealFor: [
       "Business owners seeking a premium flagship office or showroom address in Ahmedabad.",
-      "HNI buyers looking for a weekend retreat villa near Ahmedabad.",
       "Investors evaluating high-yield commercial assets in Ahmedabad's premium commercial belt.",
     ],
     faqs: [
       {
         question: "Does PIKORUA Realty advise on commercial properties in Ahmedabad?",
         answer:
-          "Yes. PIKORUA Realty advises on select premium commercial properties in Ahmedabad — including luxury office spaces in Prahlad Nagar and SG Highway, flagship showroom spaces, and weekend villa estates near Ahmedabad. Our commercial advisory is selective and relationship-led, consistent with our broader private advisory model.",
+          "Yes. PIKORUA Realty advises on select premium commercial properties in Ahmedabad — including luxury office spaces in Prahlad Nagar and SG Highway, and flagship showroom spaces. Our commercial advisory is selective and relationship-led, consistent with our broader private advisory model.",
       },
       {
         question: "Where are the best premium office spaces in Ahmedabad?",
@@ -2515,22 +2516,15 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
         answer:
           "High-quality showroom spaces in Ahmedabad's luxury retail zones — particularly on SG Highway, Sindhu Bhavan Road, and C.G. Road — are extremely limited in supply. Most change hands through private introductions. PIKORUA Realty advises qualified business owners and investors on showroom acquisition opportunities that are not publicly listed.",
       },
-      {
-        question: "Are there weekend villas near Ahmedabad?",
-        answer:
-          "Yes. Weekend villa estates near Ahmedabad are available in the Nalsarovar belt, the Kevadia-Statue of Unity corridor, the Dholera smart city periphery, and select farmhouse communities on the Ahmedabad-Vadodara Expressway. Drive times range from 60 to 120 minutes from the city centre. PIKORUA Realty advises HNI buyers on weekend villa acquisition, including due diligence on land classification and construction permissions.",
-      },
     ],
     relatedSlugs: ["luxury-residential-investment-ahmedabad", "sg-highway", "residential-plots-ahmedabad"],
     bodyContent: [
       "### Premium Commercial Property in Ahmedabad: A Select Advisory Category",
-      "PIKORUA Realty's core expertise is luxury residential real estate advisory. However, we selectively advise HNI and corporate clients on premium commercial property requirements in Ahmedabad — specifically luxury office spaces, flagship showrooms, and weekend villa estates — where the acquisition process benefits from the same discretion and relationship-led access that characterises our residential model.",
+      "PIKORUA Realty's core expertise is luxury residential real estate advisory. However, we selectively advise HNI and corporate clients on premium commercial property requirements in Ahmedabad — specifically luxury office spaces and flagship showrooms — where the acquisition process benefits from the same discretion and relationship-led access that characterises our residential model.",
       "### Luxury Office Spaces in Ahmedabad",
       "Ahmedabad's premium commercial office market is concentrated in Prahlad Nagar Corporate Road and select SG Highway buildings. Grade A office floors in Prahlad Nagar are a considered option for corporate headquarters and regional offices. For an investment comparison, review recent leases and the full purchase cost for the specific building, then account for vacancy, tenant incentives, fit-out, maintenance, property tax, brokerage and financing. Gross rent alone does not establish net yield or make an asset suitable for an investor.",
       "### Flagship Showrooms and Retail Spaces",
       "Premium showroom spaces in Ahmedabad — particularly on Sindhu Bhavan Road, SG Highway, and select C.G. Road buildings — command high prices per sq.ft. and rarely come to market publicly. For luxury automotive brands, premium furniture retailers, high-end jewellery houses, and designer apparel labels, an Ahmedabad showroom on the right corridor is a strategic priority. PIKORUA Realty can access showroom inventory through private channels before it reaches public listing.",
-      "### Weekend Villas near Ahmedabad",
-      "The concept of the luxury weekend home is gaining strong traction among Ahmedabad's HNI families. The most sought-after weekend villa locations within 60–90 minutes of the city include Nalsarovar (bird sanctuary proximity, farmhouse character), the Ahmedabad-Vadodara Expressway belt (easy dual-city access), and select Kevadia-adjacent properties for buyers interested in eco-tourism and sustainable estate living. Weekend villas typically require specific land classification diligence (agricultural land conversion status, gram panchayat permissions) — PIKORUA Realty's advisory process includes this specialised due diligence.",
     ],
   },
 ];

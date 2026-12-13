@@ -20,7 +20,17 @@ const PURPOSE_MAP: Record<string, LeadPurpose> = {
   explore: "exploring",
   "luxury-advisory":     "exploring",
   "real-estate-advisory": "exploring",
+  acquisition: "self-use",
+  "home-for-parents": "nri-purchase",
+  "nrg-property": "nri-purchase",
+  "nri-inherited-sale": "selling",
+  "sell-private": "selling",
 };
+
+/** Unlisted purposes (nri-dubai, nri-poa, ...) still start the form in the right place. */
+function purposeFor(key: string): LeadPurpose | "" {
+  return PURPOSE_MAP[key] ?? (key.startsWith("nri-") ? "nri-purchase" : "");
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getPageSeoData("contact");
@@ -101,7 +111,7 @@ const nriHowToSchema = {
 export default async function ContactPage({ searchParams }: ContactPageProps) {
   const { purpose: rawPurpose } = await searchParams;
   const purposeKey = rawPurpose?.toLowerCase() ?? "";
-  const initialPurpose: LeadPurpose | "" = PURPOSE_MAP[purposeKey] ?? "";
+  const initialPurpose: LeadPurpose | "" = purposeFor(purposeKey);
 
   let dbFaqs: GeneralFaq[] = [];
   try {

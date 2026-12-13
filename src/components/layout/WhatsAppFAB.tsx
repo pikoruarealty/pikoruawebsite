@@ -4,7 +4,6 @@ import { useEffect, useState, type CSSProperties, type MouseEvent } from "react"
 import { usePathname } from "next/navigation";
 import { env } from "@/lib/env";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
-import { trackEvent } from "@/lib/analytics";
 import { SITE_NAME } from "@/lib/seo";
 
 interface WhatsAppFABProps {
@@ -51,7 +50,6 @@ export function WhatsAppFAB({ tucked, glintKey, visible, lifted = false, onTap }
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // Rebuild at click time so the message always names the page on screen.
     e.currentTarget.href = buildWhatsAppUrl(env.WHATSAPP_NUMBER, messageFor(pathname));
-    trackEvent("whatsapp_click", { placement: "floating_button" });
     onTap();
   };
 
@@ -69,6 +67,7 @@ export function WhatsAppFAB({ tucked, glintKey, visible, lifted = false, onTap }
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with PIKORUA on WhatsApp"
+        data-contact-placement="floating_button"
         onClick={handleClick}
         tabIndex={visible ? 0 : -1}
         aria-hidden={!visible || undefined}

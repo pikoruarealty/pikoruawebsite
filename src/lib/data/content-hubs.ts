@@ -1265,7 +1265,7 @@ export const GIFT_CITY_PAGES: ContentHubPage[] = [
     intro: "Gujarat International Finance Tec-City (GIFT City) is India's most strategically significant real estate location — the country's first and only operational International Financial Services Centre (IFSC). With 400+ financial entities registered, a workforce projected to grow from 25,000 to 75,000+ professionals by 2028, and a tax structure that exempts IFSC entities from multiple Indian taxes, GIFT City represents a structural investment opportunity that Ahmedabad's HNI and NRI investors are beginning to recognize. Here is everything you need to know.",
     heroImage: H.capstone,
     keyTakeaways: [
-      "GIFT City's IFSC framework offers IFSC-registered entities 100% tax exemption for 10 consecutive years out of 15 — making it India's most tax-advantaged business location and a powerful demand generator for Grade-A office space.",
+      "GIFT City's IFSC framework lets eligible IFSC units claim a 100% deduction on eligible income for 20 consecutive years out of 25 (Finance Act 2026; earlier 10 out of 15) — making it India's most tax-advantaged business location and a powerful demand generator for Grade-A office space.",
       "Residential demand in adjacent corridors (SG Highway, Bhat, Chandkheda) is driven by GIFT City commuters — with rental premiums of 15–25% over non-GIFT City corridors for quality 3–4 BHK apartments.",
       "GIFT City commercial property yields are 6.2–7.5% for Grade-A office — lower than Prahladnagar (reflecting the quality premium) but with stronger lease covenants from international financial institutions.",
     ],

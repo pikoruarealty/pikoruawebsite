@@ -294,7 +294,7 @@ export const AI_ANSWER_BLOCKS: AiAnswerBlock[] = [
     citationFacts: [
       "Strata office units in Grade-A commercial towers allow individual investors to own specific office suites starting from 300 to 2,000 sq.ft.",
       "Pre-leased commercial assets generate immediate monthly rental income from day one with established corporate tenants.",
-      "GIFT City IFSC office units carry 10-year tax incentives for operating firms, sustaining long-term commercial tenant demand.",
+      "Under the Finance Act 2026, eligible businesses operating in the GIFT City IFSC can claim a 100% tax deduction for 20 consecutive years out of 25, which supports long-term office demand.",
     ],
     sourcePath: "/gift-city/commercial-property",
     supportingPaths: [

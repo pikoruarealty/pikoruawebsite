@@ -31,10 +31,10 @@ import {
   PARTNER_SCHEMA_KNOWS_ABOUT,
   PORTFOLIO_PROJECT_NAMES,
 } from "@/lib/data/developer-partners";
-import { BRAND_MISSPELLING_KEYWORDS } from "@/lib/data/brand-keywords";
 import "./globals.css";
 import { FOUNDER_LINKEDIN_URL, SOCIAL_LINKS } from "@/lib/social";
 import { UtmCapture } from "@/components/analytics/UtmCapture";
+import { ContactClickTracker } from "@/components/analytics/ContactClickTracker";
 
 const isVercelPreview =
   Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== "production";
@@ -72,7 +72,6 @@ export const metadata: Metadata = {
     "HNI property consultant Ahmedabad",
     "premium residential projects Ahmedabad",
     "Ahmedabad real estate developers",
-    ...BRAND_MISSPELLING_KEYWORDS,
     ...PARTNER_METADATA_KEYWORDS,
   ],
   metadataBase: new URL(SITE_URL),
@@ -124,7 +123,7 @@ const organizationSchema = {
       "@type": ["Organization", "RealEstateAgent", "LocalBusiness"],
       "@id": ENTITY_IDS.realEstateAgent,
       name: SITE_NAME,
-      // Genuine names only. Misspellings stay in llms.txt / facts.json; in
+      // Genuine names only, never misspellings: in
       // markup Google treats alternateName as real alternate names.
       alternateName: ["PIKORUA", "Pikorua Realty"],
       url: SITE_URL,
@@ -383,6 +382,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: EARLY_INPUT_SCRIPT }} />
         <GoogleAnalytics />
         <UtmCapture />
+        <ContactClickTracker />
         <GoogleTagManager />
         <MicrosoftClarity />
         <WebVitalsReporter />

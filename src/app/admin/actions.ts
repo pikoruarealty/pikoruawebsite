@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { query, queryOne, upsert, toJson, errorMessage } from "@/lib/db";
 import { MEDIA_BASE } from "@/lib/media";
+import { readContactClickReport } from "@/lib/contact-clicks";
 import { promises as fs } from "fs";
 import path from "path";
 import { fetchRealEstateNews, generateBlogDraftFromNews } from "@/lib/ai/blogAutomation";
@@ -107,6 +108,20 @@ export async function getLeads() {
   } catch (error) {
     console.error("Error fetching leads:", error);
     throw new Error(errorMessage(error));
+  }
+}
+
+/**
+ * WhatsApp, phone and email taps on the public site for the Calls & WhatsApp
+ * tab (src/lib/contact-clicks.ts). Never shown to visitors.
+ */
+export async function getContactClickReport(days: number) {
+  await requireAuth();
+  try {
+    return { available: true as const, ...(await readContactClickReport(days)) };
+  } catch (error) {
+    console.error("Error reading contact clicks:", error);
+    return { available: false as const };
   }
 }
 

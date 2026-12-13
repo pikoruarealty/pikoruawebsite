@@ -12,6 +12,7 @@ import phoneMetadata from "libphonenumber-js/max/metadata";
 import { contactSchema } from "@/lib/validations/lead";
 import { resolvePhone } from "@/lib/phone";
 import { PHONE_COUNTRIES, phoneCountryForZone } from "@/lib/phone-countries";
+import { contactChannelOf } from "@/lib/contact-channel";
 
 function getBaseline404Paths(): string[] {
   return readFileSync("docs/seo/baseline-live-2026-10-29.csv", "utf8")
@@ -76,6 +77,14 @@ const messy = contactSchema.safeParse({
   interest: null,
 });
 assert.equal(messy.success, true, "bad optional fields never block a lead");
+
+// The contact tap counter recognises every kind of contact link, and only those.
+assert.equal(contactChannelOf("https://wa.me/916354359222?text=Hi"), "whatsapp");
+assert.equal(contactChannelOf("tel:+916354359222"), "phone");
+assert.equal(contactChannelOf("mailto:info@pikorua.in"), "email");
+assert.equal(contactChannelOf("/cdn-cgi/l/email-protection#ab12"), "email");
+assert.equal(contactChannelOf("/contact"), null);
+assert.equal(contactChannelOf(null), null);
 
 const baseline404Paths = getBaseline404Paths();
 assert.equal(baseline404Paths.length, 29, "the saved live baseline should contain all 29 route 404s");

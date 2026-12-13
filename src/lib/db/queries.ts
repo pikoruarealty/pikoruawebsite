@@ -84,7 +84,8 @@ function mapDbPropertyToStatic(db: any): StaticProperty {
     highlights: sanitizeTextArray(highlights),
     builtUpArea: db.built_up_area || staticProp?.builtUpArea || undefined,
     plotArea: db.plot_area || staticProp?.plotArea || undefined,
-    floor: db.floor || staticProp?.floor || undefined,
+    // Plots have no bedrooms: never show a BHK label on them.
+    floor: db.category === "plot" ? undefined : db.floor || staticProp?.floor || undefined,
     suitableFor: db.suitable_for || staticProp?.suitableFor || undefined,
     amenitiesSummary: db.amenities_summary || staticProp?.amenitiesSummary || undefined,
     seoTitle: db.seo_title || staticProp?.seoTitle || undefined,

@@ -21,7 +21,7 @@ const GIFT_CITY_FAQS = [
   {
     question: "Why is GIFT City a strategic real estate investment destination?",
     answer:
-      "GIFT City (Gujarat International Finance Tec-City) is India's first operational International Financial Services Centre (IFSC). It offers 100% tax exemption for 10 consecutive years out of 15 for IFSC units, zero GST on transaction services, and modern infrastructure, driving high commercial office demand and rental yields.",
+      "GIFT City (Gujarat International Finance Tec-City) is India's first operational International Financial Services Centre (IFSC). Under the Finance Act 2026, eligible IFSC units can claim a 100% deduction on eligible income for 20 consecutive years out of 25 (earlier 10 out of 15). That tax benefit is for businesses operating in the IFSC, not for property buyers, but it supports demand for office space there. Confirm eligibility with a chartered accountant.",
   },
   {
     question: "Can NRIs buy commercial and residential property in GIFT City?",
