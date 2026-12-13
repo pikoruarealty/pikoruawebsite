@@ -2,6 +2,7 @@
 import { GoogleDecoder } from "google-news-url-decoder";
 import { BLOG_CATEGORIES, BLOG_LINK_TARGETS, type BlogCategory } from "@/lib/ai/blogQuality";
 import { blogModelChain, isModelUnavailable } from "@/lib/ai/models";
+import { pickPlaceholderCover } from "@/lib/data/blogPlaceholders";
 
 /**
  * Core news-fetch and AI-drafting logic shared by:
@@ -201,48 +202,11 @@ async function decodeGoogleNewsUrl(googleUrl: string): Promise<string> {
 }
 
 /**
- * Resolves a high-resolution version of a news image URL by removing crop/resize constraints.
- */
-function getHighResImageUrl(imgUrl: string, basePageUrl?: string): string {
-  if (!imgUrl) return imgUrl;
-
-  let resolved = imgUrl;
-  if (!resolved.startsWith("http://") && !resolved.startsWith("https://") && basePageUrl) {
-    try {
-      resolved = new URL(resolved, basePageUrl).href;
-    } catch {
-      // Ignore if invalid
-    }
-  }
-
-  // 1. Google User Content / Google News images
-  if (resolved.includes("googleusercontent.com") || resolved.includes("lh3.googleusercontent.com")) {
-    // Replace size parameters at the end (e.g. =s0-w300-rw, =w150-h150, =s120) with =s1200
-    resolved = resolved.replace(/=[ws0-9\-r]+$/, "=s1200");
-  }
-
-  // 2. Clear query resizing parameters from standard news publisher sites
-  try {
-    const urlObj = new URL(resolved);
-    urlObj.searchParams.delete("width");
-    urlObj.searchParams.delete("height");
-    urlObj.searchParams.delete("w");
-    urlObj.searchParams.delete("h");
-    urlObj.searchParams.delete("resize");
-    resolved = urlObj.toString();
-  } catch {
-    // Ignore invalid URL parse
-  }
-
-  return resolved;
-}
-
-/**
  * Fetches a page and extracts its readable article text. Paragraph text is
  * preferred over the whole page so navigation, cookie banners and footers
  * don't end up as "facts" in the prompt or the figure check.
  */
-async function scrapeUrlText(url: string): Promise<{ text: string; ogImage: string | null }> {
+async function scrapeUrlText(url: string): Promise<{ text: string }> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -256,27 +220,8 @@ async function scrapeUrlText(url: string): Promise<{ text: string; ogImage: stri
     });
     clearTimeout(timeoutId);
 
-    if (!response.ok) return { text: "", ogImage: null };
+    if (!response.ok) return { text: "" };
     const html = await response.text();
-
-    // Extract og:image content using a regular expression
-    let ogImage: string | null = null;
-    const ogImageMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
-                         html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-    if (ogImageMatch) {
-      ogImage = ogImageMatch[1];
-    } else {
-      // Fallback to twitter:image
-      const twitterImageMatch = html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i) ||
-                                html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i);
-      if (twitterImageMatch) {
-        ogImage = twitterImageMatch[1];
-      }
-    }
-
-    if (ogImage) {
-      ogImage = getHighResImageUrl(ogImage, url);
-    }
 
     const withoutCode = html
       .replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, "")
@@ -291,12 +236,11 @@ async function scrapeUrlText(url: string): Promise<{ text: string; ogImage: stri
 
     return {
       text: cleanText.substring(0, 8000), // Return first 8k characters
-      ogImage
     };
   } catch {
     clearTimeout(timeoutId);
     console.log("Scraping URL timed out or failed:", url);
-    return { text: "", ogImage: null };
+    return { text: "" };
   }
 }
 
@@ -397,14 +341,12 @@ export async function draftBlogFromNews(
   }
   let articleContext = customText || "";
   let finalUrl = url || "";
-  let ogImage: string | null = null;
 
   if (url) {
     finalUrl = await decodeGoogleNewsUrl(url);
     if (!articleContext) {
       const scraped = await scrapeUrlText(finalUrl);
       articleContext = scraped.text;
-      ogImage = scraped.ogImage;
     }
   }
 
@@ -418,9 +360,8 @@ SOURCE>>>`;
   const reply = await requestModelJson(apiKey, buildSystemPrompt(pillar, options), userPrompt);
   if (!reply.success) return reply;
   const draft = reply.raw as BlogDraft;
-  if (ogImage) {
-    draft.coverImage = ogImage;
-  }
+  // Never the source article's photo: we don't hold rights to it, and it can stop loading.
+  draft.coverImage = pickPlaceholderCover(draft.slug);
   return {
     success: true,
     generation: {

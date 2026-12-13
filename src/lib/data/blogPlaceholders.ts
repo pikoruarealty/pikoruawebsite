@@ -1,5 +1,5 @@
-// Curated fallback covers for AI-drafted blog posts that didn't scrape a
-// usable og:image from their source article. Add more here as they're shot.
+// Our own covers for AI-drafted blog posts. Never use a source article's photo.
+// Add more here as they're shot.
 export const BLOG_PLACEHOLDER_COVERS = [
   "/blog/blog-discretion-cover.png",
   "/blog/blog-pikorua-consulting-cover.png",
