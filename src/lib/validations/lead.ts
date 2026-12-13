@@ -34,7 +34,7 @@ const softText = (max: number) =>
     .transform((value) => (typeof value === "string" ? value.trim().slice(0, max) : undefined))
     .optional();
 
-// Domains of known disposable/temporary email providers — blocked at the schema level.
+// Domains of known disposable/temporary email providers: never saved as the lead's email.
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
   "mailinator.com",
   "tempmail.com",
@@ -53,16 +53,19 @@ const DISPOSABLE_EMAIL_DOMAINS = new Set([
   "mintemail.com",
 ]);
 
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email("Please enter a valid email address")
-  .max(254)
-  .refine(
-    (v) => !DISPOSABLE_EMAIL_DOMAINS.has(v.split("@")[1] ?? ""),
-    "Please use a permanent email address"
-  );
+const emailFormat = z.email().max(254);
+
+/** The email in saved form, or undefined if it is empty, mistyped or disposable. */
+export function usableEmail(typed: unknown): string | undefined {
+  if (typeof typed !== "string") return undefined;
+  const email = typed.trim().toLowerCase();
+  if (!emailFormat.safeParse(email).success) return undefined;
+  return DISPOSABLE_EMAIL_DOMAINS.has(email.split("@")[1]) ? undefined : email;
+}
+
+// Optional in every form since 13 Dec 2026: a phone number is enough to call
+// back. /api/leads keeps a mistyped address in the message.
+const emailSchema = z.unknown().transform(usableEmail).optional();
 
 const LETTER_RE = new RegExp("\\p{L}", "gu");
 
@@ -144,7 +147,7 @@ export const discoverySchema = z.object({
   name: nameSchema,
   phone: phoneSchema,
   whatsapp: optionalPhoneSchema,
-  email: emailSchema.optional().or(z.literal("")),
+  email: emailSchema,
   preferredCallbackTime: softText(100),
   // Not a field on the form: holds notes /api/leads adds, e.g. an unreadable WhatsApp number.
   message: softText(1000),

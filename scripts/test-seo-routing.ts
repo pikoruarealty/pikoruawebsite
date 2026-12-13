@@ -59,7 +59,7 @@ for (const country of PHONE_COUNTRIES) {
 }
 
 // ...and only an enquiry we couldn't answer is refused.
-const enquiry = { phone: "9825041376", email: "a@gmail.com", consent: true };
+const enquiry = { phone: "9825041376", consent: true };
 for (const name of ["KK", "Nana", "Shah, Rakesh", "Mr Shah (HUF)", "Priya & Rakesh Shah", "રાકેશ પટેલ", "D'Souza", "Dr. R. K. Patel", "Ng"]) {
   assert.equal(contactSchema.safeParse({ ...enquiry, name }).success, true, `name ${name} must be accepted`);
 }
@@ -77,6 +77,11 @@ const messy = contactSchema.safeParse({
   interest: null,
 });
 assert.equal(messy.success, true, "bad optional fields never block a lead");
+for (const [typed, saved] of [[" Jay@Gmail.com ", "jay@gmail.com"], ["", undefined], ["jay@gmail", undefined], ["x@mailinator.com", undefined]] as const) {
+  const result = contactSchema.safeParse({ ...enquiry, name: "Jay Shah", email: typed });
+  assert.equal(result.success, true, `email "${typed}" must not block a lead`);
+  assert.equal(result.data?.email, saved);
+}
 
 // The contact tap counter recognises every kind of contact link, and only those.
 assert.equal(contactChannelOf("https://wa.me/916354359222?text=Hi"), "whatsapp");

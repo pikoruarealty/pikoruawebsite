@@ -55,7 +55,6 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
     const e: Partial<Record<keyof FormState, string>> = {};
     if (form.name.trim().length < 2) e.name = "Please enter your name";
     if (!form.phone.trim()) e.phone = "Please enter your phone number";
-    if (!form.email.trim()) e.email = "Please enter your email";
     if (!form.consent) e.consent = "Please consent to be contacted";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -140,7 +139,7 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
         </Field>
       </div>
 
-      <Field label="Email Address" error={errors.email} required>
+      <Field label="Email Address" error={errors.email} optional>
         <Input
           type="email"
           name="email"
@@ -281,13 +280,14 @@ export function QuickEnquiryForm({ interest, trackingSource = "contact", timeZon
 
 // ─── Shared form primitives ───────────────────────────────────────────────────
 
-function Field({ label, error, required, children }: {
-  label: string; error?: string; required?: boolean; children: React.ReactNode;
+function Field({ label, error, required, optional, children }: {
+  label: string; error?: string; required?: boolean; optional?: boolean; children: React.ReactNode;
 }) {
   return (
     <div>
       <label className="block text-xs font-sans uppercase tracking-[0.12em] text-ivory/50 mb-2">
         {label}{required && <span className="text-champagne-gold ml-0.5">*</span>}
+        {optional && <span className="ml-1 normal-case tracking-normal text-ivory/35">(optional)</span>}
       </label>
       {children}
       {error && <p className="text-xs text-red-400 mt-1.5">{error}</p>}

@@ -66,7 +66,6 @@ export function PropertyEnquiryForm({
     const e: Partial<Record<keyof FormState, string>> = {};
     if (form.name.trim().length < 2) e.name = "Please enter your name";
     if (!form.phone.trim()) e.phone = "Please enter your phone number";
-    if (!form.email.trim()) e.email = "Please enter your email";
     if (!form.consent) e.consent = "Please consent to be contacted";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -182,7 +181,7 @@ export function PropertyEnquiryForm({
 
           <div>
             <label htmlFor="property-email" className="block text-[10px] font-sans uppercase tracking-[0.12em] text-ivory/50 mb-1.5">
-              Email Address <span className="text-champagne-gold">*</span>
+              Email <span className="normal-case tracking-normal text-ivory/35">(optional)</span>
             </label>
             <input
               id="property-email"

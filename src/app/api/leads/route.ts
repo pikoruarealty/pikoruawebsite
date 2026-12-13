@@ -7,6 +7,7 @@ import {
   callbackSchema,
   consultationSchema,
   contactSchema,
+  usableEmail,
 } from "@/lib/validations/lead";
 import { withTransaction, toJson } from "@/lib/db";
 import { resolvePhone } from "@/lib/phone";
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
 
   let data: Record<string, unknown>;
   try {
-    data = schema.parse(withResolvedPhones(raw)) as Record<string, unknown>;
+    data = schema.parse(withReadableContacts(raw)) as Record<string, unknown>;
   } catch (err) {
     if (err instanceof ZodError) {
       // Field names only, never what was typed: shows whether real visitors get stuck.
@@ -93,9 +94,9 @@ export async function POST(req: NextRequest) {
  * Turns the typed phone numbers into +<country><number>, using the country the
  * form sent (picked by the visitor or implied by their time zone). Whatever the
  * team would otherwise not see (a second number in the box, an unreadable
- * WhatsApp number) is added to the message.
+ * WhatsApp number or email) is added to the message.
  */
-function withResolvedPhones(raw: Record<string, unknown>): Record<string, unknown> {
+function withReadableContacts(raw: Record<string, unknown>): Record<string, unknown> {
   const out = { ...raw };
   const notes: string[] = [];
 
@@ -108,6 +109,10 @@ function withResolvedPhones(raw: Record<string, unknown>): Record<string, unknow
     const whatsapp = resolvePhone(raw.whatsapp, raw.phoneCountry);
     out.whatsapp = whatsapp?.number;
     if (!whatsapp) notes.push(`WhatsApp as typed: ${raw.whatsapp.trim().slice(0, 80)}`);
+  }
+
+  if (typeof raw.email === "string" && raw.email.trim() && !usableEmail(raw.email)) {
+    notes.push(`Email as typed: ${raw.email.trim().slice(0, 120)}`);
   }
 
   if (notes.length > 0) {

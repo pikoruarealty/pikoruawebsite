@@ -511,10 +511,10 @@ export function LeadCapturePopup({
                         id="popup-email"
                         type="email"
                         autoComplete="email"
-                        required
                         value={draft.email}
                         onChange={(e) => update("email")(e.target.value)}
-                        placeholder="Your Email"
+                        aria-label="Email (optional)"
+                        placeholder="Email (optional)"
                         className={cn(
                           inputBase,
                           fieldErrors.email ? "border-red-400" : ""
