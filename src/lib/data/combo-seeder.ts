@@ -23,7 +23,7 @@ import {
   parseComboSegments,
 } from "@/lib/data/seo-dimensions";
 import { STATIC_PROPERTIES } from "@/lib/data/properties";
-import { PAGE_MERGES } from "@/lib/data/page-merges";
+import { PAGE_MERGES, comboRedirect } from "@/lib/data/page-merges";
 import {
   NON_INDEXABLE_COMBO_TYPES,
   isComboIndexable,
@@ -103,14 +103,15 @@ export const LOCATION_ONLY_PARAMS: { combo: string[] }[] = SEO_LOCATIONS.map((l)
 
 /**
  * Full merged static params (union of top-500 scored + all location-only).
- * Deduplicated by href string.
+ * Deduplicated by href string. Pages that redirect (page-merges.ts) are not
+ * pre-rendered.
  */
 export const ALL_STATIC_COMBO_PARAMS: { combo: string[] }[] = (() => {
   const seen = new Set<string>();
   const merged = [...LOCATION_ONLY_PARAMS, ...STATIC_COMBO_PARAMS];
   return merged.filter((p) => {
     const key = p.combo.join("/");
-    if (seen.has(key)) return false;
+    if (seen.has(key) || PAGE_MERGES[`/p/${key}`] || comboRedirect(`/p/${key}`)) return false;
     seen.add(key);
     return true;
   });
@@ -136,7 +137,7 @@ const getSitemapComboHrefs = (() => {
         return isComboIndexable(parsed, matchComboProperties(parsed, STATIC_PROPERTIES));
       })
       .map((c) => `/p/${c.segments.join("/")}`)
-      .filter((href) => !PAGE_MERGES[href]);
+      .filter((href) => !PAGE_MERGES[href] && !comboRedirect(href));
     cached = { strict, hrefs };
     return hrefs;
   };

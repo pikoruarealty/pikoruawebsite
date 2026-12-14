@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ALL_CONTENT_HUB_PAGES, type ContentHubPage } from "@/lib/data/content-hubs";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 export async function generateMetadata(): Promise<Metadata> {
   return createMetadata({
@@ -163,13 +164,8 @@ export default function GiftCityIndexPage() {
             <h2 className="font-display text-xl sm:text-2xl font-normal text-ivory uppercase tracking-wider mb-8">
               Frequently Asked Questions — GIFT City Real Estate
             </h2>
-            <div className="space-y-6 max-w-3xl">
-              {GIFT_CITY_FAQS.map((faq, i) => (
-                <div key={i} className="p-6 bg-soft-black border border-white/[0.06]">
-                  <h3 className="font-display text-base text-ivory mb-2">{faq.question}</h3>
-                  <p className="font-sans text-xs sm:text-sm text-ivory/60 leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
+            <div className="max-w-3xl">
+              <FaqAccordion items={GIFT_CITY_FAQS} questionAs="h3" />
             </div>
           </div>
         </section>

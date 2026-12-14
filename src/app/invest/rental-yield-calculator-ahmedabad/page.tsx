@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { RentalYieldCalculator } from "@/components/invest/RentalYieldCalculator";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 const PATH = "/invest/rental-yield-calculator-ahmedabad";
 
@@ -98,7 +99,6 @@ export default function RentalYieldCalculatorPage() {
               <h2 className="font-display text-lg uppercase tracking-wider text-ivory">Related guides</h2>
               <ul className="mt-4 space-y-2 text-sm font-sans">
                 {[
-                  { href: "/ahmedabad/luxury-flats/rental-income", label: "Luxury flats for rental income" },
                   { href: "/nri/high-rental-yield-properties-in-ahmedabad-for-nris", label: "Rental-yield properties for NRIs" },
                   { href: "/learn/what-is-preleased-property", label: "What is a preleased property?" },
                   { href: "/investment-property-ahmedabad", label: "Investment property in Ahmedabad" },
@@ -117,13 +117,8 @@ export default function RentalYieldCalculatorPage() {
         <section className="pb-20 border-t border-white/[0.06] pt-12">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-lg uppercase tracking-wider text-ivory">Questions</h2>
-            <div className="mt-6 divide-y divide-white/[0.06]">
-              {FAQS.map((f) => (
-                <div key={f.question} className="py-4">
-                  <h3 className="text-sm text-ivory/85 font-sans">{f.question}</h3>
-                  <p className="mt-2 text-sm text-ivory/55 font-sans leading-relaxed">{f.answer}</p>
-                </div>
-              ))}
+            <div className="mt-6">
+              <FaqAccordion items={FAQS} questionAs="h3" />
             </div>
             <p className="mt-8 text-xs text-ivory/40 font-sans leading-relaxed">
               This calculator is a planning aid using the figures you enter. It is not investment or tax advice, and no rental income or return is guaranteed.

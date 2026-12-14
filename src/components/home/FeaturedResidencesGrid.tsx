@@ -8,6 +8,7 @@ import { cn, renderFormattedText } from "@/lib/utils";
 import { type StaticProperty } from "@/lib/data/properties";
 import { PROPERTY_STATUS_LABELS } from "@/types";
 import { MapPin, Compass, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useCardSlideshow } from "@/hooks/useCardSlideshow";
 
 // Category mappings required by the prompt
 const DISPLAY_CATEGORY_LABELS: Record<string, string> = {
@@ -30,9 +31,7 @@ export function FeaturedResidencesGrid({ properties }: FeaturedResidencesGridPro
 
   // Spotlight index state
   const [activeTopIndex, setActiveTopIndex] = useState(0);
-  const [activeTopImageIndex, setActiveTopImageIndex] = useState(0);
   const [topDirection, setTopDirection] = useState(1);
-  const [isTopPaused, setIsTopPaused] = useState(false);
 
   // Sync expanded property from URL path or query on load & listen to popstate
   useEffect(() => {
@@ -126,15 +125,18 @@ export function FeaturedResidencesGrid({ properties }: FeaturedResidencesGridPro
     ? (activeTopProp.images && activeTopProp.images.length > 0 ? activeTopProp.images : [activeTopProp.coverImage])
     : [];
 
-  // Autoplay for the active Spotlight property's images (keeps cycling through images, but property remains static)
-  useEffect(() => {
-    if (isTopPaused || activePropertyImages.length <= 1) return;
-    const interval = setInterval(() => {
-      setTopDirection(1);
-      setActiveTopImageIndex((prev) => (prev + 1) % activePropertyImages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [isTopPaused, activePropertyImages.length, activeTopImageIndex]);
+  // The spotlight's photos follow the same shared clock as every property card
+  // (src/hooks/useCardSlideshow.ts): same moment, back to photo 1 off screen.
+  const {
+    attach: spotAttach,
+    index: spotIndex,
+    direction: spotDirection,
+    next: spotNext,
+    prev: spotPrev,
+    setPaused: spotSetPaused,
+    reset: spotReset,
+  } = useCardSlideshow<HTMLDivElement>(activePropertyImages.length);
+  const activeTopImageIndex = spotIndex;
 
 
 
@@ -151,25 +153,23 @@ export function FeaturedResidencesGrid({ properties }: FeaturedResidencesGridPro
   const handlePrevSpotlight = () => {
     setTopDirection(-1);
     setActiveTopIndex((prev) => (prev === 0 ? top3.length - 1 : prev - 1));
-    setActiveTopImageIndex(0);
+    spotReset();
   };
 
   const handleNextSpotlight = () => {
     setTopDirection(1);
     setActiveTopIndex((prev) => (prev === top3.length - 1 ? 0 : prev + 1));
-    setActiveTopImageIndex(0);
+    spotReset();
   };
 
   const handlePrevTopImage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setTopDirection(-1);
-    setActiveTopImageIndex((prev) => (prev === 0 ? activePropertyImages.length - 1 : prev - 1));
+    spotPrev();
   };
 
   const handleNextTopImage = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setTopDirection(1);
-    setActiveTopImageIndex((prev) => (prev === activePropertyImages.length - 1 ? 0 : prev + 1));
+    spotNext();
   };
 
   const luxuryEase = [0.65, 0, 0.35, 1] as const;
@@ -225,8 +225,9 @@ export function FeaturedResidencesGrid({ properties }: FeaturedResidencesGridPro
       {/* Dynamic Single Spotlight Showcase */}
       {activeTopProp && (
         <div
-          onMouseEnter={() => setIsTopPaused(true)}
-          onMouseLeave={() => setIsTopPaused(false)}
+          ref={spotAttach}
+          onMouseEnter={() => spotSetPaused(true)}
+          onMouseLeave={() => spotSetPaused(false)}
           className="relative mb-20 w-full overflow-visible group/spotlight"
         >
           {/* Spotlight Property Navigation Controls — corners, matching image carousel positioning */}
@@ -261,11 +262,11 @@ export function FeaturedResidencesGrid({ properties }: FeaturedResidencesGridPro
               >
           {/* Left: Cinematic Image Carousel */}
           <div className="w-full lg:w-[58%] h-[350px] lg:h-full relative overflow-hidden bg-lux-black group/spotlight-img">
-            <AnimatePresence initial={false} custom={topDirection}>
+            <AnimatePresence initial={false} custom={spotDirection}>
               {activePropertyImages.length > 0 && (
                 <motion.div
                   key={`${activeTopIndex}-${activeTopImageIndex}`}
-                  custom={topDirection}
+                  custom={spotDirection}
                   variants={spotlightImgVariants}
                   initial="enter"
                   animate="center"
@@ -490,31 +491,28 @@ interface StaticPropertyCardProps {
 }
 
 function StaticPropertyCard({ property, isExpanded, onToggle }: StaticPropertyCardProps) {
-  const [currentImgIdx, setCurrentImgIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
   const categoryLabel = DISPLAY_CATEGORY_LABELS[property.category] || "Luxury Residence";
   const images = property.images && property.images.length > 0 ? property.images : [property.coverImage];
-
-  useEffect(() => {
-    if (isHovered || images.length <= 1) return;
-    const interval = setInterval(() => {
-      setDirection(1);
-      setCurrentImgIdx((prev) => (prev + 1) % images.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [isHovered, images.length, currentImgIdx]);
+  const {
+    attach: slideAttach,
+    index: slideIndex,
+    direction: slideDirection,
+    goTo: slideGoTo,
+    next: slideNext,
+    prev: slidePrev,
+    setPaused: slideSetPaused,
+  } = useCardSlideshow<HTMLDivElement>(images.length);
+  const currentImgIdx = slideIndex;
+  const direction = slideDirection;
 
   const handlePrevImg = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setDirection(-1);
-    setCurrentImgIdx((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    slidePrev();
   };
 
   const handleNextImg = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setDirection(1);
-    setCurrentImgIdx((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    slideNext();
   };
 
   const cardImgVariants = {
@@ -552,9 +550,10 @@ function StaticPropertyCard({ property, isExpanded, onToggle }: StaticPropertyCa
 
   return (
     <motion.div
+      ref={slideAttach}
       onClick={onToggle}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => slideSetPaused(true)}
+      onMouseLeave={() => slideSetPaused(false)}
       className={cn(
         "group bg-soft-black border text-left cursor-pointer rounded-2xl overflow-hidden flex flex-col justify-between h-full",
         isExpanded 
@@ -603,8 +602,7 @@ function StaticPropertyCard({ property, isExpanded, onToggle }: StaticPropertyCa
                 onClick={(e) => {
                   e.stopPropagation();
                   if (idx === currentImgIdx) return;
-                  setDirection(idx > currentImgIdx ? 1 : -1);
-                  setCurrentImgIdx(idx);
+                  slideGoTo(idx, idx > currentImgIdx ? 1 : -1);
                 }}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30 transition-colors duration-300" />

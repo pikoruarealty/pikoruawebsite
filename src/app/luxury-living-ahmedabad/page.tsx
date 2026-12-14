@@ -6,6 +6,7 @@ import { LUXURY_LIVING_AREAS } from "@/lib/data/location-network";
 import { getRenderablePublicPaths } from "@/lib/data/public-routes";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 const PATH = "/luxury-living-ahmedabad";
 
@@ -183,13 +184,8 @@ export default function LuxuryLivingPage() {
         <section className="pb-20 border-t border-white/[0.06] pt-12">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-lg uppercase tracking-wider text-ivory">Questions</h2>
-            <div className="mt-6 divide-y divide-white/[0.06]">
-              {FAQS.map((f) => (
-                <div key={f.question} className="py-4">
-                  <h3 className="text-sm text-ivory/85 font-sans">{f.question}</h3>
-                  <p className="mt-2 text-sm text-ivory/55 font-sans leading-relaxed">{f.answer}</p>
-                </div>
-              ))}
+            <div className="mt-6">
+              <FaqAccordion items={FAQS} questionAs="h3" />
             </div>
             <p className="mt-8 text-xs text-ivory/40 font-sans leading-relaxed">
               Lifestyle notes are editorial summaries from PIKORUA&rsquo;s area guides. Clubs, schools and services change; check the current position directly before relying on it. Membership of private clubs such as Karnavati Club or Rajpath Club is decided by each club and does not come with buying a home nearby.

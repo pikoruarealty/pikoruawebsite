@@ -43,7 +43,7 @@ export const AHMEDABAD_LUXURY_MARKET_REPORT = {
   corridors: [
     {
       name: "Iscon-Ambli Road",
-      path: "/iscon-ambli-road-properties",
+      path: "/locations/iskon-ambli",
       positioning:
         "Ahmedabad's highest-recognition luxury-apartment and penthouse corridor for buyers who want prestige, club access, and strong NRI recall.",
       bestFor: "4 BHK and 5 BHK apartments, duplexes, penthouses, and managed high-rise residences.",
@@ -54,7 +54,7 @@ export const AHMEDABAD_LUXURY_MARKET_REPORT = {
     },
     {
       name: "Sindhu Bhavan Road",
-      path: "/sindhu-bhavan-road-properties",
+      path: "/locations/sindhu-bhavan",
       positioning:
         "A mature prestige corridor with strong lifestyle recall, bungalow depth, large-apartment inventory, and buyer recognition across generations.",
       bestFor: "Large apartments, independent bungalows, penthouses, family self-use, and long-horizon resale depth.",
@@ -65,7 +65,7 @@ export const AHMEDABAD_LUXURY_MARKET_REPORT = {
     },
     {
       name: "Thaltej",
-      path: "/thaltej-properties",
+      path: "/locations/thaltej",
       positioning:
         "A quieter residential corridor for buyers seeking value-to-quality balance near western Ahmedabad's premium nodes.",
       bestFor: "End-use apartments, selected penthouses, low-density residences, and families comparing SBR or Iscon-Ambli premiums.",
@@ -76,7 +76,7 @@ export const AHMEDABAD_LUXURY_MARKET_REPORT = {
     },
     {
       name: "SG Highway",
-      path: "/sg-highway-properties",
+      path: "/locations/sg-highway",
       positioning:
         "A connectivity-led axis rather than a single neighbourhood, useful for buyers who value access to business districts, clubs, schools, and cross-city movement.",
       bestFor: "Investment-led apartments, senior-executive rental demand, and buyers comparing multiple western Ahmedabad micro-markets.",

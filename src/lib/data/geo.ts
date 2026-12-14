@@ -1386,12 +1386,14 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       {
         question: "Where can I find a luxury 4 BHK flat in Ahmedabad?",
         answer:
-          "Luxury 4 BHK flats in Ahmedabad are concentrated on Iskon-Ambli Road, Sindhu Bhavan Road, and Thaltej. These corridors offer the best combination of floor plate quality, privacy, amenity depth, and long-term resale value. PIKORUA Realty maintains a private shortlist of available 4 BHK homes — contact us for curated options.",
+          // Kept short (14 Dec 2026): the 4 BHK page owns this search.
+          "Mostly on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej. Our 4 BHK luxury flats page lists current homes with sizes and prices, and PIKORUA Realty keeps a private shortlist of available 4 BHK homes.",
       },
       {
         question: "Where can I find a luxury 5 BHK flat in Ahmedabad?",
         answer:
-          "Luxury 5 BHK apartments in Ahmedabad are available on Iskon-Ambli Road and select Sindhu Bhavan Road towers, typically as large-format floor plates of 4,000–6,000 sq.ft. These are among the rarest and most sought-after residential formats in the city. PIKORUA Realty can share current availability on request.",
+          // Kept short (14 Dec 2026): the 5 BHK page owns this search.
+          "On Iskon-Ambli Road and select Sindhu Bhavan Road towers, usually 4,000–6,000 sq.ft. Our 5 BHK luxury flats page lists what is available now.",
       },
       {
         question: "What's the difference between a luxury apartment and a penthouse in Ahmedabad?",
@@ -1407,6 +1409,12 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
         question: "How do I check that a luxury apartment is RERA registered?",
         answer:
           "Search the project name or registration number on the GujRERA portal (gujrera.gujarat.gov.in) before you pay, and confirm the developer, approved plans and possession date. PIKORUA can check this for you.",
+      },
+      {
+        // Moved from /ahmedabad/luxury-flats/ready-to-move (merged 14 Dec 2026).
+        question: "Do you have ready-to-move luxury flats in Ahmedabad?",
+        answer:
+          "Yes. PIKORUA Realty keeps an updated shortlist of ready-to-move luxury flats with an occupancy certificate (OC) on Iskon-Ambli Road, Sindhu Bhavan Road, Thaltej and SG Highway. Ask us for what is available now, and see the OC before you pay.",
       },
       {
         question: "Are there luxury apartments on Sindhu Bhavan Road?",

@@ -239,7 +239,7 @@ function ActiveFilterBar({ page, linkable }: { page: ProgrammaticPage; linkable:
   const budgetHref = `/p/${budgetSegments.join("/")}`;
 
   const pills = [
-    location && { label: location.label, href: "/p" },
+    location && { label: location.label, href: "/properties" },
     type && { label: type.pluralLabel, href: locHref },
     bhk && type?.bhkApplicable && { label: bhk.label, href: typeHref },
     budget && { label: budget.label, href: bhkHref },
@@ -273,7 +273,7 @@ function buildBreadcrumbs(page: ProgrammaticPage, linkable: (href: string) => bo
   const items: { label: string; href?: string }[] = [
     { label: "Home", href: "/" },
     { label: "Properties", href: "/properties" },
-    { label: "Search", href: "/p" },
+    { label: "Search", href: "/properties" },
   ];
 
   if (location) items.push({ label: location.label, href: `/p/${location.slug}` });

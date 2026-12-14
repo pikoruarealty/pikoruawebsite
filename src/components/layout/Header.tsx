@@ -154,12 +154,14 @@ export function Header({ alwaysSolid = false }: HeaderProps) {
               className="flex-shrink-0 flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold rounded-sm"
               aria-label="PIKORUA Realty - Home"
             >
+                {/* unoptimized: the original 640px PNG stays crisp; the optimizer's
+                    lossy WebP softened the thin lines and the tagline. */}
                 <Image
                   src="/logo.png"
                   alt="PIKORUA Realty"
                   width={224}
                   height={48}
-                  quality={75}
+                  unoptimized
                   className="h-8 sm:h-9 lg:h-11 w-auto object-contain"
                 />
               </HeaderLink>

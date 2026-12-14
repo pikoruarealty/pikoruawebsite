@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { buildWhatsAppUrl, cn, renderListGuard } from "@/lib/utils";
+import { env } from "@/lib/env";
 import type { StaticProperty } from "@/lib/data/properties";
 import { LOCATION_LABELS, LOCATION_SLUGS, RESIDENTIAL_CATEGORY_LABELS } from "@/types";
 import type { LocationSlug, ResidentialCategory } from "@/types";
-import { propertyMatchesCategoryIntent, propertyMatchesSearch } from "@/lib/propertyFilters";
+import { propertyMatchesCategoryIntent } from "@/lib/propertyFilters";
+import { searchProperties } from "@/lib/property-search";
 import { ExpandedDetailPanel } from "@/components/home/FeaturedResidencesGrid";
+import { useCardSlideshow } from "@/hooks/useCardSlideshow";
 import { ChevronLeft, ChevronRight, SlidersHorizontal, ChevronDown, X, Search } from "lucide-react";
 
 const FILTERS: { label: string; value: "" | ResidentialCategory }[] = [
@@ -78,6 +81,7 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
   const [searchInput, setSearchInput] = useState<string>("");
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const areaOptions = Array.from(new Set(currentProperties.map((p) => p.locationLabel))).sort();
 
@@ -120,6 +124,18 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
     window.addEventListener("popstate", handleUrlSync);
     return () => window.removeEventListener("popstate", handleUrlSync);
   }, [currentProperties]);
+
+  // Results follow the box as the visitor types (short pause, so the grid
+  // doesn't flicker on every letter). replaceState: Back doesn't replay each letter.
+  useEffect(() => {
+    const next = searchInput.trim();
+    if (next === activeSearch) return;
+    const timer = window.setTimeout(() => {
+      setActiveSearch(next);
+      window.history.replaceState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, next));
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, activeSearch, activeFilter, activeLocation, activeArea]);
 
   // Prevent scroll on body when modal is open
   useEffect(() => {
@@ -182,7 +198,8 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
     const next = value.trim();
     setActiveSearch(next);
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, next));
+    window.history.replaceState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, next));
+    searchInputRef.current?.blur(); // closes the phone keyboard so the results show
   };
 
   const handleSearchClear = () => {
@@ -192,13 +209,48 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
     window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, ""));
   };
 
-  const filtered = currentProperties.filter((property) => {
-    const matchesCategory = activeFilter ? propertyMatchesCategoryIntent(property, activeFilter) : true;
-    const matchesLocation = activeLocation ? property.location === activeLocation : true;
-    const matchesArea = activeArea ? property.locationLabel === activeArea : true;
-    const matchesSearch = activeSearch ? propertyMatchesSearch(property, activeSearch) : true;
-    return matchesCategory && matchesLocation && matchesArea && matchesSearch;
-  });
+  const panelFiltered = useMemo(
+    () =>
+      currentProperties.filter((property) => {
+        const matchesCategory = activeFilter ? propertyMatchesCategoryIntent(property, activeFilter) : true;
+        const matchesLocation = activeLocation ? property.location === activeLocation : true;
+        const matchesArea = activeArea ? property.locationLabel === activeArea : true;
+        return matchesCategory && matchesLocation && matchesArea;
+      }),
+    [currentProperties, activeFilter, activeLocation, activeArea]
+  );
+
+  const search = useMemo(
+    () => (activeSearch ? searchProperties(panelFiltered, activeSearch) : null),
+    [panelFiltered, activeSearch]
+  );
+  const filtered = search ? search.matches : panelFiltered;
+
+  // Nothing matches → the nearest homes we do have (never an empty page).
+  const closest = useMemo(() => {
+    if (filtered.length > 0) return [];
+    if (activeSearch) {
+      if (search && search.closest.length > 0) return search.closest;
+      const anywhere = searchProperties(currentProperties, activeSearch);
+      return (anywhere.matches.length ? anywhere.matches : anywhere.closest).slice(0, 8);
+    }
+    const byType = activeFilter ? currentProperties.filter((p) => propertyMatchesCategoryIntent(p, activeFilter)) : [];
+    if (byType.length) return byType.slice(0, 8);
+    const byArea = activeArea || activeLocation
+      ? currentProperties.filter((p) => (activeArea ? p.locationLabel === activeArea : p.location === activeLocation))
+      : [];
+    return (byArea.length ? byArea : currentProperties).slice(0, 8);
+  }, [filtered.length, activeSearch, search, currentProperties, activeFilter, activeArea, activeLocation]);
+
+  const noMatchLabel = activeSearch
+    ? `\u201c${activeSearch}\u201d`
+    : [activeFilter ? FILTERS.find((f) => f.value === activeFilter)?.label : "", activeArea || (activeLocation ? LOCATION_LABELS[activeLocation] : "")]
+        .filter(Boolean)
+        .join(" in ");
+  const noMatchWhatsAppUrl = buildWhatsAppUrl(
+    env.WHATSAPP_NUMBER,
+    `Hi, I searched for ${noMatchLabel || "a home"} on pikorua.in and didn't find an exact match. Do you have something like this?`
+  );
 
   const activeProperty = currentProperties.find((p) => p.slug === expandedSlug);
 
@@ -222,7 +274,7 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
   return (
     <>
       {/* Filter strip */}
-      <div className="bg-lux-black border-b border-white/[0.06] sticky top-[64px] lg:top-[80px] z-30">
+      <div className="bg-lux-black border-b border-white/[0.06] sticky top-14 sm:top-16 lg:top-20 z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
           {/* Free-text search — powers /properties?q= and the Sitelinks Searchbox */}
@@ -239,15 +291,29 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
             </label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ivory/35" />
+              {/* 16px text on phones: iOS zooms the page into smaller inputs.
+                  Native search "x" hidden: we draw our own clear button. */}
               <input
+                ref={searchInputRef}
                 id="property-search"
                 type="search"
                 name="q"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by area, type, or configuration — e.g. 4 BHK Sindhu Bhavan"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && searchInput) {
+                    e.stopPropagation();
+                    handleSearchClear();
+                  }
+                }}
+                placeholder="Area, BHK or type, e.g. 4 BHK Thaltej"
                 autoComplete="off"
-                className="w-full bg-soft-black/60 border border-white/[0.1] rounded-sm pl-9 pr-24 py-2.5 text-[13px] font-sans text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-champagne-gold/50 transition-colors"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="search"
+                aria-describedby="property-search-count"
+                className="w-full bg-soft-black/60 border border-white/[0.1] rounded-sm pl-9 pr-24 py-2.5 text-base sm:text-[13px] font-sans text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-champagne-gold/50 transition-colors [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
               />
               <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {searchInput && (
@@ -293,7 +359,11 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
             </button>
 
             <div className="flex items-center gap-4">
-              <span className="text-[10px] font-sans uppercase tracking-[0.15em] text-ivory/35 whitespace-nowrap">
+              <span
+                id="property-search-count"
+                aria-live="polite"
+                className="text-[10px] font-sans uppercase tracking-[0.15em] text-ivory/35 whitespace-nowrap"
+              >
                 {filtered.length} {filtered.length === 1 ? "Residence" : "Residences"}
               </span>
               {activeChips.length > 0 && (
@@ -398,7 +468,7 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
       {/* Grid */}
       <section className="bg-lux-black py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filtered.map((property) => (
               <PropertyCard
                 key={property.id}
@@ -409,16 +479,57 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
             ))}
           </div>
           {filtered.length === 0 && (
-            <div className="border border-white/[0.07] bg-soft-black/40 rounded-sm p-8 text-center">
-              <p className="text-sm text-ivory/55 font-sans">
-                No public matches for this filter. Request private advisory for off-market options.
-              </p>
-              <Link
-                href="/contact"
-                className="mt-5 inline-flex items-center justify-center px-6 py-3 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold border border-champagne-gold/35 hover:border-champagne-gold transition-colors rounded-sm"
+            <div>
+              <div
+                data-contact-placement="search_no_results"
+                className="mb-10 flex flex-col gap-5 border border-white/[0.07] bg-soft-black/40 rounded-sm p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
               >
-                Start Private Search
-              </Link>
+                <div>
+                  <p className="font-sans text-sm text-ivory/80">
+                    No exact match{noMatchLabel ? <> for <span className="text-ivory">{noMatchLabel}</span></> : null} in our public listings.
+                  </p>
+                  <p className="mt-1.5 font-sans text-sm text-ivory/50">
+                    Many homes are shared privately. Tell us what you need and we&rsquo;ll check off-market options.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+                  <a
+                    href={noMatchWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center px-6 py-3 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold border border-champagne-gold/50 hover:border-champagne-gold hover:bg-champagne-gold/10 transition-colors rounded-sm"
+                  >
+                    Ask on WhatsApp
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center px-6 py-3 text-xs font-sans uppercase tracking-[0.18em] text-ivory/60 border border-white/[0.12] hover:border-white/30 hover:text-ivory transition-colors rounded-sm"
+                  >
+                    Start Private Search
+                  </Link>
+                </div>
+              </div>
+              {closest.length > 0 && (
+                <>
+                  <h2 className="mb-6 text-[10px] font-sans uppercase tracking-[0.2em] text-ivory/45">
+                    Closest homes we have
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                    {renderListGuard(
+                      closest,
+                      (property) => (
+                        <PropertyCard
+                          key={property.id}
+                          property={property}
+                          isExpanded={expandedSlug === property.slug}
+                          onToggle={() => handleToggleExpand(property.slug)}
+                        />
+                      ),
+                      null
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -465,34 +576,27 @@ interface PropertyCardProps {
 }
 
 function PropertyCard({ property, isExpanded, onToggle }: PropertyCardProps) {
-  const [currentImgIdx, setCurrentImgIdx] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
   const images = property.images && property.images.length > 0 ? property.images : [property.coverImage];
-
-  useEffect(() => {
-    if (isHovered || images.length <= 1) return;
-    const interval = setInterval(() => {
-      setDirection(1);
-      setCurrentImgIdx((prev) => (prev + 1) % images.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [isHovered, images.length, currentImgIdx]);
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-  };
+  const {
+    attach: slideAttach,
+    index: slideIndex,
+    direction: slideDirection,
+    goTo: slideGoTo,
+    next: slideNext,
+    prev: slidePrev,
+    setPaused: slideSetPaused,
+  } = useCardSlideshow<HTMLDivElement>(images.length);
+  const currentImgIdx = slideIndex;
+  const direction = slideDirection;
 
   const handlePrevImg = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setDirection(-1);
-    setCurrentImgIdx((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    slidePrev();
   };
 
   const handleNextImg = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setDirection(1);
-    setCurrentImgIdx((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    slideNext();
   };
 
   const cardImgVariants = {
@@ -525,13 +629,14 @@ function PropertyCard({ property, isExpanded, onToggle }: PropertyCardProps) {
 
   return (
     <motion.div
+      ref={slideAttach}
       onClick={onToggle}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={() => slideSetPaused(true)}
+      onMouseLeave={() => slideSetPaused(false)}
       whileHover={{ scale: 1.025 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
       className={cn(
-        "group block bg-soft-black border focus-visible:outline-2 focus-visible:outline-champagne-gold text-left cursor-pointer rounded-sm overflow-hidden",
+        "group flex h-full flex-col bg-soft-black border focus-visible:outline-2 focus-visible:outline-champagne-gold text-left cursor-pointer rounded-sm overflow-hidden",
         isExpanded 
           ? "border-white/[0.15] shadow-[0_0_30px_rgba(0,0,0,0.15)]" 
           : "border-white/[0.06] hover:border-white/[0.14]"
@@ -578,8 +683,7 @@ function PropertyCard({ property, isExpanded, onToggle }: PropertyCardProps) {
                 onClick={(e) => {
                   e.stopPropagation();
                   if (idx === currentImgIdx) return;
-                  setDirection(idx > currentImgIdx ? 1 : -1);
-                  setCurrentImgIdx(idx);
+                  slideGoTo(idx, idx > currentImgIdx ? 1 : -1);
                 }}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-white/30 transition-colors duration-300" />
@@ -617,8 +721,8 @@ function PropertyCard({ property, isExpanded, onToggle }: PropertyCardProps) {
       </div>
 
       {/* Info */}
-      <div className="p-4">
-        <div className="mb-2.5">
+      <div className="flex flex-1 flex-col p-4">
+        <div className="mb-6">
           <h2 className="font-display text-[14px] lg:text-[15px] font-normal text-ivory leading-tight group-hover:text-champagne-gold transition-colors duration-200 uppercase tracking-wider">
             <span className="block">{property.configuration}</span>
             {property.floor &&
@@ -633,7 +737,7 @@ function PropertyCard({ property, isExpanded, onToggle }: PropertyCardProps) {
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-white/[0.04] pt-3">
+        <div className="mt-auto flex items-center justify-between border-t border-white/[0.04] pt-3">
           <span className="text-xs font-sans text-ivory/50">
             {RESIDENTIAL_CATEGORY_LABELS[property.category]}
           </span>

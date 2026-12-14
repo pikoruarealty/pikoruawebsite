@@ -30,8 +30,8 @@ export async function FeaturedResidences() {
         <div className="mb-8 lg:mb-10">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
 
-            {/* Left: Headline + subheading */}
-            <div className="max-w-xl">
+            {/* Left: Headline + subheading (wide enough for the heading's two lines) */}
+            <div className="max-w-3xl">
               <p className="text-[9px] uppercase tracking-[0.3em] text-champagne-gold font-sans mb-3 flex items-center gap-3">
                 <span className="inline-block w-4 h-px bg-champagne-gold/60" />
                 PIKORUA Private Preview
@@ -39,7 +39,7 @@ export async function FeaturedResidences() {
 
               <h2
                 id="featured-heading"
-                className="font-display font-normal text-ivory leading-tight text-[clamp(1.2rem,1.8vw,1.5rem)] mb-3 uppercase tracking-wider"
+                className="font-display font-normal text-ivory leading-tight text-[clamp(1.5rem,3vw,2.25rem)] mb-3 uppercase tracking-wider"
               >
                 Selected opportunities<br />
                 <span className="text-champagne-gold italic">from our private collection.</span>

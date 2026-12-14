@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { PAGE_MERGES } from "./src/lib/data/page-merges";
+import { COMBO_AREA_PAGES, PAGE_MERGES } from "./src/lib/data/page-merges";
 
 const securityHeaders = [
   {
@@ -334,6 +334,13 @@ const nextConfig: NextConfig = {
       },
       // Duplicate pages merged into one page per search intent (31 Oct 2026).
       ...Object.entries(PAGE_MERGES).map(([source, destination]) => ({ source, destination, permanent: true })),
+      // /p/ filter pages → their area's page (page-merges.ts COMBO_AREA_PAGES).
+      ...Object.entries(COMBO_AREA_PAGES).flatMap(([area, destination]) => [
+        ...(destination === `/p/${area}` || PAGE_MERGES[`/p/${area}`]
+          ? []
+          : [{ source: `/p/${area}`, destination, permanent: true }]),
+        { source: `/p/${area}/:rest+`, destination, permanent: true },
+      ]),
     ];
   },
   // Silence workspace-root detection warning when pnpm-lock exists at a parent level

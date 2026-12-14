@@ -13,11 +13,13 @@ import { absoluteUrl, createMetadata, serializeJsonLd, SITE_NAME, SITE_URL } fro
 import { getLandingPagesBySlugs, getRelatedLandingPagesForText } from "@/lib/data/geo";
 import { AUTOMATED_BYLINE } from "@/lib/ai/blogQuality";
 import { getRelatedPosts } from "@/lib/data/related-posts";
+import { rewriteMergedLinks } from "@/lib/data/page-merges";
 import { getAutomatedPostDisclaimers, GUJRERA_AGENT_REGISTRATION_NO } from "@/lib/data/blog-disclaimers";
 import { BuyingFromAbroad } from "@/components/seo/BuyingFromAbroad";
 import { showsBuyingFromAbroad } from "@/lib/data/buying-from-abroad";
 import { ReturnsDisclaimer } from "@/components/seo/ReturnsDisclaimer";
 import { mentionsReturnFigures } from "@/lib/data/returns-disclaimer";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -247,11 +249,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 // DOCX-imported content: single styled HTML block
                 <div
                   className="prose-blog"
-                  dangerouslySetInnerHTML={{ __html: post.htmlContent }}
+                  dangerouslySetInnerHTML={{ __html: rewriteMergedLinks(post.htmlContent) }}
                 />
               ) : (
                 // Plain-text paragraph array: rendered element-by-element
-                post.content.map((paragraph, index) => {
+                post.content.map(rewriteMergedLinks).map((paragraph, index) => {
                   const isHeading = paragraph.startsWith("### ");
                   const isListItem = paragraph.startsWith("- ") || paragraph.startsWith("* ");
 
@@ -298,20 +300,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             {post.faqs && post.faqs.length > 0 && (
               <div className="mt-16 lg:mt-20 max-w-3xl mx-auto">
                 <p className="text-[10px] uppercase tracking-[0.25em] text-champagne-gold font-sans mb-6">Frequently Asked Questions</p>
-                <div className="divide-y divide-white/[0.06]">
-                  {post.faqs.map((faq, idx) => (
-                    <details
-                      key={idx}
-                      className="group py-4 cursor-pointer"
-                    >
-                      <summary className="flex items-start justify-between gap-4 list-none cursor-pointer">
-                        <h3 className="font-sans text-sm text-ivory/85 font-normal leading-snug">{faq.question}</h3>
-                        <span className="text-champagne-gold/60 mt-0.5 flex-shrink-0 text-xs transition-transform group-open:rotate-45">+</span>
-                      </summary>
-                      <p className="mt-3 font-sans text-sm text-ivory/50 leading-relaxed pr-8">{faq.answer}</p>
-                    </details>
-                  ))}
-                </div>
+                <FaqAccordion items={post.faqs} questionAs="h3" />
               </div>
             )}
 

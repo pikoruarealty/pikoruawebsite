@@ -28,7 +28,7 @@ import { getAutomatedPostDisclaimers } from "../src/lib/data/blog-disclaimers";
 import { BRIEF_SOURCE_PREFIX, EDITORIAL_QUEUE, briefFactsText, briefToSourceText, pickNextBrief } from "../src/lib/ai/blogTopicQueue";
 import { ALL_GEO_LANDING_PAGES } from "../src/lib/data/geo";
 import { getRenderableGeoPages, getRenderablePublicPaths } from "../src/lib/data/public-routes";
-import { PAGE_MERGES } from "../src/lib/data/page-merges";
+import { PAGE_MERGES, comboRedirect } from "../src/lib/data/page-merges";
 import { ALL_CONTENT_HUB_PAGES } from "../src/lib/data/content-hubs";
 import { filterLinkableClusters, isIndexableComboHref, linkableHrefs } from "../src/lib/data/combo-indexable";
 import { getRelatedCombos } from "../src/lib/data/combo-linker";
@@ -203,7 +203,12 @@ test("combo sitemap lists only indexable, allowed-type pages", () => {
     if (strict) process.env.SEO_COMBO_STRICT_MATCHING = "true";
     else delete process.env.SEO_COMBO_STRICT_MATCHING;
     const hrefs = Array.from({ length: getTotalComboBatches(2500) }, (_, i) => getComboSitemapBatch(i, 2500)).flat();
-    assert.ok(hrefs.length > 0 && hrefs.length < 1000, `${hrefs.length} combo URLs`);
+    // Since 14 Dec 2026 only the single-area pages with no other area page
+    // remain (page-merges.ts COMBO_AREA_PAGES). Strict matching finds no
+    // listing for them, so its combo sitemap may be empty.
+    assert.ok(hrefs.length < 1000, `${hrefs.length} combo URLs`);
+    if (!strict) assert.deepEqual(hrefs, ["/p/ambli", "/p/drive-in-road"]);
+    assert.ok(!hrefs.some((h) => comboRedirect(h)), "redirected /p/ pages must not be listed");
     assert.ok(!hrefs.some((h) => /retail-space|warehouse|commercial-plots/.test(h)));
     if (strict) assert.ok(!hrefs.some((h) => /for-investment|for-self-use|high-roi|rental-income/.test(h)));
   }

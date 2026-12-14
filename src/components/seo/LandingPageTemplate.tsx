@@ -845,7 +845,7 @@ export function LandingPageTemplate({
                   <Link
                     key={property.id}
                     href={`/properties/${property.slug}`}
-                    className="group block border border-white/[0.07] bg-soft-black/50 rounded-sm overflow-hidden hover:border-champagne-gold/35 hover:shadow-[0_4px_32px_0_rgba(212,175,55,0.05)] transition-all duration-300"
+                    className="group flex flex-col border border-white/[0.07] bg-soft-black/50 rounded-sm overflow-hidden hover:border-champagne-gold/35 hover:shadow-[0_4px_32px_0_rgba(212,175,55,0.05)] transition-all duration-300"
                   >
                     <div className="relative aspect-[4/3] bg-soft-black overflow-hidden">
                       <Image
@@ -858,15 +858,15 @@ export function LandingPageTemplate({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-lux-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     </div>
-                    <div className="p-5">
+                    <div className="flex flex-1 flex-col p-5">
                       <p className="text-[10px] uppercase tracking-[0.18em] text-champagne-gold/80 font-sans mb-2">
                         {property.locationLabel}
                       </p>
                       <h3 className="font-display text-lg text-ivory uppercase tracking-wide leading-tight">
                         {property.configuration}
                       </h3>
-                      <p className="mt-2 text-sm text-ivory/50 font-sans">{property.sizeRange}</p>
-                      <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
+                      <p className="mt-2 mb-5 text-sm text-ivory/50 font-sans">{property.sizeRange}</p>
+                      <div className="mt-auto pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
                         <span className="text-xs text-ivory/50 font-sans">
                           {RESIDENTIAL_CATEGORY_LABELS[property.category]}
                         </span>

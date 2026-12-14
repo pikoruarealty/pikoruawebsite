@@ -529,7 +529,7 @@ export default async function PropertyDetailPage({ params }: PropertyPageProps) 
             </div>
 
             {/* Right Column — Specifications & Form Sidebar */}
-            <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
+            <div className="lg:col-span-4 space-y-8">
               
               {/* Specifications Block */}
               <div className="bg-soft-black/80 border border-white/[0.08] p-6 sm:p-7 rounded-md space-y-6 shadow-[0_24px_80px_rgba(0,0,0,0.28)]">

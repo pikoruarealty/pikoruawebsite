@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { comboRedirect } from "@/lib/data/page-merges";
 import { STATIC_PROPERTIES } from "@/lib/data/properties";
 import { getPublicListings } from "@/lib/db/queries";
 import {
@@ -37,7 +38,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ComboPageProps): Promise<Metadata> {
   const { combo } = await params;
   const parsed = parseComboSegments(combo);
-  if (!parsed?.location) return {};
+  if (!parsed?.location || comboRedirect(buildComboHref(parsed))) return {};
 
   const page = generateComboPage(parsed);
   const properties = matchComboProperties(parsed, STATIC_PROPERTIES);
@@ -91,7 +92,7 @@ function buildSchemas(parsed: ParsedCombo, page: ReturnType<typeof generateCombo
   const breadcrumbItems: { name: string; item: string }[] = [
     { name: "Home", item: SITE_URL },
     { name: "Properties", item: absoluteUrl("/properties") },
-    { name: "Search", item: absoluteUrl("/p") },
+    { name: "Search", item: absoluteUrl("/properties") },
     { name: loc.label, item: absoluteUrl(`/p/${loc.slug}`) },
   ];
   if (parsed.type) {
@@ -138,6 +139,11 @@ export default async function ComboPage({ params }: ComboPageProps) {
   // Validate and parse segments
   const parsed = parseComboSegments(combo);
   if (!parsed) notFound();
+
+  // next.config.ts redirects canonical /p/<area>/... URLs; this also catches
+  // the same filters in another order (e.g. /p/luxury-flats/thaltej).
+  const redirectTo = comboRedirect(buildComboHref(parsed));
+  if (redirectTo) permanentRedirect(redirectTo);
 
   const page = generateComboPage(parsed);
   // Whether the page is indexable stays decided by the fixed list that the

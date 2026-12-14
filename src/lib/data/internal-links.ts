@@ -31,19 +31,15 @@ export interface ExploreLinkGroup {
 
 // ─── Link sets (anchor text written to read naturally) ───────────────────
 
+// The budget, stage and purpose filter pages were merged into the flats page
+// on 14 Dec 2026 (page-merges.ts); these are the pages buyers' searches land on.
 const FLAT_FILTERS: ExploreLink[] = [
-  { href: "/ahmedabad/luxury-flats/under-2-cr", label: "Luxury flats under ₹2 Cr" },
-  { href: "/ahmedabad/luxury-flats/under-3-cr", label: "Luxury flats under ₹3 Cr" },
-  { href: "/ahmedabad/luxury-flats/under-5-cr", label: "Luxury flats under ₹5 Cr" },
-  { href: "/ahmedabad/luxury-flats/above-5-cr", label: "Luxury flats above ₹5 Cr" },
-  { href: "/ahmedabad/luxury-flats/2-bhk", label: "2 BHK luxury flats" },
+  { href: "/luxury-apartments-ahmedabad", label: "Luxury flats in Ahmedabad" },
   { href: "/ahmedabad/luxury-flats/3-bhk", label: "3 BHK luxury flats" },
+  { href: "/luxury-4bhk-ahmedabad", label: "4 BHK luxury flats" },
+  { href: "/luxury-5bhk-ahmedabad", label: "5 BHK luxury flats" },
+  { href: "/penthouses-ahmedabad", label: "Penthouses" },
   { href: "/ahmedabad/duplex-flats", label: "Duplex flats" },
-  { href: "/ahmedabad/luxury-flats/ready-to-move", label: "Ready-to-move luxury flats" },
-  { href: "/ahmedabad/luxury-flats/under-construction", label: "Under-construction luxury flats" },
-  { href: "/ahmedabad/luxury-flats/new-launch", label: "New-launch luxury flats" },
-  { href: "/ahmedabad/luxury-flats/for-self-use", label: "Luxury flats for self-use" },
-  { href: "/ahmedabad/luxury-flats/rental-income", label: "Luxury flats for rental income" },
 ];
 
 const BUYER_GUIDES: ExploreLink[] = [
@@ -212,7 +208,7 @@ export function getExploreLinkGroups(page: GeoLandingPage, alreadyLinked: string
   const groups: ExploreLinkGroup[] = [];
 
   if (FLAT_FILTER_HOSTS.has(href) || isAhmedabadSeries) {
-    groups.push({ heading: "Luxury flats in Ahmedabad by budget, size and stage", links: FLAT_FILTERS });
+    groups.push({ heading: "Luxury flats in Ahmedabad by size", links: FLAT_FILTERS });
   }
   if (BUYER_GUIDE_HOSTS.has(href) || isAhmedabadSeries) {
     groups.push({ heading: "Ahmedabad buyer guides", links: BUYER_GUIDES });

@@ -6,6 +6,8 @@ const ALL_STATIC_BLOG_POSTS: BlogPost[] = [
   {
     id: "ambli-bopal-evolution",
     title: "The Ambli-Bopal Corridor: Evolution of Ahmedabad's Billionaires Row",
+    // Search title under 65 characters with the brand (14 Dec 2026).
+    seoTitle: "Ambli-Bopal Road, Ahmedabad: How the Luxury Corridor Grew",
     slug: "ambli-bopal-evolution",
     category: "corridor-spotlight",
     categoryLabel: "Corridor Spotlight",
@@ -168,6 +170,7 @@ const ALL_STATIC_BLOG_POSTS: BlogPost[] = [
   {
     id: "capital-appreciation-hotspots-western-ahmedabad",
     title: "Ahmedabad Luxury Real Estate: Capital Appreciation Hotspots for 2026",
+    seoTitle: "Capital Appreciation Hotspots in Western Ahmedabad (2026)",
     slug: "capital-appreciation-hotspots-western-ahmedabad",
     category: "market-report",
     categoryLabel: "Market Report",
@@ -202,6 +205,7 @@ const ALL_STATIC_BLOG_POSTS: BlogPost[] = [
   {
     id: "stamp-duty-registration-ahmedabad-2026",
     title: "Stamp Duty and Property Registration in Ahmedabad: Complete 2026 Guide",
+    seoTitle: "Stamp Duty & Registration in Ahmedabad: 2026 Guide",
     slug: "stamp-duty-registration-ahmedabad-2026",
     category: "nri-insights",
     categoryLabel: "NRI Insights",

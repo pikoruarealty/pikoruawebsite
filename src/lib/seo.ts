@@ -33,6 +33,8 @@ export const GOOGLE_BUSINESS_PROFILE_URL =
 
 type OpenGraphType = "website" | "article";
 const BRAND_TITLE_PATTERN = /\s*(?:\||-|\u2014)\s*PIKORUA(?:\s+Realty)?(?:\s+Insights)?\s*$/i;
+/** Same limit as scripts/seo-crawl-check.ts. */
+const MAX_TITLE_LENGTH = 65;
 
 export function absoluteUrl(path = ""): string {
   if (!path) return SITE_URL;
@@ -81,8 +83,17 @@ export function createMetadata({
   const metaDescription = normalizeMetaDescription(description);
   const pageKeywords = Array.from(new Set([...DEFAULT_METADATA_KEYWORDS, ...keywords]));
 
+  // The root layout adds " | PIKORUA Realty" to every page title except the
+  // home page, which shares its segment and so gets no template. Google cuts
+  // titles off at about 60–65 characters, so a title that would run past 65
+  // with the suffix goes without it (Google shows the site name separately).
+  const brandedTitle = `${pageTitle} | ${SITE_NAME}`;
+  const fitsBrand = brandedTitle.length <= MAX_TITLE_LENGTH;
+  const documentTitle: Metadata["title"] =
+    path === "/" ? (fitsBrand ? brandedTitle : pageTitle) : fitsBrand ? pageTitle : { absolute: pageTitle };
+
   return {
-    title: pageTitle,
+    title: documentTitle,
     description: metaDescription,
     keywords: pageKeywords,
     alternates: { canonical: url },

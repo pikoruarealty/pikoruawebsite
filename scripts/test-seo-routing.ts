@@ -1,4 +1,8 @@
-import { PAGE_MERGES } from "../src/lib/data/page-merges";
+import { COMBO_AREA_PAGES, PAGE_MERGES, comboRedirect, rewriteMergedLinks } from "../src/lib/data/page-merges";
+import { SEO_LOCATIONS } from "@/lib/data/seo-dimensions";
+import { ALL_STATIC_COMBO_PARAMS, getComboSitemapBatch } from "@/lib/data/combo-seeder";
+import { isIndexableComboHref } from "@/lib/data/combo-indexable";
+import { createMetadata } from "@/lib/seo";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getPublishedBlogPosts, resolvePublicBlogPost, STATIC_BLOG_POSTS } from "@/lib/data/blog";
@@ -107,7 +111,9 @@ assert.equal(
 );
 assert.ok(publicPaths.has("/locations/rajpath-club"), "a mapped locality page should remain public");
 
-const staticPost = STATIC_BLOG_POSTS[0];
+// Merged posts (page-merges.ts) redirect, so fixtures use posts that are still live.
+const LIVE_STATIC_POSTS = STATIC_BLOG_POSTS.filter((post) => !PAGE_MERGES[`/blog/${post.slug}`]);
+const staticPost = LIVE_STATIC_POSTS[0];
 const databasePost: BlogPost = {
   ...staticPost,
   id: "db-copy",
@@ -138,17 +144,17 @@ assert.equal(
   "a canonical blog slug should appear only once in the public sitemap"
 );
 assert.ok(
-  publishedWithStaticOnly.some((post) => post.slug === STATIC_BLOG_POSTS[1].slug),
+  publishedWithStaticOnly.some((post) => post.slug === LIVE_STATIC_POSTS[1].slug),
   "static-only posts should remain listed when published database posts exist"
 );
 
 // Every DB post unpublished: the remaining static posts stay public, but the
 // ones a DB row withdrew do not come back (blog index, feed and llms.txt use
 // this same list).
-const withdrawnOnly = getPublishedBlogPosts([inactivePost, { ...pendingPost, id: "pending", slug: STATIC_BLOG_POSTS[1].slug }]);
+const withdrawnOnly = getPublishedBlogPosts([inactivePost, { ...pendingPost, id: "pending", slug: LIVE_STATIC_POSTS[1].slug }]);
 assert.deepEqual(
   withdrawnOnly.map((post) => post.slug),
-  STATIC_BLOG_POSTS.slice(2).filter((post) => !PAGE_MERGES[`/blog/${post.slug}`]).map((post) => post.slug),
+  LIVE_STATIC_POSTS.slice(2).map((post) => post.slug),
   "with no published DB rows, only static posts without a DB row are public"
 );
 
@@ -219,6 +225,72 @@ for (const text of [
   "No one can promise a price rise.",
 ]) {
   assert.ok(!mentionsReturnFigures(text), `should not flag: ${text}`);
+}
+
+// /p/ filter pages (14 Dec 2026): every area has a redirect target; only the
+// kept single-area pages render, are pre-rendered, linked or in the sitemap.
+{
+  const areaSlugs = SEO_LOCATIONS.map((l) => l.slug);
+  const renderable = getRenderablePublicPaths();
+  assert.deepEqual(
+    areaSlugs.filter((slug) => !COMBO_AREA_PAGES[slug]),
+    [],
+    "every SEO_LOCATIONS area needs a COMBO_AREA_PAGES target"
+  );
+  for (const [area, target] of Object.entries(COMBO_AREA_PAGES)) {
+    assert.ok(areaSlugs.includes(area), `COMBO_AREA_PAGES lists an unknown area: ${area}`);
+    assert.ok(target === `/p/${area}` || renderable.has(target), `combo target must render: ${area} -> ${target}`);
+    assert.ok(!PAGE_MERGES[target], `combo target must not be merged: ${target}`);
+  }
+  for (const [path, target] of [
+    ["/p/shilaj/villas/4-bhk/under-1-cr", "/locations/shilaj"],
+    ["/p/iscon-ambli-road/luxury-flats/5-bhk/3-5-cr/for-self-use", "/locations/iskon-ambli"],
+    ["/p/ambli/luxury-flats/4-bhk", "/p/ambli"],
+    ["/p/drive-in-road/villas/", "/p/drive-in-road"],
+    ["/p/prahlad-nagar-garden", "/locations/prahlad-nagar"],
+    ["/p/thaltej", "/locations/thaltej"],
+    ["/p/nikol/villas", "/locations"],
+    ["/p/ambli", undefined],
+    ["/p/drive-in-road", undefined],
+    ["/p/not-an-area/villas", undefined],
+    ["/locations/thaltej", undefined],
+  ] as const) {
+    assert.equal(comboRedirect(path), target, `comboRedirect(${path})`);
+  }
+  const sitemapCombos = getComboSitemapBatch(0, 100_000);
+  assert.ok(
+    sitemapCombos.every((href) => !comboRedirect(href) && !PAGE_MERGES[href]),
+    "redirected /p/ pages must leave the sitemap"
+  );
+  assert.ok(
+    ALL_STATIC_COMBO_PARAMS.every(({ combo }) => !comboRedirect(`/p/${combo.join("/")}`)),
+    "redirected /p/ pages must not be pre-rendered"
+  );
+  assert.ok(!isIndexableComboHref("/p/thaltej/luxury-flats"), "redirected /p/ pages must not be linked");
+
+  // Merges never chain, and merged pages leave the public page list.
+  for (const [source, target] of Object.entries(PAGE_MERGES)) {
+    assert.ok(!PAGE_MERGES[target] && !comboRedirect(target), `merge chain: ${source} -> ${target}`);
+    assert.ok(!renderable.has(source), `merged page still listed: ${source}`);
+  }
+}
+
+// Stored post text never links through a merge redirect.
+assert.equal(
+  rewriteMergedLinks('<a href="/luxury-bungalows-ahmedabad">x</a> <a href="https://www.pikorua.in/blog/nri-guide-asset-curation-gujarat#a">y</a> <a href="/locations/thaltej">z</a>'),
+  '<a href="/luxury-villas-ahmedabad">x</a> <a href="https://www.pikorua.in/learn/how-to-buy-property-as-nri-ahmedabad#a">y</a> <a href="/locations/thaltej">z</a>'
+);
+assert.equal(rewriteMergedLinks("See [flats](/p/thaltej/luxury-flats/4-bhk)."), "See [flats](/locations/thaltej).");
+
+// Titles: the brand suffix is added only while the title stays within 65
+// characters; the home page (no layout template) carries it itself.
+{
+  const short = createMetadata({ title: "Penthouses in Ahmedabad", description: "d", path: "/penthouses-ahmedabad" });
+  assert.equal(short.title, "Penthouses in Ahmedabad");
+  const long = createMetadata({ title: "Luxury Flats & Apartments in Ahmedabad: 4 & 5 BHK Prices", description: "d", path: "/x" });
+  assert.deepEqual(long.title, { absolute: "Luxury Flats & Apartments in Ahmedabad: 4 & 5 BHK Prices" });
+  const home = createMetadata({ title: "Luxury Real Estate Consultants Ahmedabad", description: "d", path: "/" });
+  assert.equal(home.title, "Luxury Real Estate Consultants Ahmedabad | PIKORUA Realty");
 }
 
 console.log(`SEO routing checks passed: ${baseline404Paths.length} known 404s excluded; blog publication rules aligned.`);

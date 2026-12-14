@@ -83,15 +83,10 @@ export default async function ThankYouPage({ searchParams }: ThankYouPageProps) 
       </a>
       <Link
         href="/"
-        style={{
-          color: "#C8A45D",
-          textDecoration: "none",
-          fontSize: "0.875rem",
-          letterSpacing: "0.05em",
-          marginTop: "0.5rem",
-        }}
+        className="inline-flex items-center justify-center gap-2 rounded-sm border border-champagne-gold px-10 py-3.5 font-sans text-[0.9rem] uppercase tracking-[0.18em] text-champagne-gold transition-colors duration-200 hover:bg-champagne-gold/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold"
       >
         Return Home
+        <span aria-hidden="true">→</span>
       </Link>
 
       <div

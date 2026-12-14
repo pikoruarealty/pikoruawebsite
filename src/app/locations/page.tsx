@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { PRIORITY_LOCATION_PAGES } from "@/lib/data/location-network";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 export async function generateMetadata(): Promise<Metadata> {
   return createMetadata({
@@ -201,13 +202,8 @@ export default function LocationsIndexPage() {
             <h2 className="font-display text-[clamp(1.1rem,1.8vw,1.4rem)] font-normal text-ivory uppercase tracking-wider">
               Questions about Ahmedabad&rsquo;s luxury areas
             </h2>
-            <div className="mt-8 divide-y divide-white/[0.06]">
-              {FAQS.map((faq) => (
-                <div key={faq.question} className="py-5">
-                  <h3 className="font-sans text-sm text-ivory/85">{faq.question}</h3>
-                  <p className="mt-2 font-sans text-sm text-ivory/50 leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
+            <div className="mt-8">
+              <FaqAccordion items={FAQS} questionAs="h3" />
             </div>
           </div>
         </section>

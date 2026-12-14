@@ -6,6 +6,7 @@ import { BudgetCurrencyConverter } from "@/components/nri/BudgetCurrencyConverte
 import { getExchangeRates } from "@/lib/exchange-rates";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
 
 const PATH = "/nri/property-budget-currency-converter";
 
@@ -27,12 +28,14 @@ const TABLE_CURRENCIES = [
   { code: "AED", name: "dirhams" },
 ] as const;
 
+// The budget-band guides were merged into the buyer pages on 14 Dec 2026
+// (page-merges.ts).
 const BUDGET_LINKS = [
   { href: "/nri/best-properties-in-ahmedabad-under-2-crore-for-nris", label: "Homes under ₹2 crore for NRIs" },
-  { href: "/invest/luxury-property-ahmedabad-below-3-crore", label: "Luxury homes below ₹3 crore" },
-  { href: "/invest/luxury-homes-ahmedabad-3-to-5-crore", label: "Luxury homes from ₹3 to ₹5 crore" },
-  { href: "/invest/luxury-properties-ahmedabad-5-to-10-crore", label: "Luxury properties from ₹5 to ₹10 crore" },
-  { href: "/invest/ahmedabad-penthouses-above-15-crore", label: "Penthouses above ₹15 crore" },
+  { href: "/luxury-apartments-ahmedabad", label: "Luxury flats" },
+  { href: "/luxury-villas-ahmedabad", label: "Villas and bungalows" },
+  { href: "/penthouses-ahmedabad", label: "Penthouses" },
+  { href: "/luxury-plots-ahmedabad", label: "Plots" },
 ];
 
 const money = (amount: number, code: string) =>
@@ -139,7 +142,7 @@ export default async function PropertyBudgetCurrencyConverterPage() {
         <section className="pb-14 border-t border-white/[0.06] pt-12">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 grid gap-10 md:grid-cols-2">
             <div>
-              <h2 className="font-display text-lg uppercase tracking-wider text-ivory">What your budget buys</h2>
+              <h2 className="font-display text-lg uppercase tracking-wider text-ivory">Homes to browse</h2>
               <ul className="mt-4 space-y-2 text-sm font-sans">
                 {BUDGET_LINKS.map((l) => (
                   <li key={l.href}>
@@ -165,13 +168,8 @@ export default async function PropertyBudgetCurrencyConverterPage() {
         <section className="pb-20 border-t border-white/[0.06] pt-12">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-lg uppercase tracking-wider text-ivory">Questions</h2>
-            <div className="mt-6 divide-y divide-white/[0.06]">
-              {faqs.map((f) => (
-                <div key={f.question} className="py-4">
-                  <h3 className="text-sm text-ivory/85 font-sans">{f.question}</h3>
-                  <p className="mt-2 text-sm text-ivory/55 font-sans leading-relaxed">{f.answer}</p>
-                </div>
-              ))}
+            <div className="mt-6">
+              <FaqAccordion items={faqs} questionAs="h3" />
             </div>
             <p className="mt-8 text-xs text-ivory/40 font-sans leading-relaxed">
               Exchange rates are indicative and for planning only; they are not an offer, a forecast or financial advice. Confirm the applicable rate and charges with your bank before transferring funds.
