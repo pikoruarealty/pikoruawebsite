@@ -119,7 +119,11 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
       setExpandedSlug(null);
     };
 
+    // Words typed before the page's code loaded are in the box but not in
+    // state; keep them so the search still runs.
+    const typedBeforeLoad = searchInputRef.current?.value.trim() ?? "";
     handleUrlSync();
+    if (typedBeforeLoad && !getSearchFromUrl()) setSearchInput(typedBeforeLoad);
 
     window.addEventListener("popstate", handleUrlSync);
     return () => window.removeEventListener("popstate", handleUrlSync);
