@@ -70,7 +70,7 @@ export function HeroSection({
       <div className="relative w-full px-6 pb-32 sm:pb-36 sm:px-8 md:pb-20 lg:px-12 lg:pb-24">
         {/* The heading names the service and city; the slogan below it is the visual headline. */}
         <h1 className="mb-4 font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-champagne-gold sm:text-[11px] sm:tracking-[0.25em]">
-          Luxury Real Estate Consultants in Ahmedabad
+          Ahmedabad&rsquo;s Leading Luxury Real Estate Advisory
         </h1>
         <p className="mb-5 max-w-3xl font-display text-[clamp(1.75rem,3.8vw,3.25rem)] font-normal leading-[1.15] tracking-wide text-ivory">
           {headlineLines.map((line, i) => {
