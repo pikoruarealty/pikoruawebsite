@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { BUYER_LINKS_HEADING, getBuyerPageLinks } from "@/lib/data/buyer-page-links";
 import { PRIORITY_LOCATION_PAGES } from "@/lib/data/location-network";
 import { ENTITY_IDS } from "@/lib/entity-profile";
 import { absoluteUrl, createMetadata, serializeJsonLd, SITE_URL } from "@/lib/seo";
@@ -152,6 +153,23 @@ export default function LocationsIndexPage() {
                 </li>
               ))}
             </ol>
+            <nav aria-labelledby="buyer-links-heading" className="mt-10">
+              <h2 id="buyer-links-heading" className="text-xs font-sans uppercase tracking-[0.18em] text-ivory/60 mb-4">
+                {BUYER_LINKS_HEADING}
+              </h2>
+              <ul className="flex flex-wrap gap-2">
+                {getBuyerPageLinks("/locations").map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-[40px] items-center rounded-sm border border-white/[0.09] px-3.5 py-2 text-sm font-sans text-ivory/75 hover:border-champagne-gold/40 hover:text-ivory transition-colors duration-200"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </section>
 

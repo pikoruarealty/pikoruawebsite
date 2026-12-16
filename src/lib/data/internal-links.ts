@@ -15,6 +15,7 @@
  */
 
 import type { GeoLandingPage } from "@/lib/data/geo";
+import { BUYER_LINKS_HEADING, getBuyerPageLinks } from "@/lib/data/buyer-page-links";
 import { LUXURY_LIVING_AREAS } from "@/lib/data/location-network";
 import { getRenderablePublicPaths } from "@/lib/data/public-routes";
 import { PAGE_MERGES } from "@/lib/data/page-merges";
@@ -205,7 +206,8 @@ export function getExploreLinkGroups(page: GeoLandingPage, alreadyLinked: string
   const href = page.href;
   const isAhmedabadSeries = href.startsWith("/ahmedabad/");
   const isNri = page.kind === "nri" || href.startsWith("/nri");
-  const groups: ExploreLinkGroup[] = [];
+  // Homes for sale first; links left empty here are dropped below.
+  const groups: ExploreLinkGroup[] = [{ heading: BUYER_LINKS_HEADING, links: getBuyerPageLinks(href) }];
 
   if (FLAT_FILTER_HOSTS.has(href) || isAhmedabadSeries) {
     groups.push({ heading: "Luxury flats in Ahmedabad by size", links: FLAT_FILTERS });

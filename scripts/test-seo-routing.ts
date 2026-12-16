@@ -1,4 +1,5 @@
 import { COMBO_AREA_PAGES, PAGE_MERGES, comboRedirect, rewriteMergedLinks } from "../src/lib/data/page-merges";
+import { BUYER_PAGE_LINKS } from "@/lib/data/buyer-page-links";
 import { SEO_LOCATIONS } from "@/lib/data/seo-dimensions";
 import { ALL_STATIC_COMBO_PARAMS, getComboSitemapBatch } from "@/lib/data/combo-seeder";
 import { isIndexableComboHref } from "@/lib/data/combo-indexable";
@@ -273,6 +274,21 @@ for (const text of [
     assert.ok(!PAGE_MERGES[target] && !comboRedirect(target), `merge chain: ${source} -> ${target}`);
     assert.ok(!renderable.has(source), `merged page still listed: ${source}`);
   }
+}
+
+// Buyer-page links: every host and target renders, no self-links or repeats,
+// and only area pages without villas, flats or penthouses are left out.
+{
+  const renderable = getRenderablePublicPaths();
+  for (const [host, links] of Object.entries(BUYER_PAGE_LINKS)) {
+    assert.ok(renderable.has(host), `buyer-page links on a page that doesn't render: ${host}`);
+    assert.equal(new Set(links.map((l) => l.href)).size, links.length, `repeated buyer-page link on ${host}`);
+    for (const { href } of links) {
+      assert.ok(href !== host && renderable.has(href) && !PAGE_MERGES[href], `bad buyer-page link: ${host} -> ${href}`);
+    }
+  }
+  const unlinked = [...renderable].filter((href) => href.startsWith("/locations/") && !BUYER_PAGE_LINKS[href]);
+  assert.deepEqual(unlinked.sort(), ["/locations/ahmedabad-airport", "/locations/dholera"], "area pages without buyer-page links");
 }
 
 // Stored post text never links through a merge redirect.
