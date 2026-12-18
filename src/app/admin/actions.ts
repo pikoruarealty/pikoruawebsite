@@ -240,6 +240,8 @@ export async function createOrUpdateProperty(property: any) {
     seo_description: seoDescription,
     is_active: property.isActive !== undefined ? property.isActive : (property.is_active !== undefined ? property.is_active : true),
     image_alts: property.imageAlts || property.image_alts || {},
+    // The sitemap's <lastmod> for this listing (no DB trigger sets it).
+    updated_at: new Date().toISOString(),
   };
 
   try {
@@ -471,6 +473,8 @@ export async function createOrUpdateBlogPost(blog: any) {
     is_active: blog.isActive !== undefined ? blog.isActive : (blog.is_active !== undefined ? blog.is_active : true),
     html_content: blog.htmlContent || blog.html_content || null,
     faqs: faqs,
+    // The sitemap's <lastmod> for this post (no DB trigger sets it).
+    updated_at: new Date().toISOString(),
   };
 
   let previousSlug: string | undefined;
