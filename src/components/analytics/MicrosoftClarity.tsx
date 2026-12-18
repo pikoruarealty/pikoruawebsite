@@ -1,10 +1,20 @@
+"use client";
+
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { env } from "@/lib/env";
+
+// Clarity records sessions, so it must never load where lead names and phone
+// numbers are on screen (/admin) or in the CMS (/studio). Nothing on the public
+// site links into these, so arriving there is always a full page load and the
+// script is never already running.
+const HIDDEN = /^\/(admin|studio)(\/|$)/;
 
 export function MicrosoftClarity() {
   const projectId = env.MICROSOFT_CLARITY_PROJECT_ID;
+  const pathname = usePathname() ?? "";
 
-  if (!projectId) return null;
+  if (!projectId || HIDDEN.test(pathname)) return null;
 
   return (
     <Script id="microsoft-clarity" strategy="afterInteractive">
