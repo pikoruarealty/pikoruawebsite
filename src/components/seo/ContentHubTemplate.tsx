@@ -142,8 +142,8 @@ export function ContentHubTemplate({ page, relatedPages, moreGuides = [] }: Cont
                 PIKORUA Research
               </span>
               <span>•</span>
-              <time dateTime={page.publishedAt}>
-                Updated {new Date(page.publishedAt).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}
+              <time dateTime={page.updatedAt ?? page.publishedAt}>
+                Updated {new Date(page.updatedAt ?? page.publishedAt).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}
               </time>
             </div>
 

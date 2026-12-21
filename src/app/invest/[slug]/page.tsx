@@ -55,7 +55,7 @@ export default async function InvestPage({ params }: PageProps) {
     url: pageUrl,
     image: absoluteUrl(page.heroImage),
     datePublished: page.publishedAt,
-    dateModified: page.publishedAt,
+    dateModified: page.updatedAt ?? page.publishedAt,
     author: { "@id": ENTITY_IDS.realEstateAgent },
     publisher: { "@id": ENTITY_IDS.realEstateAgent },
   };

@@ -1327,10 +1327,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/luxury-apartments-ahmedabad",
     label: "Luxury Apartments",
     eyebrow: "Property Type",
-    title: "Luxury Flats & Apartments in Ahmedabad: 4 & 5 BHK Prices",
+    title: "Luxury Flats in Ahmedabad: 4 & 5 BHK Apartments for Sale",
     h1: "Luxury Apartments in Ahmedabad",
     description:
-      "Luxury 4 & 5 BHK flats in Ahmedabad with current homes and prices by area, such as Sindhu Bhavan Road at about ₹9,000–15,000+ per sq.ft.",
+      "Handpicked 4 & 5 BHK luxury flats for sale on Sindhu Bhavan Road, Iscon-Ambli, Thaltej and Bodakdev, with area prices per sq.ft. and private viewings.",
     heroImage: "/properties/swati-senor/swati-senor-2-hall.jpg",
     categories: ["apartment"],
     matchKeywords: [
@@ -1361,7 +1361,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "skyline view apartments Ahmedabad",
     ],
     intro:
-      "Luxury apartment buying in Ahmedabad is no longer about size alone. The strongest residences combine privacy, arrival experience, floor plate quality, security, amenity depth, and corridor strength.",
+      "Looking for a luxury flat in Ahmedabad? The strongest 4 and 5 BHK apartments are on Sindhu Bhavan Road, Iscon-Ambli Road, Thaltej and Bodakdev. They are judged on privacy, arrival experience, floor plan, security, amenities and the strength of the area, not on size alone.",
     marketSignals: [
       "Demand is concentrated in western Ahmedabad corridors such as Iskon-Ambli, Sindhu Bhavan Road, and Thaltej.",
       "Buyers increasingly prefer fewer units per floor, large decks, private lift lobbies, and strong clubhouse programming.",
@@ -2075,10 +2075,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/penthouses-ahmedabad",
     label: "Penthouses And Duplexes",
     eyebrow: "Property Type",
-    title: "Penthouses in Ahmedabad for Sale: Sizes & Prices (2026)",
-    h1: "Penthouses and Duplex Homes in Ahmedabad",
+    title: "Penthouses for Sale in Ahmedabad: Duplex & Terrace Homes",
+    h1: "Penthouses for Sale in Ahmedabad: Duplex and Terrace Homes",
     description:
-      "Penthouses and duplexes for sale on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej: 3,200–15,500 sq.ft., priced listings from ₹5.5 Cr to ₹15 Cr.",
+      "Penthouses and duplexes with private terraces on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej: 3,200–15,500 sq.ft., ₹5.5–15 Cr. Book a viewing.",
     heroImage: "/properties/ikebana/ikebana1.png",
     categories: ["penthouse", "duplex"],
     matchKeywords: ["penthouse", "penthouses", "duplex", "duplex penthouse", "triplex penthouse", "sky villa"],
@@ -2094,7 +2094,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "rare luxury properties Ahmedabad",
     ],
     intro:
-      "Penthouses and duplex residences sit at the top end of Ahmedabad's vertical luxury market. The best opportunities are judged by privacy, ceiling height, terrace utility, view corridor, and building quality.",
+      "A penthouse in Ahmedabad is the top floor of a luxury tower, or the top two floors as a duplex, usually with a private terrace and higher ceilings. Most penthouses for sale are on Iskon-Ambli Road, Sindhu Bhavan Road and in Thaltej, from about 3,200 to 15,500 sq.ft. The best are judged by privacy, ceiling height, terrace use, the view and the quality of the building.",
     listingTable: {
       heading: "Penthouses and Duplexes for Sale Now",
       intro:
@@ -2132,6 +2132,11 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
           "It depends on the building, size and terrace. Among the homes we list with a price (December 2026), a Sindhu Bhavan Road building with 4 and 5 BHK homes and penthouses of 5,200–7,500 sq.ft. is ₹6.20–9.50 Cr, another with penthouses and duplexes of 7,300–15,500 sq.ft. is ₹10.50–15 Cr, and 4 and 5 BHK duplexes of 5,700–7,500 sq.ft. on Iskon-Ambli Road are ₹5.50–8.25 Cr. Others are priced on request.",
       },
       {
+        question: "Is a duplex penthouse better than a single-floor penthouse?",
+        answer:
+          "A duplex gives two levels, so bedrooms can sit apart from living and entertaining space, and the terrace is often larger. A single-floor penthouse is simpler to run and needs no internal stairs. Families with parents at home often prefer a single floor; families who entertain often prefer a duplex.",
+      },
+      {
         question: "Is every penthouse in Ahmedabad an ultra luxury property?",
         answer:
           "No. A penthouse qualifies as ultra luxury only when it adds genuine scarcity beyond its floor position — documented exclusive-use terrace rights, being the sole unit on its floor, or a private pool. A standard top-floor unit without those features is still a strong luxury asset, but sits a tier below the ultra-luxury bracket on both price and resale rarity.",
@@ -2167,20 +2172,20 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     kind: "property-type",
     slug: "luxury-villas-ahmedabad",
     href: "/luxury-villas-ahmedabad",
-    label: "Luxury Villas & Bungalows",
+    label: "Luxury Bungalows & Villas",
     eyebrow: "Property Type",
-    title: "Luxury Villas & Bungalows for Sale in Ahmedabad | PIKORUA",
-    h1: "Luxury Villas & Bungalows in Ahmedabad",
+    title: "Bungalows & Villas for Sale in Ahmedabad: 4–5 BHK Homes",
+    h1: "Luxury Bungalows & Villas for Sale in Ahmedabad",
     description:
-      "4 & 5 BHK luxury villas and bungalows for sale in Thaltej, Shilaj and Vaishno Devi, from about ₹6 Cr. Private viewings with a local advisor.",
+      "Independent bungalows and gated villas for sale in Thaltej, Shilaj, Bodakdev and Vaishno Devi. 4–5 BHK from about ₹6 Cr, with private viewings.",
     heroImage: "/properties/anurita/anurita-1.jpg",
     categories: ["villa"],
     matchKeywords: ["villa", "luxury villa"],
     seoKeywords: [
+      "luxury bungalow for sale Ahmedabad",
+      "luxury bungalows Ahmedabad",
       "Luxury villas Ahmedabad",
       "luxury villa for sale Ahmedabad",
-      "luxury bungalows Ahmedabad",
-      "luxury bungalow for sale Ahmedabad",
       "independent bungalow Ahmedabad",
       "gated villas Ahmedabad",
       "gated luxury community Ahmedabad",
@@ -2188,7 +2193,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "weekend villa Ahmedabad",
     ],
     intro:
-      "Luxury villas and bungalows in Ahmedabad are bought for privacy, garden space and a home on its own land. A villa usually sits in a gated community with shared security and upkeep; a bungalow stands on its own plot, with full land control and deeper diligence. Title clarity matters as much as the architecture.",
+      "Looking for a bungalow in Ahmedabad? Most independent bungalows and gated villas for sale are in the western suburbs: Thaltej, Shilaj, Bodakdev, the lanes off Sindhu Bhavan Road and Vaishno Devi. A bungalow stands on its own plot, with full land control; a villa usually sits in a gated community with shared security and upkeep. Title clarity matters as much as the architecture.",
     marketSignals: [
       "Gated villa demand is strongest in Shilaj and Vaishno Devi; prime bungalow demand sits around Sindhu Bhavan Road lanes, Bodakdev, Shilaj and Thaltej.",
       "Buyers compare plot size, built-up quality, security, clubhouse amenities, and redevelopment flexibility.",
@@ -2202,14 +2207,14 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     ],
     faqs: [
       {
-        question: "Where should I look for luxury villas in Ahmedabad?",
-        answer:
-          "Relevant pockets include Shilaj, Vaishno Devi, and selected western Ahmedabad neighborhoods depending on land size, access, and privacy needs.",
-      },
-      {
         question: "Where can I find luxury bungalows in Ahmedabad?",
         answer:
           "Luxury bungalows in Ahmedabad are most relevant around Sindhu Bhavan Road lanes, Bodakdev, Shilaj, Thaltej, and selected western residential pockets. Many quality options are shared privately.",
+      },
+      {
+        question: "Where should I look for luxury villas in Ahmedabad?",
+        answer:
+          "Relevant pockets include Shilaj, Vaishno Devi, and selected western Ahmedabad neighborhoods depending on land size, access, and privacy needs.",
       },
       {
         question: "What's the difference between a villa and a bungalow in Ahmedabad?",

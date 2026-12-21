@@ -70,6 +70,8 @@ export interface ContentHubPage {
   relatedHubSlugs: string[];
   marketSignals: string[];
   publishedAt: string;
+  /** Day the content was last checked or changed; shown as "Updated" and used as dateModified. Defaults to publishedAt. */
+  updatedAt?: string;
   category: "comparison" | "investment" | "education" | "gift-city";
 }
 
@@ -1191,15 +1193,15 @@ export const EDUCATION_PAGES: ContentHubPage[] = [
     slug: "jantri-rates-ahmedabad",
     prefix: "learn",
     href: "/learn/jantri-rates-ahmedabad",
-    title: "Jantri Rate Ahmedabad: How to Check on GARVI Portal",
-    description: "Check the jantri rate for any Ahmedabad property on Gujarat's official GARVI portal, step by step, and see how it affects stamp duty and registration.",
+    title: "Jantri Rate Ahmedabad 2026: Check on GARVI + New Jantri Status",
+    description: "Check the jantri rate for any Ahmedabad property on Gujarat's GARVI portal, step by step. The 2023 rates still apply (Dec 2026); see the new jantri status.",
     h1: "Jantri Rates in Ahmedabad: What They Are and How to Check Them",
     eyebrow: "Buyer Guide · PIKORUA Realty",
     intro: "Jantri is the Gujarat government's Annual Statement of Rates: the reference value per square metre that the state sets for land and buildings in each area. It is the reference the state uses when it values a property for stamp duty and registration, which is why every buyer in Ahmedabad, and every NRI buying from abroad, should check it before agreeing a price. This guide explains what jantri is, how to look it up on the official portal, and what it means for your purchase.",
     heroImage: H.anurita,
     keyTakeaways: [
       "Check jantri only on official sources: the GARVI portal (garvi.gujarat.gov.in) and the Gujarat Revenue Department's jantri page. Third-party rate lists can be out of date.",
-      "The statement currently published on GARVI is the Annual Statement of Rate - 2023, revised under a Revenue Department resolution dated 13 April 2023. Reports since 2024 have described a proposed further revision, so confirm on GARVI whether a newer statement has been notified before you rely on any figure.",
+      "The statement published on GARVI is still the Annual Statement of Rate - 2023 (Revenue Department resolution of 13 April 2023). A draft revision was published for objections in November 2024; as of December 2026 news reports say it has not been notified, so the 2023 rates still apply. Check GARVI for a newer statement before you rely on any figure.",
       "Jantri is a government reference value, not a market price. A property's agreed price can be above or below it; stamp duty and registration are worked out under the Gujarat rules and the official jantri guidelines, so ask your advocate or the registration office to confirm the amount for your deal.",
     ],
     whatsappHelp: {
@@ -1254,13 +1256,14 @@ export const EDUCATION_PAGES: ContentHubPage[] = [
     faqs: [
       { question: "What is the jantri rate in Ahmedabad?", answer: "Jantri is the Gujarat government's Annual Statement of Rates: the reference value it sets for land and buildings in each area of Ahmedabad and the rest of the state. Look up the rate for a specific property on the official GARVI portal (garvi.gujarat.gov.in)." },
       { question: "How do I check the jantri rate for my property?", answer: "On garvi.gujarat.gov.in, choose the option to view the jantri rate or market value, then select the district, taluka and village or town planning area and enter the survey or plot number from the property's documents." },
-      { question: "Which jantri rates apply in 2026?", answer: "The statement published on GARVI is the Annual Statement of Rate - 2023, revised under a Revenue Department resolution dated 13 April 2023. A further revision has been reported as proposed; check GARVI for whether a newer statement has been notified." },
+      { question: "Which jantri rates apply in 2026?", answer: "The statement published on GARVI is the Annual Statement of Rate - 2023, revised under a Revenue Department resolution dated 13 April 2023. A draft revision was published for objections in November 2024; as of December 2026 news reports say it has not been notified, so the 2023 rates still apply. Check GARVI for a newer statement." },
       { question: "Is the jantri rate the same as the market price?", answer: "No. Jantri is a government reference value for an area; the market price is what a buyer and seller agree for a specific home. Compare prices with recent registered sales of similar homes." },
     ],
     relatedListingHrefs: [],
     relatedHubSlugs: ["rera-gujarat-guide", "carpet-area-vs-built-up-area", "how-to-buy-property-as-nri-ahmedabad"],
     marketSignals: [],
     publishedAt: "2026-10-30",
+    updatedAt: "2026-12-21",
     category: "education",
   },
 ];

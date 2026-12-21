@@ -353,7 +353,7 @@ export async function GET() {
     ``,
     ...ALL_CONTENT_HUB_PAGES.map(
       (page) =>
-        `- [${page.h1}](${SITE_URL}${page.href}): ${page.intro} Updated: ${page.publishedAt}.`
+        `- [${page.h1}](${SITE_URL}${page.href}): ${page.intro} Updated: ${page.updatedAt ?? page.publishedAt}.`
     ),
     ``,
   ];

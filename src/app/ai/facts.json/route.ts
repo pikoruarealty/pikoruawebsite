@@ -149,7 +149,7 @@ export async function GET() {
         url: absoluteUrl(page.href),
         directAnswer: page.intro,
         keyTakeaways: page.keyTakeaways,
-        updated: page.publishedAt,
+        updated: page.updatedAt ?? page.publishedAt,
       })),
       sixMonthKeywordProgramme: {
         targets: SIX_MONTH_PRIORITY_KEYWORDS.map((target) => ({
