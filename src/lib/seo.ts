@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ResidentialCategory, LocationSlug, PropertyStatus } from "@/types";
+import type { ResidentialCategory, LocationSlug } from "@/types";
 
 export const SITE_URL = "https://www.pikorua.in";
 export const SITE_NAME = "PIKORUA Realty";
@@ -148,15 +148,6 @@ const LOCATION_NEARBY_POIS: Partial<Record<LocationSlug, string[]>> = {
   "sg-highway":    ["Sarkhej–Gandhinagar Highway", "Ahmadabad Airport", "Prahladnagar Corporate Road"],
 };
 
-const AVAILABILITY_MAP: Record<PropertyStatus, string> = {
-  "ready-to-move":       "https://schema.org/InStock",
-  "near-possession":     "https://schema.org/LimitedAvailability",
-  "under-construction":  "https://schema.org/PreOrder",
-  "pre-launch":          "https://schema.org/PreOrder",
-  "newly-launched":      "https://schema.org/LimitedAvailability",
-  "sample-ready":        "https://schema.org/LimitedAvailability",
-};
-
 /**
  * Maps our ResidentialCategory to the most specific Schema.org type.
  * Used by property detail pages and any component that emits property JSON-LD.
@@ -204,15 +195,12 @@ export interface PropertySchemaInput {
   locationLabel: string;
   configuration: string;
   sizeRange: string;
-  status: PropertyStatus;
   description?: string[];
   highlights?: string[];
   builtUpArea?: string;
   plotArea?: string;
   floor?: string;
   amenitiesSummary?: string;
-  price?: string;
-  priceOnRequest?: boolean;
   coverImage?: string;
   images?: string[];
 }
@@ -227,7 +215,9 @@ export interface PropertySchemaInput {
  *  - floorSize from builtUpArea / plotArea
  *  - amenityFeature[] from amenitiesSummary
  *  - GeoCoordinates from corridor lookup table
- *  - Offer with availability and price / priceSpecification
+ *
+ * No Offer here: Google needs a numeric price in every offer. Homes with a
+ * published price get one in the Product node of the property page.
  *
  * AI search engines (Perplexity, Google Gemini, ChatGPT Search) parse these
  * fields to answer queries like "5 BHK penthouse on Sindhu Bhavan Road Ahmedabad".
@@ -242,10 +232,6 @@ export function generatePropertySchema(property: PropertySchemaInput) {
   const floorSize = areaValue
     ? { "@type": "QuantitativeValue", value: areaValue, unitText: "SQFT" }
     : undefined;
-
-  const priceDisplay = property.priceOnRequest
-    ? "Price on Request"
-    : (property.price ?? "Price on Request");
 
   const residenceEntity: Record<string, unknown> = {
     "@type": getResidenceSchemaType(property.category),
@@ -301,15 +287,5 @@ export function generatePropertySchema(property: PropertySchemaInput) {
       .slice(0, 6)
       .map((img) => absoluteUrl(img)),
     about: residenceEntity,
-    offers: {
-      "@type": "Offer",
-      availability: AVAILABILITY_MAP[property.status] ?? "https://schema.org/LimitedAvailability",
-      priceSpecification: {
-        "@type": "PriceSpecification",
-        priceCurrency: "INR",
-        description: priceDisplay,
-      },
-      seller: { "@id": REAL_ESTATE_AGENT_ENTITY_ID },
-    },
   };
 }

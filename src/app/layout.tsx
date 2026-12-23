@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { inter, interExt, playfair, playfairExt } from "@/fonts";
 import { Preloader } from "@/components/ui/Preloader";
 import { EnquiryDock } from "@/components/layout/EnquiryDock";
 import { CallAgentWidget } from "@/components/layout/CallAgentWidget";
@@ -38,20 +38,6 @@ import { ContactClickTracker } from "@/components/analytics/ContactClickTracker"
 
 const isVercelPreview =
   Boolean(process.env.VERCEL_ENV) && process.env.VERCEL_ENV !== "production";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400", "500", "600"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -355,7 +341,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} h-full`}
+      className={`${inter.variable} ${interExt.variable} ${playfair.variable} ${playfairExt.variable} h-full`}
     >
       <head>
         {/* DNS prefetch for third-party analytics scripts — avoids DNS lookup latency on first tag fire */}

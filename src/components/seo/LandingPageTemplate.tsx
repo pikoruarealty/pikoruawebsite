@@ -69,7 +69,7 @@ const NRI_TIMELINE_STEPS = [
 ];
 
 const NRI_TRUST_STATS = [
-  { label: "12+", sub: "Years in the Ahmedabad market", shortSub: "Years in Ahmedabad" },
+  { label: "11+", sub: "Years of founder experience", shortSub: "Years of founder experience" },
   { label: "100%", sub: "RERA-verified properties only", shortSub: "RERA verified" },
   { label: "8", sub: "NRI client countries served", shortSub: "NRI countries served" },
   { label: "< 2 hrs", sub: "Typical advisory response", shortSub: "Advisory response" },
@@ -387,6 +387,13 @@ export function LandingPageTemplate({
             </div>
           </div>
         </section>
+
+        {/* ─── ON-PAGE ENQUIRY (#enquire): early on the page, right after the short answer and overview ─── */}
+        <InlineEnquirySection
+          pageLabel={page.href}
+          audience={page.kind === "nri" ? "nri" : "general"}
+          className="border-b"
+        />
 
         {/* Location market guide */}
         {page.kind === "location" && page.marketGuide && (
@@ -1062,12 +1069,6 @@ export function LandingPageTemplate({
             </div>
           )}
         </section>
-
-        {/* ─── ON-PAGE ENQUIRY (#enquire) ─── */}
-        <InlineEnquirySection
-          pageLabel={page.href}
-          audience={page.kind === "nri" ? "nri" : "general"}
-        />
 
         {/* ─── EXPLORE FURTHER (internal links to deeper guides) ─── */}
         {exploreGroups.length > 0 && (

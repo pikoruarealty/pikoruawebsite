@@ -47,8 +47,8 @@
   --color-muted-gold: var(--muted-gold);
   --color-whatsapp: var(--whatsapp);
 
-  --font-display: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-playfair-ext), var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), system-ui, sans-serif;
 
   /* Type scale — desktop / mobile set via clamp */
   --text-hero: clamp(2rem, 5vw, 4.5rem);
