@@ -270,7 +270,7 @@ export default function AdminDashboard({
     heroVideoUrl: "",
     heroPosterUrl: "",
     stats: [
-      { value: "11+", label: "Years of Trust" },
+      { value: "11+", label: "Years of Founder Experience" },
       { value: "90+", label: "Select Properties Curated" },
       { value: "8+", label: "Presence in Cities" },
       { value: "1500+", label: "Happy Clients" },
@@ -2683,7 +2683,7 @@ export default function AdminDashboard({
                             newStats[idx] = { ...stat, label: e.target.value };
                             setHomeContent((p: any) => ({ ...p, stats: newStats }));
                           }}
-                          placeholder="e.g. Years of Trust"
+                          placeholder="e.g. Years of Founder Experience"
                           className="w-full bg-lux-black border border-white/[0.08] focus:border-champagne-gold text-ivory text-xs px-2.5 py-1.5 rounded-sm focus:outline-none"
                         />
                       </div>

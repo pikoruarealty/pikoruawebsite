@@ -137,15 +137,12 @@ export default async function PropertyDetailPage({ params }: PropertyPageProps) 
     locationLabel: property.locationLabel,
     configuration: property.configuration,
     sizeRange: property.sizeRange,
-    status: property.status,
     description: property.description,
     highlights: property.highlights,
     builtUpArea: property.builtUpArea,
     plotArea: property.plotArea,
     floor: property.floor,
     amenitiesSummary: property.amenitiesSummary,
-    price: property.price,
-    priceOnRequest: property.priceOnRequest,
     coverImage: property.coverImage,
     images: allImages,
   });
@@ -174,21 +171,12 @@ export default async function PropertyDetailPage({ params }: PropertyPageProps) 
           offerCount: 1,
           seller: { "@id": ENTITY_IDS.realEstateAgent },
         }
-    : {
-        "@type": "Offer",
-        "@id": `${canonicalUrl}#offer`,
-        url: canonicalUrl,
-        availability: "https://schema.org/InStock",
-        priceCurrency: "INR",
-        priceSpecification: {
-          "@type": "PriceSpecification",
-          priceCurrency: "INR",
-          description: priceDisplay,
-        },
-        seller: { "@id": ENTITY_IDS.realEstateAgent },
-      };
+    : null;
 
-  const productSchema = {
+  // Google rejects a Product whose offer has no numeric price, and a Product with
+  // no offer at all. Homes without a published price are described only by the
+  // RealEstateListing node above.
+  const productSchema = offers && {
     "@type": "Product",
     "@id": `${canonicalUrl}#product`,
     name: `${property.configuration} in ${property.locationLabel}`,
@@ -236,7 +224,7 @@ export default async function PropertyDetailPage({ params }: PropertyPageProps) 
         ...listingSchema,
         "@context": undefined,
       },
-      productSchema,
+      ...(productSchema ? [productSchema] : []),
       {
         ...breadcrumbSchema,
         "@context": undefined,
