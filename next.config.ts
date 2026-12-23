@@ -64,6 +64,7 @@ const nextConfig: NextConfig = {
       { pathname: "/images/**", search: "" },
       { pathname: "/blog/**", search: "" },
       { pathname: "/logo.png", search: "" },
+      { pathname: "/logo.svg", search: "" },
       { pathname: "/logo-icon.png", search: "" },
       { pathname: "/media/**", search: "" },
     ],
@@ -116,6 +117,15 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/logo.svg",
         headers: [
           {
             key: "Cache-Control",

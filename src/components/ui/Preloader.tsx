@@ -25,11 +25,10 @@ export function Preloader() {
       <div className="flex flex-col items-center">
         <div className="relative w-48 sm:w-56 h-12 sm:h-14">
           <Image
-            src="/logo.png"
+            src="/logo.svg"
+            unoptimized
             alt="PIKORUA Realty Logo"
             fill
-            quality={75}
-            sizes="(max-width: 640px) 12rem, 14rem"
             className="object-contain"
             priority
           />

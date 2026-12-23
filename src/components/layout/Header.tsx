@@ -154,10 +154,10 @@ export function Header({ alwaysSolid = false }: HeaderProps) {
               className="flex-shrink-0 flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-gold rounded-sm"
               aria-label="PIKORUA Realty - Home"
             >
-                {/* unoptimized: the original 640px PNG stays crisp; the optimizer's
-                    lossy WebP softened the thin lines and the tagline. */}
+                {/* Vector, so it stays sharp at any zoom. logo.png is the same logo for
+                    places that need a picture file (link previews, structured data). */}
                 <Image
-                  src="/logo.png"
+                  src="/logo.svg"
                   alt="PIKORUA Realty"
                   width={224}
                   height={48}
