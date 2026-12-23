@@ -1,0 +1,253 @@
+name: SEO agent (weekly)
+
+# Every Thursday: pull Search Console, index status and GA4 data, compare our
+# pages with rivals, let Claude make a few SEO, AEO and enquiry improvements
+# following docs/SEO_AGENT.md, check everything again, and open a pull request.
+# Nothing is merged or deployed by this workflow.
+#
+# IMPORTANT: merging the pull request starts ci-cd.yml, which puts the change
+# live on www.pikorua.in in about 7 minutes. Review it first.
+#
+# This repository is public, so its logs, artifacts and pull requests are too.
+# Traffic data exists only on the first job's runner: it is never committed,
+# uploaded or printed. The jobs are split so that no job has more than it needs:
+#   agent    reads the repository; holds the Google key and Claude token, each
+#            only in the step that uses it. It cannot push.
+#   verify   re-runs every check on a clean checkout, with no secrets at all.
+#   propose  may push a branch and open a pull request; runs no site code.
+# None of them receives the VPS or database secrets.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token`, made for this repository
+#   GOOGLE_SA_KEY            the gsc-reader robot's JSON key
+#   GSC_SITE_URL             sc-domain:pikorua.in
+#   GA4_PROPERTY_ID          digits only
+# Repository setting: "Allow GitHub Actions to create and approve pull requests".
+# Setup guide: docs/SEO_AGENT_SETUP.md
+
+on:
+  schedule:
+    - cron: "30 3 * * 4" # Thursdays 03:30 UTC = 09:00 IST
+  workflow_dispatch:
+    inputs:
+      data_only:
+        description: "Only test the data collection; do not run Claude or open a pull request"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-agent
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  agent:
+    name: Measure and improve
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    outputs:
+      propose: ${{ steps.handoff.outputs.propose }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          git checkout -- package-lock.json
+
+      # Used after Claude has finished, so it cannot loosen its own checks.
+      - name: Keep a trusted copy of the checks
+        run: cp -R scripts "$RUNNER_TEMP/trusted-scripts"
+
+      - name: Pull Search Console, index status and GA4 data
+        timeout-minutes: 20
+        run: node scripts/seo-data-pull.mjs
+        env:
+          GOOGLE_SA_KEY: ${{ secrets.GOOGLE_SA_KEY }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+
+      - name: Compare with competitors and measure speed
+        timeout-minutes: 15
+        run: node scripts/seo-page-checks.mjs
+
+      - name: Run Claude
+        if: ${{ !inputs.data_only }}
+        timeout-minutes: 110
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Read-only in this job. Also means the Claude GitHub App is not needed.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          # The full check can take longer than the usual 2-minute command limit.
+          settings: '{"env": {"BASH_DEFAULT_TIMEOUT_MS": "900000", "BASH_MAX_TIMEOUT_MS": "1200000"}}'
+          prompt: |
+            You are the weekly SEO, AEO, GEO and enquiry agent for www.pikorua.in.
+            Read docs/SEO_AGENT.md and follow it exactly, step by step.
+            This week's data is in data/seo/. Start with status.json and opportunities.json.
+            Make at most 5 changes (a 6th only for something broken), and at least
+            one aimed directly at enquiries. No changes is a valid result.
+            Verify with `npm run seo:verify` and `npm run seo:guard`; both must pass.
+            Do not commit, push or open a pull request: write the hand-off files
+            in .seo-run/ as the rulebook describes.
+          claude_args: >-
+            --model claude-opus-5-5
+            --effort high
+            --max-turns 200
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,TodoWrite,Bash(npm run seo:verify),Bash(npm run seo:guard),Bash(npm run check),Bash(npm run typecheck),Bash(npm run sitemap:dates),Bash(node scripts/check-private-numbers.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(ls:*),Bash(mkdir -p .seo-run)"
+
+      # The action hides Claude's output. Show the reason only when the request was
+      # rejected before any work was done (bad token, plan limit), so the message
+      # cannot contain traffic data.
+      - name: Explain a rejected Claude request
+        if: failure()
+        run: |
+          file="$RUNNER_TEMP/claude-execution-output.json"
+          [ -f "$file" ] || exit 0
+          jq -r '[.. | objects | select(.type? == "result")] | last
+            | if . and .is_error and (.total_cost_usd == 0) and (.num_turns <= 1)
+              then "::error::Claude rejected the request: \(.result // .subtype)"
+              else "Claude had started work; details stay hidden." end' "$file"
+
+      # Runs before anything the agent wrote is printed or uploaded.
+      - name: Block private numbers and forbidden files
+        if: ${{ !inputs.data_only }}
+        run: |
+          git checkout -- package-lock.json next-env.d.ts 2>/dev/null || true
+          diff -r scripts "$RUNNER_TEMP/trusted-scripts" >/dev/null || { echo "::error::The agent changed scripts/"; exit 1; }
+          node scripts/check-private-numbers.mjs
+          node scripts/seo-guard.mjs
+
+      - name: Prepare the hand-off
+        id: handoff
+        if: ${{ !inputs.data_only }}
+        run: |
+          if [ -f .seo-run/no-changes.md ] || [ -z "$(git status --porcelain)" ]; then
+            if [ -n "$(git status --porcelain)" ]; then
+              echo "::error::The agent said 'no changes' but edited files."; exit 1
+            fi
+            echo "No changes proposed this week."
+            [ ! -f .seo-run/no-changes.md ] || cat .seo-run/no-changes.md | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "propose=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          for file in pr-title.txt pr-body.md; do
+            [ -s ".seo-run/$file" ] || { echo "::error::The agent changed files but did not write $file."; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/handoff"
+          git add -A -- .
+          if git diff --cached --name-only | grep -E '^(data/|\.seo-run/|\.env)'; then
+            echo "::error::Private or hand-off files were staged."; exit 1
+          fi
+          git diff --cached --binary HEAD > "$RUNNER_TEMP/handoff/changes.patch"
+          cp .seo-run/pr-title.txt .seo-run/pr-body.md "$RUNNER_TEMP/handoff/"
+          [ ! -s .seo-run/review-notes.md ] || cp .seo-run/review-notes.md "$RUNNER_TEMP/handoff/"
+          echo "propose=true" >> "$GITHUB_OUTPUT"
+
+      # Contains only what the public pull request will contain.
+      - name: Pass the proposal on
+        if: steps.handoff.outputs.propose == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/handoff
+          retention-days: 7
+
+  verify:
+    name: Check again independently
+    needs: agent
+    if: needs.agent.outputs.propose == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/handoff
+
+      - run: npm ci --no-audit --no-fund
+
+      # Checked with this checkout's own scripts, copied before the change is applied.
+      - name: Apply the change and check its limits
+        run: |
+          git checkout -- package-lock.json
+          cp -R scripts "$RUNNER_TEMP/trusted-scripts"
+          git apply --index "$RUNNER_TEMP/handoff/changes.patch"
+          mkdir -p .seo-run && cp "$RUNNER_TEMP"/handoff/pr-* .seo-run/
+          diff -r scripts "$RUNNER_TEMP/trusted-scripts" >/dev/null || { echo "::error::The change touches scripts/"; exit 1; }
+          node scripts/check-private-numbers.mjs
+          node scripts/seo-guard.mjs
+
+      # ci-cd.yml does not start for pull requests opened by a workflow, so the
+      # full check, build and crawl happen here.
+      - name: Full check, build and crawl
+        run: npm run seo:verify
+
+  propose:
+    name: Open the pull request
+    needs: [agent, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/handoff
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: ${{ github.event.repository.default_branch || 'main' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cp -R scripts "$RUNNER_TEMP/trusted-scripts"
+          git apply --index "$RUNNER_TEMP/handoff/changes.patch"
+          diff -r scripts "$RUNNER_TEMP/trusted-scripts" >/dev/null || { echo "::error::The change touches scripts/"; exit 1; }
+          node scripts/seo-guard.mjs
+          branch="seo/weekly-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          title="$(head -n 1 "$RUNNER_TEMP/handoff/pr-title.txt" | cut -c1-120)"
+          git config user.name "seo-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "$title" -m "Automated weekly SEO run. See docs/seo-log.md." -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+          git push -u origin "$branch"
+          {
+            cat "$RUNNER_TEMP/handoff/pr-body.md"
+            if [ -s "$RUNNER_TEMP/handoff/review-notes.md" ]; then
+              printf '\n## Please check these by eye\n\nFound automatically:\n\n'
+              cat "$RUNNER_TEMP/handoff/review-notes.md"
+            fi
+            printf '\n---\nChecks, build without the database, crawl, redirects and the private-numbers check passed in [the agent run](%s). Pull requests opened by a workflow do not start the CI/CD workflow, so that run did the same checks.\n\n' "$RUN_URL"
+            printf '**Merging puts this live on www.pikorua.in in about 7 minutes.** Avoid business hours, and Monday, Wednesday and Friday around 09:30 IST, when the blog runs.\n\n'
+            printf '🤖 Generated with [Claude Code](https://claude.com/claude-code)\n'
+          } > "$RUNNER_TEMP/pr-body.md"
+          gh pr create --base "$BASE" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md" || {
+            echo "::error::The branch $branch was pushed, but GitHub refused to open the pull request. Turn on Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests'. Until then, open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch"
+            exit 1
+          }
