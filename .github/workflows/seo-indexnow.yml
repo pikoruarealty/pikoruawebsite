@@ -1,0 +1,30 @@
+name: Tell Bing about changed pages
+
+# After a successful deploy of main, sends the pages whose sitemap date is today
+# to IndexNow, which Bing (and Copilot, which uses Bing's index) reads. Google
+# does not use IndexNow; it reads the sitemaps. Needs no secrets: an IndexNow key
+# is public by design and is served from public/<key>.txt.
+
+on:
+  workflow_run:
+    workflows: ["CI/CD"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/seo-indexnow.mjs

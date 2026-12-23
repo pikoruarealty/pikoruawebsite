@@ -19,7 +19,12 @@
     "test:property-search": "tsx scripts/test-property-search.ts",
     "audit:blog-backlog": "tsx scripts/blog-backlog-audit.ts",
     "check:seo-crawl": "tsx scripts/seo-crawl-check.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seo:data": "node scripts/seo-data-pull.mjs",
+    "seo:pages": "node scripts/seo-page-checks.mjs",
+    "seo:report": "node scripts/seo-report.mjs",
+    "seo:guard": "node scripts/seo-guard.mjs",
+    "seo:verify": "node scripts/seo-verify.mjs"
   },
   "dependencies": {
     "@radix-ui/react-navigation-menu": "^1.2.15",

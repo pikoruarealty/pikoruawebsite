@@ -63,3 +63,7 @@ next-env.d.ts
 /docs/production-runbook.md
 # Search Console exports (private data)
 /data/gsc/
+
+# Weekly SEO agent: private search and enquiry figures, and its hand-off files
+/data/seo/
+/.seo-run/
