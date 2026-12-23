@@ -11,10 +11,11 @@ import type { StaticProperty } from "@/lib/data/properties";
 import { LOCATION_LABELS, LOCATION_SLUGS, RESIDENTIAL_CATEGORY_LABELS } from "@/types";
 import type { LocationSlug, ResidentialCategory } from "@/types";
 import { propertyMatchesCategoryIntent } from "@/lib/propertyFilters";
-import { searchProperties } from "@/lib/property-search";
+import { bhkCounts, searchHomes } from "@/lib/property-search";
+import { closestHeading, PropertySearchBar, type PropertySearchState } from "./PropertySearchBar";
 import { ExpandedDetailPanel } from "@/components/home/FeaturedResidencesGrid";
 import { useCardSlideshow } from "@/hooks/useCardSlideshow";
-import { ChevronLeft, ChevronRight, SlidersHorizontal, ChevronDown, X, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, ChevronDown, X } from "lucide-react";
 
 const FILTERS: { label: string; value: "" | ResidentialCategory }[] = [
   { label: "All", value: "" },
@@ -54,16 +55,24 @@ function getLocationFromUrl(): "" | LocationSlug {
   return location && LOCATION_VALUES.has(location as LocationSlug) ? (location as LocationSlug) : "";
 }
 
+function getBhkFromUrl(): number | null {
+  if (typeof window === "undefined") return null;
+  const bhk = Number(new URLSearchParams(window.location.search).get("bhk"));
+  return Number.isInteger(bhk) && bhk >= 1 && bhk <= 9 ? bhk : null;
+}
+
 function getCollectionUrl(
   filter: "" | ResidentialCategory,
   location: "" | LocationSlug,
   area: string,
-  search: string
+  search: string,
+  bhk: number | null
 ): string {
   const params = new URLSearchParams();
   if (filter) params.set("category", filter);
   if (location) params.set("location", location);
   if (area) params.set("area", area);
+  if (bhk) params.set("bhk", String(bhk));
   if (search.trim()) params.set("q", search.trim());
   const query = params.toString();
   return query ? `/properties?${query}` : "/properties";
@@ -78,10 +87,13 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
   const [activeLocation, setActiveLocation] = useState<"" | LocationSlug>("");
   const [activeArea, setActiveArea] = useState<string>("");
   const [activeSearch, setActiveSearch] = useState<string>("");
-  const [searchInput, setSearchInput] = useState<string>("");
+  const [activeBhk, setActiveBhk] = useState<number | null>(null);
+  // Counts searches, so each one glides to the homes even if nothing else changed.
+  const [searchCount, setSearchCount] = useState(0);
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const areaOptions = Array.from(new Set(currentProperties.map((p) => p.locationLabel))).sort();
 
@@ -91,9 +103,8 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
       setActiveFilter(getFilterFromUrl());
       setActiveLocation(getLocationFromUrl());
       setActiveArea(getAreaFromUrl());
-      const urlSearch = getSearchFromUrl();
-      setActiveSearch(urlSearch);
-      setSearchInput(urlSearch);
+      setActiveBhk(getBhkFromUrl());
+      setActiveSearch(getSearchFromUrl());
 
       const pathParts = window.location.pathname.split("/").filter(Boolean);
       // Path format: /properties/[slug]
@@ -119,27 +130,23 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
       setExpandedSlug(null);
     };
 
-    // Words typed before the page's code loaded are in the box but not in
-    // state; keep them so the search still runs.
-    const typedBeforeLoad = searchInputRef.current?.value.trim() ?? "";
     handleUrlSync();
-    if (typedBeforeLoad && !getSearchFromUrl()) setSearchInput(typedBeforeLoad);
 
     window.addEventListener("popstate", handleUrlSync);
     return () => window.removeEventListener("popstate", handleUrlSync);
   }, [currentProperties]);
 
-  // Results follow the box as the visitor types (short pause, so the grid
-  // doesn't flicker on every letter). replaceState: Back doesn't replay each letter.
+  // After a search, glide down so the first row of homes sits right under the sticky bar.
   useEffect(() => {
-    const next = searchInput.trim();
-    if (next === activeSearch) return;
-    const timer = window.setTimeout(() => {
-      setActiveSearch(next);
-      window.history.replaceState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, next));
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [searchInput, activeSearch, activeFilter, activeLocation, activeArea]);
+    const strip = stripRef.current;
+    const results = resultsRef.current;
+    if (searchCount === 0 || !strip || !results) return;
+    const stuckBottom = parseFloat(getComputedStyle(strip).top) + strip.offsetHeight;
+    window.scrollTo({
+      top: results.getBoundingClientRect().top + window.scrollY - stuckBottom - 32,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [searchCount]);
 
   // Prevent scroll on body when modal is open
   useEffect(() => {
@@ -156,19 +163,19 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
   // Handle ESC key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && expandedSlug) {
         setExpandedSlug(null);
-        window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch));
+        window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch, activeBhk));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeFilter, activeLocation, activeArea, activeSearch]);
+  }, [expandedSlug, activeFilter, activeLocation, activeArea, activeSearch, activeBhk]);
 
   const handleToggleExpand = (slug: string) => {
     if (expandedSlug === slug) {
       setExpandedSlug(null);
-      window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch));
+      window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch, activeBhk));
     } else {
       setExpandedSlug(slug);
       window.history.pushState(null, "", `/properties/${slug}`);
@@ -177,83 +184,80 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
 
   const handleCloseProperty = () => {
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch));
+    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch, activeBhk));
   };
 
   const handleFilterChange = (filter: "" | ResidentialCategory) => {
     setActiveFilter(filter);
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(filter, activeLocation, activeArea, activeSearch));
+    window.history.pushState(null, "", getCollectionUrl(filter, activeLocation, activeArea, activeSearch, activeBhk));
   };
 
   const handleLocationClear = () => {
     setActiveLocation("");
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(activeFilter, "", activeArea, activeSearch));
+    window.history.pushState(null, "", getCollectionUrl(activeFilter, "", activeArea, activeSearch, activeBhk));
   };
 
   const handleAreaChange = (area: string) => {
     setActiveArea(area);
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, area, activeSearch));
+    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, area, activeSearch, activeBhk));
   };
 
-  const handleSearchSubmit = (value: string) => {
-    const next = value.trim();
-    setActiveSearch(next);
+  const handleSearch = (next: PropertySearchState) => {
+    setActiveFilter(next.category);
+    setActiveLocation(next.location);
+    setActiveArea(next.area);
+    setActiveBhk(next.bhk);
+    setActiveSearch(next.query);
     setExpandedSlug(null);
-    window.history.replaceState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, next));
-    searchInputRef.current?.blur(); // closes the phone keyboard so the results show
+    window.history.pushState(null, "", getCollectionUrl(next.category, next.location, next.area, next.query, next.bhk));
+    setSearchCount((count) => count + 1);
   };
 
   const handleSearchClear = () => {
     setActiveSearch("");
-    setSearchInput("");
     setExpandedSlug(null);
-    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, ""));
+    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, "", activeBhk));
   };
 
-  const panelFiltered = useMemo(
-    () =>
-      currentProperties.filter((property) => {
-        const matchesCategory = activeFilter ? propertyMatchesCategoryIntent(property, activeFilter) : true;
-        const matchesLocation = activeLocation ? property.location === activeLocation : true;
-        const matchesArea = activeArea ? property.locationLabel === activeArea : true;
-        return matchesCategory && matchesLocation && matchesArea;
-      }),
-    [currentProperties, activeFilter, activeLocation, activeArea]
+  const handleBhkClear = () => {
+    setActiveBhk(null);
+    setExpandedSlug(null);
+    window.history.pushState(null, "", getCollectionUrl(activeFilter, activeLocation, activeArea, activeSearch, null));
+  };
+
+  const applied = useMemo<PropertySearchState>(
+    () => ({ query: activeSearch, category: activeFilter, location: activeLocation, area: activeArea, bhk: activeBhk }),
+    [activeSearch, activeFilter, activeLocation, activeArea, activeBhk]
   );
+  const search = useMemo(() => searchHomes(currentProperties, applied.query, applied), [currentProperties, applied]);
+  const filtered = search.matches;
+  const budget = search.parsed.budget.join(" ");
 
-  const search = useMemo(
-    () => (activeSearch ? searchProperties(panelFiltered, activeSearch) : null),
-    [panelFiltered, activeSearch]
+  // The menus offer only choices that lead to at least one home.
+  const typeOptions = FILTERS.filter(
+    (f): f is { label: string; value: ResidentialCategory } =>
+      f.value !== "" && currentProperties.some((p) => propertyMatchesCategoryIntent(p, f.value as ResidentialCategory))
   );
-  const filtered = search ? search.matches : panelFiltered;
+  const bhkOptions = [...new Set(currentProperties.flatMap((p) => [...bhkCounts(p)]))].sort((a, b) => a - b);
 
-  // Nothing matches → the nearest homes we do have (never an empty page).
-  const closest = useMemo(() => {
-    if (filtered.length > 0) return [];
-    if (activeSearch) {
-      if (search && search.closest.length > 0) return search.closest;
-      const anywhere = searchProperties(currentProperties, activeSearch);
-      return (anywhere.matches.length ? anywhere.matches : anywhere.closest).slice(0, 8);
-    }
-    const byType = activeFilter ? currentProperties.filter((p) => propertyMatchesCategoryIntent(p, activeFilter)) : [];
-    if (byType.length) return byType.slice(0, 8);
-    const byArea = activeArea || activeLocation
-      ? currentProperties.filter((p) => (activeArea ? p.locationLabel === activeArea : p.location === activeLocation))
-      : [];
-    return (byArea.length ? byArea : currentProperties).slice(0, 8);
-  }, [filtered.length, activeSearch, search, currentProperties, activeFilter, activeArea, activeLocation]);
-
-  const noMatchLabel = activeSearch
-    ? `\u201c${activeSearch}\u201d`
-    : [activeFilter ? FILTERS.find((f) => f.value === activeFilter)?.label : "", activeArea || (activeLocation ? LOCATION_LABELS[activeLocation] : "")]
-        .filter(Boolean)
-        .join(" in ");
+  const filterLabel = [
+    activeBhk ? `${activeBhk} BHK` : "",
+    activeFilter ? FILTERS.find((f) => f.value === activeFilter)?.label : "",
+    activeArea || (activeLocation ? LOCATION_LABELS[activeLocation] : ""),
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const noMatchLabel = [activeSearch ? `\u201c${activeSearch}\u201d` : "", filterLabel].filter(Boolean).join(" with ");
   const noMatchWhatsAppUrl = buildWhatsAppUrl(
     env.WHATSAPP_NUMBER,
     `Hi, I searched for ${noMatchLabel || "a home"} on pikorua.in and didn't find an exact match. Do you have something like this?`
+  );
+  const budgetWhatsAppUrl = buildWhatsAppUrl(
+    env.WHATSAPP_NUMBER,
+    `Hi, I searched for ${noMatchLabel} on pikorua.in. Which of these homes fit my budget?`
   );
 
   const activeProperty = currentProperties.find((p) => p.slug === expandedSlug);
@@ -263,6 +267,7 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
     ...(activeFilter ? [{ key: "category", label: FILTERS.find((f) => f.value === activeFilter)!.label, onClear: () => handleFilterChange("") }] : []),
     ...(activeArea ? [{ key: "area", label: activeArea, onClear: () => handleAreaChange("") }] : []),
     ...(activeLocation ? [{ key: "location", label: LOCATION_LABELS[activeLocation], onClear: handleLocationClear }] : []),
+    ...(activeBhk ? [{ key: "bhk", label: `${activeBhk} BHK`, onClear: handleBhkClear }] : []),
   ];
 
   const handleClearAll = () => {
@@ -270,7 +275,7 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
     setActiveLocation("");
     setActiveArea("");
     setActiveSearch("");
-    setSearchInput("");
+    setActiveBhk(null);
     setExpandedSlug(null);
     window.history.pushState(null, "", "/properties");
   };
@@ -278,67 +283,24 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
   return (
     <>
       {/* Filter strip */}
-      <div className="bg-lux-black border-b border-white/[0.06] sticky top-14 sm:top-16 lg:top-20 z-30">
+      {/* On phones and tablets the bar (107px high) scrolls away and only the Filters row
+          stays under the header (56px, then 64px); on desktop everything stays. */}
+      <div
+        ref={stripRef}
+        className="bg-lux-black border-b border-white/[0.06] sticky top-[-51px] sm:top-[-43px] lg:top-20 z-30"
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-          {/* Free-text search — powers /properties?q= and the Sitelinks Searchbox */}
-          <form
-            role="search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSearchSubmit(searchInput);
-            }}
-            className="pt-4"
-          >
-            <label htmlFor="property-search" className="sr-only">
-              Search luxury properties in Ahmedabad
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ivory/35" />
-              {/* 16px text on phones: iOS zooms the page into smaller inputs.
-                  Native search "x" hidden: we draw our own clear button. */}
-              <input
-                ref={searchInputRef}
-                id="property-search"
-                type="search"
-                name="q"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && searchInput) {
-                    e.stopPropagation();
-                    handleSearchClear();
-                  }
-                }}
-                placeholder="Area, BHK or type, e.g. 4 BHK Thaltej"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                enterKeyHint="search"
-                aria-describedby="property-search-count"
-                className="w-full bg-soft-black/60 border border-white/[0.1] rounded-sm pl-9 pr-24 py-2.5 text-base sm:text-[13px] font-sans text-ivory placeholder:text-ivory/30 focus:outline-none focus:border-champagne-gold/50 transition-colors [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
-              />
-              <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {searchInput && (
-                  <button
-                    type="button"
-                    onClick={handleSearchClear}
-                    aria-label="Clear search"
-                    className="p-1.5 text-ivory/40 hover:text-ivory transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  className="px-3 py-1.5 text-[10px] font-sans uppercase tracking-[0.15em] text-champagne-gold border border-champagne-gold/35 rounded-sm hover:bg-champagne-gold hover:text-lux-black transition-colors"
-                >
-                  Search
-                </button>
-              </div>
-            </div>
-          </form>
+          {/* Powers /properties?q= and the Sitelinks Searchbox */}
+          <PropertySearchBar
+            properties={currentProperties}
+            applied={applied}
+            areas={areaOptions}
+            types={typeOptions}
+            bhks={bhkOptions}
+            onSearch={handleSearch}
+            onClearQuery={handleSearchClear}
+          />
 
           {/* Toggle row: Filters button · result count · clear all */}
           <div className="flex items-center justify-between gap-4 py-4">
@@ -471,7 +433,26 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
 
       {/* Grid */}
       <section className="bg-lux-black py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div ref={resultsRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {budget && filtered.length > 0 && (
+            <div
+              data-contact-placement="search_budget"
+              className="mb-8 flex flex-col gap-4 border border-white/[0.07] bg-soft-black/40 rounded-sm p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="font-sans text-sm leading-relaxed text-ivory/60">
+                <span className="text-ivory/85">Prices are shared on request.</span> Tell us your budget ({budget}) and
+                we&rsquo;ll say which of these homes fit.
+              </p>
+              <a
+                href={budgetWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center justify-center px-6 py-3 text-xs font-sans uppercase tracking-[0.18em] text-champagne-gold border border-champagne-gold/50 hover:border-champagne-gold hover:bg-champagne-gold/10 transition-colors rounded-sm"
+              >
+                Ask on WhatsApp
+              </a>
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filtered.map((property) => (
               <PropertyCard
@@ -490,10 +471,14 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
               >
                 <div>
                   <p className="font-sans text-sm text-ivory/80">
-                    No exact match{noMatchLabel ? <> for <span className="text-ivory">{noMatchLabel}</span></> : null} in our public listings.
+                    {search.emptyAreas.length > 0 ? (
+                      <>No homes listed in <span className="text-ivory">{search.emptyAreas.join(" or ")}</span> right now.</>
+                    ) : (
+                      <>No exact match{noMatchLabel ? <> for <span className="text-ivory">{noMatchLabel}</span></> : null} in our public listings.</>
+                    )}
                   </p>
                   <p className="mt-1.5 font-sans text-sm text-ivory/50">
-                    Many homes are shared privately. Tell us what you need and we&rsquo;ll check off-market options.
+                    We may have private options. Tell us what you need and we&rsquo;ll check off-market homes.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
@@ -513,14 +498,14 @@ export function PropertiesGrid({ properties: currentProperties }: PropertiesGrid
                   </Link>
                 </div>
               </div>
-              {closest.length > 0 && (
+              {search.closest.length > 0 && (
                 <>
                   <h2 className="mb-6 text-[10px] font-sans uppercase tracking-[0.2em] text-ivory/45">
-                    Closest homes we have
+                    {closestHeading(search)}
                   </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                     {renderListGuard(
-                      closest,
+                      search.closest,
                       (property) => (
                         <PropertyCard
                           key={property.id}

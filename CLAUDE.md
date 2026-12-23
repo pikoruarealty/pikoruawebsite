@@ -17,6 +17,9 @@
 
 ## Key patterns
 
+### Property search
+`PropertySearchBar` (typing box + Area / Type / BHK menus) on `/properties` keeps a draft: matching homes drop down while typing, the grid changes only on Search and the page glides to it (user decision, 23 Dec 2026). The list and the grid both use `searchHomes()` in `src/lib/property-search.ts`; its header holds the matching rules. An area without homes offers only `NEARBY_AREAS`, labelled as nearby. A budget leaves out only homes whose visible price is outside it; never let a price saved on a "Price on Request" home affect results. Tests: `scripts/test-property-search.ts`.
+
 ### Empty-state guard
 Use `renderListGuard()` from `src/lib/utils.ts` whenever rendering a list of properties or testimonials. This makes it structurally impossible to render an empty grid — the fallback must be an `EmptyStateRedirect` component. Never render "No Properties Found."
 

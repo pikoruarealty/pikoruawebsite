@@ -32,6 +32,7 @@ const PLACEMENT_LABEL: Record<string, string> = {
   price_list_listings: "Price list button, under the listings",
   jantri_help: "Jantri help button",
   search_no_results: "Properties search, no exact match",
+  search_budget: "Properties search with a budget",
   floating_button: "Floating WhatsApp button",
   form_error: "WhatsApp link after a form failed",
   header: "Header",

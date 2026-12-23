@@ -1,6 +1,7 @@
 /**
- * Free-text search for /properties ("luxury broker" style: no dropdown, the
- * grid filters as the visitor types).
+ * Search for /properties: the typing box together with the Area, Type and BHK
+ * menus. One function, `searchHomes()`, feeds both the drop-down list of homes
+ * and the grid, so they can never disagree.
  *
  * The query is read the way buyers actually type:
  *   areas      "iskcon", "Iscon Ambli", "sindhubhavan", "SG Road", "vaishnodevi"
@@ -13,10 +14,15 @@
  * Several areas or types widen the search ("thaltej bodakdev" = either);
  * different kinds narrow it ("4 BHK villa Shilaj" = all three).
  *
- * Budgets ("under 5 cr", "50 lakh") are deliberately not read as a price
- * filter (user decision, 14 Dec 2026: keep budget search as it was). They
- * still must not be mistaken for BHK, so they count as an unmet part of the
- * query and the page shows the closest homes instead.
+ * Order: homes that are only the asked BHK come before mixed "4 & 5 BHK" ones.
+ *
+ * Budgets ("under 5 cr", "50 lakh"; user decision, 23 Dec 2026): the homes stay,
+ * the page says prices are shared on request, and only homes whose VISIBLE price
+ * is outside the budget are left out. A price saved on a "Price on Request" home
+ * is never used: leaving that home out would give its price away.
+ *
+ * An area without homes (user decision, 23 Dec 2026): only homes from areas next
+ * to it are offered, labelled as nearby; if there are none, just the message.
  *
  * Project names are not searchable (no project names in public search).
  */
@@ -24,7 +30,7 @@
 import type { StaticProperty } from "@/lib/data/properties";
 import { propertyMatchesCategoryIntent } from "@/lib/propertyFilters";
 import { LOCATION_LABELS, PROPERTY_STATUS_LABELS, RESIDENTIAL_CATEGORY_LABELS } from "@/types";
-import type { PropertyStatus } from "@/types";
+import type { LocationSlug, PropertyStatus, ResidentialCategory } from "@/types";
 
 type TypeKey = "apartment" | "villa" | "penthouse" | "duplex" | "simplex" | "plot" | "office" | "showroom" | "investment";
 
@@ -36,15 +42,30 @@ export interface ParsedPropertySearch {
   statuses: PropertyStatus[];
   /** Words that are none of the above; each must appear on the card. */
   words: string[];
-  /** Budget phrases found ("under 5 cr"); never matched, see header. */
+  /** Budget phrases found ("under 5 cr"); see header. */
   budget: string[];
 }
+
+/** What is chosen in the menus and filters, next to the typed words. */
+export interface PropertySelection {
+  category: "" | ResidentialCategory;
+  location: "" | LocationSlug;
+  /** A listing's own area label, e.g. "Sindhu Bhavan Road". */
+  area: string;
+  bhk: number | null;
+}
+
+export const NO_SELECTION: PropertySelection = { category: "", location: "", area: "", bhk: null };
 
 export interface PropertySearchResult {
   parsed: ParsedPropertySearch;
   matches: StaticProperty[];
-  /** Only when nothing matches: the nearest homes we do have. */
+  /** Only when nothing matches: the nearest homes we do have (may be empty for an area far from our homes). */
   closest: StaticProperty[];
+  /** How `closest` relates to the search, for its heading. */
+  closestKind: "nearby" | "same-area" | "closest";
+  /** Names of the searched areas, when we list no home in any of them. */
+  emptyAreas: string[];
 }
 
 // ─── Vocabulary ─────────────────────────────────────────────────────────────
@@ -99,7 +120,44 @@ const AREA_ALIASES: Record<string, string> = {
   "cg road": "cgroad",
   "drive in road": "driveinroad",
   "drive in": "driveinroad",
+  sola: "sola",
+  gurukul: "gurukul",
+  memnagar: "memnagar",
+  hebatpur: "hebatpur",
+  ambawadi: "ambawadi",
+  paldi: "paldi",
+  naranpura: "naranpura",
+  gota: "gota",
+  jagatpur: "jagatpur",
+  chharodi: "chharodi",
+  ghuma: "ghuma",
+  makarba: "makarba",
+  vejalpur: "vejalpur",
+  jodhpur: "jodhpur",
+  maninagar: "maninagar",
+  chandkheda: "chandkheda",
+  motera: "motera",
+  gandhinagar: "gandhinagar",
 };
+
+/** Area key → name to show ("No homes listed in Bodakdev right now"). */
+const AREA_NAMES: Record<string, string> = {
+  iskon: "Iskon-Ambli Road",
+  ambli: "Ambli",
+  sindhubhavan: "Sindhu Bhavan Road",
+  sghighway: "SG Highway",
+  vaishnodevi: "Vaishno Devi",
+  nehrunagar: "Nehru Nagar",
+  prahladnagar: "Prahlad Nagar",
+  sciencecity: "Science City",
+  giftcity: "GIFT City",
+  cgroad: "CG Road",
+  driveinroad: "Drive-In Road",
+};
+
+function areaName(key: string): string {
+  return AREA_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+}
 
 const TYPE_ALIASES: Record<string, TypeKey> = {
   flat: "apartment",
@@ -162,19 +220,48 @@ const STATUS_ALIASES: Record<string, PropertyStatus> = {
 };
 
 /**
- * Areas we don't list homes in → the nearest areas we usually do, used only
- * for "closest homes" when a search finds nothing.
+ * Areas right next to each other, used only when a search finds nothing. An
+ * area missing here has no neighbour we list homes in: the visitor gets the
+ * "no homes there" message alone, never homes from across the city.
  */
 const NEARBY_AREAS: Record<string, string[]> = {
+  bodakdev: ["sindhubhavan", "thaltej"],
+  sindhubhavan: ["thaltej", "bodakdev", "iskon"],
+  iskon: ["sindhubhavan", "bodakdev"],
+  ambli: ["iskon", "sindhubhavan"],
+  thaltej: ["sindhubhavan", "bodakdev", "shilaj"],
+  shilaj: ["thaltej"],
+  vastrapur: ["bodakdev"],
+  nehrunagar: ["vastrapur"],
   sghighway: ["sindhubhavan", "thaltej", "bodakdev"],
   bopal: ["ambli", "shilaj"],
+  ghuma: ["ambli", "shilaj"],
   shela: ["ambli", "shilaj"],
   satellite: ["vastrapur", "bodakdev"],
   prahladnagar: ["sghighway", "vastrapur"],
   sciencecity: ["thaltej", "shilaj"],
+  sola: ["thaltej"],
+  hebatpur: ["thaltej", "shilaj"],
+  gurukul: ["thaltej", "bodakdev"],
+  memnagar: ["bodakdev", "vastrapur"],
   driveinroad: ["thaltej", "vastrapur"],
   navrangpura: ["nehrunagar", "vastrapur"],
   cgroad: ["nehrunagar", "vastrapur"],
+  ambawadi: ["nehrunagar", "vastrapur"],
+  paldi: ["nehrunagar"],
+  gota: ["vaishnodevi"],
+  jagatpur: ["vaishnodevi"],
+  chharodi: ["vaishnodevi"],
+};
+
+/** Where a ?location= link points, as an area key. */
+const LOCATION_AREAS: Partial<Record<LocationSlug, string>> = {
+  "iskon-ambli": "iskon",
+  "sindhu-bhavan": "sindhubhavan",
+  thaltej: "thaltej",
+  shilaj: "shilaj",
+  "vaishno-devi": "vaishnodevi",
+  "sg-highway": "sghighway",
 };
 
 /** New / pre-launch stock is listed under either status. */
@@ -260,7 +347,17 @@ function fuzzyAlias<T>(word: string, aliases: Record<string, T>): T | undefined 
   return best?.value;
 }
 
-function bhkCounts(property: StaticProperty): Set<number> {
+/**
+ * An unfinished word that can only mean one thing ("thal" → Thaltej), so the
+ * drop-down list is right before the word is finished.
+ */
+function prefixAlias<T>(word: string, aliases: Record<string, T>): T | undefined {
+  if (word.length < 3) return undefined;
+  const values = new Set(Object.keys(aliases).filter((alias) => alias.startsWith(word)).map((alias) => aliases[alias]));
+  return values.size === 1 ? [...values][0] : undefined;
+}
+
+export function bhkCounts(property: StaticProperty): Set<number> {
   const counts = new Set<number>();
   const text = property.configuration.toLowerCase();
   // "4, 5, 6 & 7 BHK", "4 & 5 BHK", "4/5 BHK", "4 BHK"
@@ -387,8 +484,11 @@ export function parsePropertySearch(query: string): ParsedPropertySearch {
     } else if (STOPWORDS.has(word)) {
       continue;
     } else {
-      const area = fuzzyAlias(word, AREA_ALIASES);
-      const type = area ? undefined : fuzzyAlias(word, TYPE_ALIASES);
+      const startOfArea = prefixAlias(word, AREA_ALIASES);
+      const startOfType = prefixAlias(word, TYPE_ALIASES);
+      const isStart = Boolean(startOfArea) !== Boolean(startOfType);
+      const area = isStart ? startOfArea : fuzzyAlias(word, AREA_ALIASES);
+      const type = area ? undefined : isStart ? startOfType : fuzzyAlias(word, TYPE_ALIASES);
       if (area) parsed.areas.push(area);
       else if (type) parsed.types.push(type);
       else if (word.length > 1) parsed.words.push(word);
@@ -403,90 +503,128 @@ export function parsePropertySearch(query: string): ParsedPropertySearch {
   return parsed;
 }
 
+// ─── Budget ─────────────────────────────────────────────────────────────────
+
+/** Budget phrases → crore limits: "under 5 cr", "5 to 8 cr", "above 80 lakh", "₹6 crore". */
+function budgetLimits(phrases: string[]): { min: number; max: number } {
+  let min = 0;
+  let max = Infinity;
+  const plain: number[] = [];
+  for (const phrase of phrases) {
+    const unit = phrase.match(/\d\s*(cr|l)/)?.[1];
+    if (!unit) continue; // "₹5": five what? Not a limit.
+    const amounts = (phrase.match(/\d+(?:\.\d+)?/g) ?? []).map((n) => Number(n) / (unit === "l" ? 100 : 1));
+    if (amounts.length > 1) {
+      min = Math.max(min, Math.min(...amounts));
+      max = Math.min(max, Math.max(...amounts));
+    } else if (/above|over|more than|min/.test(phrase)) {
+      min = Math.max(min, amounts[0]);
+    } else if (/under|below|up ?to|within|less than|max/.test(phrase)) {
+      max = Math.min(max, amounts[0]);
+    } else {
+      plain.push(amounts[0]);
+    }
+  }
+  // "5 cr to 8 cr" arrives as two amounts; a single plain amount is the most they want to spend.
+  if (plain.length) max = Math.min(max, Math.max(...plain));
+  if (plain.length > 1) min = Math.max(min, Math.min(...plain));
+  return { min, max };
+}
+
+/** False only when the price shown on the page is outside the budget. */
+function fitsBudget(property: StaticProperty, limits: { min: number; max: number }): boolean {
+  if (property.priceOnRequest || !property.price || !/cr/i.test(property.price)) return true;
+  const shown = (property.price.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+  if (!shown.length) return true;
+  return Math.min(...shown) <= limits.max && Math.max(...shown) >= limits.min;
+}
+
 // ─── Match ──────────────────────────────────────────────────────────────────
 
-interface Criteria {
-  areas: string[];
-  bhk: number[];
-  types: TypeKey[];
-  statuses: PropertyStatus[];
-  words: string[];
-  budget: string[];
-}
-
-function matchesCriteria(property: StaticProperty, c: Criteria): boolean {
-  if (c.budget.length > 0) return false;
-  if (c.areas.length && !c.areas.some((a) => matchesArea(property, a))) return false;
-  if (c.types.length && !c.types.some((t) => matchesType(property, t))) return false;
-  if (c.statuses.length && !c.statuses.some((s) => matchesStatus(property, s))) return false;
-  if (c.bhk.length) {
-    const counts = bhkCounts(property);
-    if (!c.bhk.some((n) => counts.has(n))) return false;
-  }
-  return c.words.every((w) => matchesWord(property, w));
-}
-
 export function isEmptySearch(parsed: ParsedPropertySearch): boolean {
-  return (
-    !parsed.areas.length &&
-    !parsed.bhk.length &&
-    !parsed.types.length &&
-    !parsed.statuses.length &&
-    !parsed.words.length &&
-    !parsed.budget.length
-  );
+  return Object.values(parsed).every((part) => part.length === 0);
 }
 
-/**
- * Nearest homes when nothing matches: drop the least important parts of the
- * query one at a time (unknown words and budget, then status, then BHK, then
- * swap the area for nearby ones, then area, then type) and return the first
- * non-empty set; if the query had nothing usable, the first homes listed.
- */
-export function closestProperties(
+function hasBhk(property: StaticProperty, wanted: number[]): boolean {
+  const counts = bhkCounts(property);
+  return wanted.some((n) => counts.has(n));
+}
+
+/** Homes that are only the asked BHK first, then those with the fewest other sizes. */
+function sortByBhk(homes: StaticProperty[], wanted: number[]): StaticProperty[] {
+  if (!wanted.length) return homes;
+  const others = (p: StaticProperty) => [...bhkCounts(p)].filter((n) => !wanted.includes(n)).length;
+  return [...homes].sort((a, b) => others(a) - others(b)); // stable: ties keep our own order
+}
+
+export function searchHomes(
   properties: StaticProperty[],
-  parsed: ParsedPropertySearch,
+  query: string,
+  selection: PropertySelection = NO_SELECTION,
   limit = 8
-): StaticProperty[] {
-  const base: Criteria = { ...parsed, words: [], budget: [] };
-  const nearby = [...new Set(parsed.areas.flatMap((a) => NEARBY_AREAS[a] ?? []))];
-  const steps: Criteria[] = [
-    base,
-    { ...base, statuses: [] },
-    { ...base, statuses: [], bhk: [] },
-    ...(nearby.length
-      ? [
-          { ...base, statuses: [], areas: nearby },
-          { ...base, statuses: [], bhk: [], areas: nearby },
-        ]
-      : []),
-    { ...base, statuses: [], areas: [] },
-    { ...base, statuses: [], areas: [], bhk: [] },
-    { ...base, statuses: [], types: [] },
-    { ...base, statuses: [], types: [], bhk: [] },
-    ...(nearby.length ? [{ ...base, statuses: [], types: [], bhk: [], areas: nearby }] : []),
-    { ...base, statuses: [], areas: [], types: [] },
-  ];
-  for (const step of steps) {
-    const isEverything =
-      !step.areas.length && !step.bhk.length && !step.types.length && !step.statuses.length;
-    if (isEverything) continue;
-    const found = properties.filter((p) => matchesCriteria(p, step));
-    if (found.length) return found.slice(0, limit);
-  }
-  return properties.slice(0, limit);
-}
-
-export function searchProperties(properties: StaticProperty[], query: string): PropertySearchResult {
+): PropertySearchResult {
   const parsed = parsePropertySearch(query);
-  if (isEmptySearch(parsed)) {
-    // Only filler words ("luxury homes ahmedabad"): show everything.
-    return { parsed, matches: properties, closest: [] };
-  }
-  const matches = properties.filter((p) => matchesCriteria(p, parsed));
-  return {
-    parsed,
-    matches,
-    closest: matches.length ? [] : closestProperties(properties, parsed),
+  const limits = budgetLimits(parsed.budget);
+  const wantedBhk = selection.bhk ? [selection.bhk] : parsed.bhk;
+
+  const typeOk = (p: StaticProperty) =>
+    (!selection.category || propertyMatchesCategoryIntent(p, selection.category)) &&
+    (!parsed.types.length || parsed.types.some((t) => matchesType(p, t)));
+  const bhkOk = (p: StaticProperty) =>
+    (!selection.bhk || hasBhk(p, [selection.bhk])) && (!parsed.bhk.length || hasBhk(p, parsed.bhk));
+  const statusOk = (p: StaticProperty) => !parsed.statuses.length || parsed.statuses.some((s) => matchesStatus(p, s));
+  const areaOk = (p: StaticProperty) =>
+    (!selection.area || p.locationLabel === selection.area) &&
+    (!selection.location || p.location === selection.location) &&
+    (!parsed.areas.length || parsed.areas.some((a) => matchesArea(p, a)));
+  const budgetOk = (p: StaticProperty) => fitsBudget(p, limits);
+
+  const matches = sortByBhk(
+    properties.filter(
+      (p) => areaOk(p) && typeOk(p) && bhkOk(p) && statusOk(p) && budgetOk(p) && parsed.words.every((w) => matchesWord(p, w))
+    ),
+    wantedBhk
+  );
+  const result: PropertySearchResult = { parsed, matches, closest: [], closestKind: "closest", emptyAreas: [] };
+  if (matches.length) return result;
+
+  // Nothing matches: loosen the search one part at a time and take the first homes found.
+  const areaKeys = [
+    ...new Set([
+      ...parsed.areas,
+      ...(selection.area ? (parsePropertySearch(selection.area).areas.length ? parsePropertySearch(selection.area).areas : [compact(selection.area)]) : []),
+      ...(selection.location && LOCATION_AREAS[selection.location] ? [LOCATION_AREAS[selection.location]!] : []),
+    ]),
+  ];
+  const affordable = properties.filter(budgetOk);
+  const firstOf = (steps: [PropertySearchResult["closestKind"], (p: StaticProperty) => boolean][]) => {
+    for (const [closestKind, ok] of steps) {
+      const found = sortByBhk(affordable.filter(ok), wantedBhk);
+      if (found.length) return { ...result, closest: found.slice(0, limit), closestKind };
+    }
+    return result;
   };
+
+  if (areaKeys.length) {
+    const inArea = (p: StaticProperty) => areaKeys.some((a) => matchesArea(p, a));
+    const nearbyKeys = areaKeys.flatMap((a) => NEARBY_AREAS[a] ?? []);
+    const nearby = (p: StaticProperty) => !inArea(p) && nearbyKeys.some((a) => matchesArea(p, a));
+    if (!properties.some(inArea)) result.emptyAreas = areaKeys.map(areaName);
+    return firstOf([
+      ["same-area", (p) => inArea(p) && typeOk(p) && bhkOk(p)],
+      ["same-area", (p) => inArea(p) && typeOk(p)],
+      ["nearby", (p) => nearby(p) && typeOk(p) && bhkOk(p)],
+      ["nearby", (p) => nearby(p) && typeOk(p)],
+      ["same-area", inArea],
+      ["nearby", nearby],
+    ]);
+  }
+
+  const askedForType = Boolean(selection.category) || parsed.types.length > 0;
+  return firstOf([
+    ["closest", (p) => typeOk(p) && bhkOk(p) && (askedForType || wantedBhk.length > 0)],
+    ["closest", (p) => typeOk(p) && askedForType],
+    ["closest", (p) => bhkOk(p) && wantedBhk.length > 0],
+    ["closest", () => true],
+  ]);
 }
