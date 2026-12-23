@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { STATIC_PROPERTIES } from "../src/lib/data/properties";
-import { parsePropertySearch, searchProperties } from "../src/lib/property-search";
+import { bhkCounts, NO_SELECTION, parsePropertySearch, searchHomes } from "../src/lib/property-search";
 import type { StaticProperty } from "../src/lib/data/properties";
 
 const ALL = STATIC_PROPERTIES;
@@ -14,7 +14,7 @@ function ids(list: StaticProperty[]) {
   return list.map((p) => p.id).sort();
 }
 function find(query: string) {
-  return searchProperties(ALL, query);
+  return searchHomes(ALL, query);
 }
 function same(a: string, b: string) {
   assert.deepEqual(ids(find(a).matches), ids(find(b).matches), `"${a}" and "${b}" should find the same homes`);
@@ -113,10 +113,7 @@ assert.ok(find("4").matches.length < ALL.length, `"4" alone should not match eve
 // ── Nothing matches → closest homes, never an empty page ──
 none("shela villa");
 none("bopal");
-none("gift city penthouse");
 none("7 bhk villa");
-none("under 5 cr");
-none("50 lakh 3 bhk");
 none("ikebana"); // project names are not searchable
 none("xyzzy");
 assert.ok(find("shela villa").closest.every(isVilla), "closest for 'shela villa' should be villas"); passed++;
@@ -124,13 +121,59 @@ assert.ok(find("bopal").closest.some((p) => /ambli|shilaj/.test(loc(p))), "close
 assert.ok(find("sg highway").closest.every((p) => /sindhubhavan|thaltej|bodakdev|sghighway/.test(loc(p))), "closest for SG Highway should be homes just off it"); passed++;
 assert.ok(find("7 bhk villa").closest.every(isVilla), "closest for '7 bhk villa' keeps the type"); passed++;
 
+// ── An area without homes: a clear message and only its neighbours (23 Dec 2026) ──
+const noBodakdev = ALL.filter((p) => !loc(p).includes("bodakdev"));
+const bodakdev = searchHomes(noBodakdev, "bodakdev");
+assert.deepEqual(bodakdev.emptyAreas, ["Bodakdev"]); passed++;
+assert.equal(bodakdev.closestKind, "nearby"); passed++;
+assert.ok(bodakdev.closest.length > 0 && bodakdev.closest.every((p) => /sindhubhavan|thaltej/.test(loc(p))), "Bodakdev offers only Sindhu Bhavan and Thaltej"); passed++;
+for (const far of ["gift city penthouse", "maninagar", "gandhinagar 4 bhk"]) {
+  const r = find(far);
+  assert.equal(r.matches.length + r.closest.length, 0, `"${far}" must not show homes from across the city`);
+  assert.equal(r.emptyAreas.length, 1); passed++;
+}
+assert.deepEqual(find("thaltej").emptyAreas, []); passed++;
+
+// ── Budget: homes stay; only a visible price outside the budget is left out; hidden prices never leak ──
+const priced = (id: string, price: string | undefined, priceOnRequest: boolean) => ({ ...ALL[0], id, price, priceOnRequest });
+const homes = [priced("shown-6-9", "₹6.20 Cr – ₹9.50 Cr", false), priced("shown-14", "₹14.50 Cr", false), priced("hidden-8", "₹8.00 Cr", true), priced("none", undefined, false)];
+const within = (q: string) => searchHomes(homes, q).matches.map((p) => p.id);
+assert.deepEqual(within("under 5 cr"), ["hidden-8", "none"]); passed++;
+assert.deepEqual(within("under 7 cr"), ["shown-6-9", "hidden-8", "none"]); passed++;
+assert.deepEqual(within("7 crore"), ["shown-6-9", "hidden-8", "none"]); passed++;
+assert.deepEqual(within("above 10 cr"), ["shown-14", "hidden-8", "none"]); passed++;
+assert.deepEqual(within("10 to 15 cr"), ["shown-14", "hidden-8", "none"]); passed++;
+assert.deepEqual(within("10 cr to 15 cr"), ["shown-14", "hidden-8", "none"]); passed++;
+assert.deepEqual(within("50 lakh"), ["hidden-8", "none"]); passed++;
+assert.equal(within("₹5").length, 4, "an amount without a unit is not a limit"); passed++;
+some("4 bhk under 5 cr", hasBhk(4), "4 BHK");
+
+// ── Exact BHK first ──
+for (const n of [4, 5]) {
+  const extra = find(`${n} bhk`).matches.map((p) => bhkCounts(p).size);
+  assert.deepEqual(extra, [...extra].sort((a, b) => a - b), `only-${n} BHK homes come first`); passed++;
+}
+
+// ── Unfinished words, for the drop-down list ──
+same("4 bhk thal", "4 bhk thaltej");
+same("pent", "penthouse");
+same("sind", "sindhu bhavan");
+assert.deepEqual(parsePropertySearch("sat").areas, ["satellite"]); passed++;
+
+// ── Menus and typed words together ──
+const menus = (query: string, sel: Partial<typeof NO_SELECTION>) => searchHomes(ALL, query, { ...NO_SELECTION, ...sel });
+assert.deepEqual(ids(menus("", { bhk: 5 }).matches), ids(find("5 bhk").matches)); passed++;
+assert.deepEqual(ids(menus("thaltej", { bhk: 4 }).matches), ids(find("4 bhk thaltej").matches)); passed++;
+assert.ok(menus("", { category: "penthouse", bhk: 5 }).matches.every((p) => /penthouse/.test(`${cfg(p)} ${p.sizeRange} ${p.suitableFor ?? ""}`.toLowerCase()) && hasBhk(5)(p))); passed++;
+assert.ok(menus("", { location: "sg-highway" }).closest.every((p) => /sindhubhavan|thaltej|bodakdev/.test(loc(p)))); passed++;
+
 // ── Robustness: odd input never throws and never returns duplicates ──
 const odd = ["", "   ", "!!!", "4 bhk 4 bhk", "BHK", "₹", "4&5", "4 , 5 bhk", "(thaltej)", "thaltej.", "a", "🙂 villa",
   "4bhk5bhk", "sindhu-bhavan", "Iskon–Ambli", "ÀMBLI", "100000000 cr", "rs 5", "₹5 cr", "4 bhk in 5 cr", ".".repeat(500)];
 for (const q of odd) {
   const r = find(q);
   assert.equal(new Set(ids(r.matches)).size, r.matches.length, `duplicates for ${JSON.stringify(q)}`);
-  assert.ok(r.matches.length > 0 || r.closest.length > 0, `${JSON.stringify(q)} leaves the page empty`);
+  assert.ok(r.matches.length > 0 || r.closest.length > 0 || r.emptyAreas.length > 0, `${JSON.stringify(q)} leaves the page empty`);
   passed++;
 }
 same("", "luxury homes ahmedabad");

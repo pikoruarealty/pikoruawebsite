@@ -382,7 +382,8 @@ export function LeadCapturePopup({
                 {/* Logo (Centered) */}
                 <div className="flex justify-center mb-6">
                   <Image
-                    src="/logo.png"
+                    src="/logo.svg"
+                    unoptimized
                     alt="PIKORUA Realty"
                     width={224}
                     height={48}

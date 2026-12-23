@@ -39,10 +39,11 @@ function markEngagedForm(e: Event) {
 
 /**
  * Is the visitor typing somewhere else, part-way through a form on this page,
- * or looking at another dialog (menu, property details)?
+ * choosing from a search menu, or looking at another dialog (menu, property details)?
  */
 function somethingElseIsActive(): boolean {
   if (document.querySelector("[data-lead-form][data-engaged]")) return true;
+  if (document.querySelector('[aria-haspopup="listbox"][data-state="open"]')) return true;
   const el = document.activeElement;
   if (
     el instanceof HTMLElement &&
