@@ -1,8 +1,8 @@
 # Weekly SEO agent: setup guide
 
-How to switch on the weekly SEO agent for www.pikorua.in. Every **Thursday at about 09:00 IST** it reads Google Search Console and Google Analytics, compares our pages with the ones ranking above them, makes up to five improvements, checks them, and opens a pull request (PR) for a person to review.
+How to switch on the weekly SEO agent for www.pikorua.in. Every **Thursday at about 06:10 IST** it reads Google Search Console and Google Analytics, compares our pages with the ones ranking above them, makes up to five improvements, checks them, and opens a pull request (PR) for a person to review.
 
-GitHub sometimes starts scheduled runs late or skips them, so there are two backup start times, at about 11:00 and 13:15 IST. Only the first one that starts does the work; the others stop after a few seconds. If nothing has run by 14:00, start it by hand (part 6, without the tick).
+GitHub sometimes starts scheduled runs late or skips them, so there are two backup start times, at about 06:30 and 08:50 IST. Only the first one that starts does the work; the others stop after a few seconds. If nothing has run by 10:00, start it by hand (part 6, without the tick).
 
 **Nothing goes live until someone merges that PR. Merging puts it on the live site in about 7 minutes.**
 
