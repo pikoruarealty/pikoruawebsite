@@ -230,10 +230,10 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
     href: "/ahmedabad/duplex-flats",
     label: "Duplex Flats Ahmedabad",
     eyebrow: "Ahmedabad · Duplex Residences",
-    title: "Luxury Duplex Flats in Ahmedabad",
+    title: "Duplex Flats in Ahmedabad for Sale: Sizes, Prices & Areas",
     h1: "Luxury Duplex Flats in Ahmedabad",
     description:
-      "Explore luxury duplex flats in Ahmedabad — double-floor sky residences with private terraces on Iscon Ambli Road, Sindhu Bhavan & SG Highway.",
+      "Duplex flats for sale in Ahmedabad: two-floor homes with private terraces on Iscon-Ambli Road, Sindhu Bhavan Road and Thaltej, with size, status and price.",
     heroImage: HERO.maruti,
     categories: ["duplex"],
     matchKeywords: ["duplex", "duplex flat", "duplex penthouse", "double floor"],
@@ -242,6 +242,16 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
     collectionHref: "/properties?category=duplex",
     intro:
       "Luxury duplex flats in Ahmedabad combine the scale of a villa with the security and amenities of a premium tower. Double-floor residences — typically 4,500–8,000 sq.ft. across two connected floors — are among the rarest and most privately traded residential formats in the city.",
+    shortAnswer: {
+      heading: "Where can I buy a duplex flat in Ahmedabad?",
+      answer:
+        "Luxury duplex flats in Ahmedabad are two-floor homes joined by an internal staircase, typically 4,500–8,000 sq.ft. with a private terrace. Most are on Iscon-Ambli Road and Sindhu Bhavan Road, with more in Thaltej, and the finest units on Iscon-Ambli Road cost above ₹10 Crore. The table below lists the duplex homes we have for sale now.",
+    },
+    listingTable: {
+      heading: "Duplex Homes for Sale Now",
+      intro:
+        "Buildings we currently list that have duplex or duplex penthouse homes. Sizes and prices cover all the homes offered in that building, so ask us for the floor plan, size and price of a specific duplex, or a video walkthrough.",
+    },
     marketSignals: [
       "True duplex residences in Ahmedabad are rarer than penthouses — fewer than 20 are available in the premium western market at any time.",
       "Double-floor formats appeal to buyers who want villa-scale living without the land and maintenance responsibility.",
@@ -262,6 +272,21 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
         question: "Where can I buy a luxury duplex in Ahmedabad?",
         answer:
           "The finest luxury duplex residences in Ahmedabad are located on Iscon Ambli Road and Sindhu Bhavan Road, with select availability in SG Highway corridor projects. PIKORUA Realty maintains private shortlists of available duplexes.",
+      },
+      {
+        question: "How much does a duplex flat cost in Ahmedabad?",
+        answer:
+          "It depends on the area, the size and the building. Luxury duplexes are typically 4,500–8,000 sq.ft. across two floors, and the finest units on Iscon-Ambli Road cost above ₹10 Crore. The table of duplex homes for sale on this page shows the size, status and price of each building we list.",
+      },
+      {
+        question: "Should I choose a duplex or a penthouse?",
+        answer:
+          "A penthouse is defined by its top-floor position and terrace; a duplex by its two connected levels. A duplex separates living and bedroom floors well, but internal stairs can be hard for older parents or young children unless a lift reaches both levels. Some homes are both. Our penthouse versus duplex guide compares them in detail.",
+      },
+      {
+        question: "Can I see a duplex on a video call before I visit?",
+        answer:
+          "Yes. An advisor walks you through each shortlisted duplex on a live WhatsApp or Zoom video call, including the staircase and both floors, and family in Ahmedabad can visit in person. An advisor replies personally within 24 hours of your enquiry.",
       },
     ],
     bodyContent: [
@@ -1385,19 +1410,38 @@ export const AHMEDABAD_LONGTAIL_PAGES: GeoLandingPage[] = [
     href: "/ahmedabad/best-location-for-investment",
     label: "Best Location for Investment Ahmedabad",
     eyebrow: "Ahmedabad · Investment Hotspot",
-    title: "Best Locations to Invest in Ahmedabad",
+    title: "Best Areas to Invest in Ahmedabad Property, Compared",
     h1: "Best Location for Real Estate Investment in Ahmedabad",
-    description: "Find the best location for property investment in Ahmedabad 2026 — comparative analysis of Iscon Ambli, Sindhu Bhavan, Thaltej, SG Highway & emerging corridors.",
+    description: "Where to invest in Ahmedabad property: Iscon-Ambli, Sindhu Bhavan Road, Bodakdev, Thaltej, SG Highway and Shilaj compared by price and who buys there.",
     heroImage: HERO.anurita,
     categories: ["apartment", "investment", "penthouse"],
     matchKeywords: ["best location investment", "best place to invest", "best location property", "investment hotspot"],
     seoKeywords: ["best location for investment Ahmedabad", "best place to invest in property Ahmedabad"],
-    relatedSlugs: ["ahmedabad-best-areas-to-invest", "ahmedabad-high-roi-investment-properties", "ahmedabad-investment-properties", "iskon-ambli"],
+    relatedSlugs: ["luxury-residential-investment-ahmedabad", "ahmedabad-best-areas-to-invest", "ahmedabad-high-roi-investment-properties", "ahmedabad-investment-properties", "iskon-ambli"],
     collectionHref: "/properties",
     intro: "Identifying the best investment location in Ahmedabad requires balancing capital appreciation potential, rental yield, liquidity, and corridor-specific risk factors. PIKORUA Realty's 2026 corridor comparison provides independent analysis.",
-    marketSignals: ["Iscon Ambli Road leads for capital appreciation; Thaltej and SG Highway lead for rental income.", "Bodakdev and Satellite offer mid-range value with strong connectivity and growing buyer depth."],
+    shortAnswer: {
+      heading: "Which is the best area to invest in Ahmedabad property?",
+      answer:
+        "No one area is best for every buyer. For luxury homes, Iscon-Ambli Road and Sindhu Bhavan Road are the premium addresses, at about ₹8,000–₹15,000+ per sq.ft. Thaltej and SG Highway cost less and draw executives and tenants who work nearby, and Shilaj suits villas and plots. Judge any home on recent sales, verified rent and how easily it would resell.",
+    },
+    priceTable: {
+      heading: "Ahmedabad Investment Areas Compared",
+      intro:
+        "Indicative apartment prices per sq.ft. and the buyers each area draws, from our area guides. The building, floor, view and possession status decide where a specific home sits, and past price rises are no forecast. Open an area for its homes for sale.",
+      columns: ["Area", "Apartments, per sq.ft.", "Who buys here"],
+      rows: getAreaPriceBands(["iskon-ambli", "sindhu-bhavan", "bodakdev", "thaltej", "sg-highway", "shilaj"]).map((area) => ({
+        cells: [area.label, `₹${area.min.toLocaleString("en-IN")}–₹${area.max.toLocaleString("en-IN")}+`, area.buyer],
+        href: area.href,
+      })),
+    },
+    marketSignals: ["Iscon-Ambli Road and Sindhu Bhavan Road are the established premium addresses; Thaltej and SG Highway draw executives and a broad tenant pool.", "Bodakdev and Satellite offer mid-range value with strong connectivity and growing buyer depth."],
     idealFor: ["Investors comparing Ahmedabad corridor options before capital allocation.", "NRIs building a location thesis for Ahmedabad property investment.", "HNI buyers evaluating investment potential alongside self-use suitability."],
-    faqs: [{ question: "Which location in Ahmedabad is best for property investment?", answer: "For capital appreciation: Iscon Ambli Road. For rental yield: Thaltej and SG Highway. For balanced total return: Thaltej. For self-use and investment combination: Sindhu Bhavan Road. PIKORUA Realty provides a corridor-specific analysis based on your investment objective." }],
+    faqs: [
+      { question: "Which location in Ahmedabad is best for property investment?", answer: "It depends on your goal. Iscon-Ambli Road and Sindhu Bhavan Road hold the premium end of the market and suit buyers who will also live in the home. Thaltej and SG Highway cost less per sq.ft. and draw executives and tenants who work nearby. Shilaj suits villas and plots. PIKORUA Realty provides a corridor-specific analysis based on your investment objective." },
+      { question: "How should I compare two areas before investing?", answer: "Compare recent completed sales rather than asking prices, verified rent and how long homes stay empty, the costs of buying and owning, the commute to the main office areas, and how easily the home would resell. A good home in a good building usually matters more than the area name." },
+      { question: "What happens after I ask PIKORUA about an investment home?", answer: "An advisor replies personally within 24 hours and arranges a private consultation to understand your budget, preferred areas and whether you will live in the home, rent it out or hold it. You then receive a shortlist, and we can prepare a cost and rent analysis from verified evidence before you decide." },
+    ],
     bodyContent: ["### Comparing Ahmedabad Investment Locations", "Compare locations using recent completed sales, verified rental demand, vacancy history, commute and infrastructure access, building quality, operating costs, liquidity, and intended use. There is no corridor ranking that guarantees the best return for every property or buyer."],
   },
   {

@@ -851,6 +851,8 @@ export interface AreaPriceBand {
   /** Indicative rupees per sq.ft., from the profile's `range`. */
   min: number;
   max: number;
+  /** Who usually buys in the area, from the profile's `buyer` (same text as the area page). */
+  buyer: string;
 }
 
 /** Indicative flat prices for the given areas, read from the same `range` text their guides show. */
@@ -860,6 +862,6 @@ export function getAreaPriceBands(slugs: string[]): AreaPriceBand[] {
     const band = profile?.range.match(/₹([\d,]+)–₹([\d,]+)\+? per sq\.ft\./);
     if (!profile || !band) throw new Error(`No per-sq.ft. price band for area "${slug}"`);
     const toNumber = (v: string) => Number(v.replace(/,/g, ""));
-    return { label: profile.label, href: `/locations/${slug}`, min: toNumber(band[1]), max: toNumber(band[2]) };
+    return { label: profile.label, href: `/locations/${slug}`, min: toNumber(band[1]), max: toNumber(band[2]), buyer: profile.buyer };
   });
 }

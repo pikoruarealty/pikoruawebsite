@@ -71,6 +71,20 @@ export const AI_ANSWER_BLOCKS: AiAnswerBlock[] = [
     lastUpdated: "2026-12-24",
   },
   {
+    id: "oci-buy-property-india",
+    question: "Can an OCI card holder buy property in India?",
+    answer:
+      "Yes. Under the RBI FAQ on Purchase of Immovable Property (updated 6 April 2023), OCI card holders, like NRIs, may buy residential and commercial property in India from a resident, an NRI or an OCI, but not agricultural land, farmhouses or plantation property. Payment must come through banking channels or an NRE, FCNR(B) or NRO account. Confirm your case with a lawyer.",
+    citationFacts: [
+      "OCI card holders and NRIs may buy residential and commercial property in India, other than agricultural land, farmhouses or plantation property, under the RBI FAQ (updated 6 April 2023).",
+      "Payment must be received in India through banking channels or come from an NRE, FCNR(B) or NRO account; traveller's cheques and foreign currency notes are not allowed.",
+      "The RBI FAQ says the restriction on citizens of certain neighbouring countries does not apply to OCIs.",
+    ],
+    sourcePath: "/nri/nri-property-eligibility-fema",
+    supportingPaths: ["/nri-property-consultant-ahmedabad", "/nre-vs-nro-property-payment"],
+    lastUpdated: "2026-12-24",
+  },
+  {
     id: "luxury-apartment-price-ahmedabad",
     question: "What do luxury apartments in Ahmedabad usually cost?",
     answer:

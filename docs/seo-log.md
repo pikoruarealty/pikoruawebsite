@@ -6,6 +6,33 @@ This file is public. Describe results in words, never with figures from Search C
 
 ## Changes
 
+### 2026-12-24: duplex flats page, homes-for-sale table and next steps
+- **Pages:** /ahmedabad/duplex-flats
+- **Change:** new title and description, a direct answer on where to buy a duplex and what the finest cost, a "Duplex Homes for Sale Now" table filled from the live listings, and three answers: cost, duplex or penthouse, and video viewings with the reply time.
+- **Reason:** aimed at enquiries. The page is the one in the page map for "duplex flat in ahmedabad" and "duplex in ahmedabad", sits just off page one and is almost never clicked. Visitors who looked at duplex listings did enquire. Ranking pages are portals that show each home's size and price; ours showed neither.
+- **Metric to watch:** position and click rate for "duplex flat in ahmedabad" and "duplex in ahmedabad" on /ahmedabad/duplex-flats; visits from it to /properties pages; enquiries and WhatsApp taps from visitors who land on it
+- **Baseline:** just off page one, almost never clicked
+- **Check on:** 2027-01-28
+- **Result:**
+
+### 2026-12-24: best areas to invest, area comparison table and next step
+- **Pages:** /ahmedabad/best-location-for-investment
+- **Change:** new title and description, a direct answer on which area suits which buyer, a table of six areas with the indicative price per sq.ft. and who buys there (read from the area guides), two new answers on comparing areas and what happens after an enquiry, and a first related link to /investment-property-ahmedabad. The unsupported "leads for capital appreciation / rental income" wording was replaced with what the area guides say.
+- **Reason:** shown for "best area to invest in ahmedabad", "best real estate investment in ahmedabad" and "best property investment in ahmedabad" just off page one; its visitors stay but have not enquired. Rival pages (developer blogs and an old portal guide) have no direct answer and no area table. /investment-property-ahmedabad brings enquiries well from few visitors.
+- **Metric to watch:** position and click rate for "best area to invest in ahmedabad" and "best real estate investment in ahmedabad" on /ahmedabad/best-location-for-investment; visits from it to /investment-property-ahmedabad; enquiries from visitors who land on it
+- **Baseline:** just off page one, rarely clicked; engaged visitors but no enquiries
+- **Check on:** 2027-01-28
+- **Result:**
+
+### 2026-12-24: NRI and OCI rules page, answer-first block for OCI buyers
+- **Pages:** /nri/nri-property-eligibility-fema, /llms.txt, /llms-full.txt, /ai/facts.json
+- **Change:** added a direct answer to "Can an OCI card holder buy property in India?" at the top of the page, an answer block for AI assistants, and moved the "read on" date after re-reading the RBI FAQ this run.
+- **Reason:** searches for "can oci buy property in india" and its variants reach this page from well off page one; the page had only the generic NRI answer block at the top. Wording checked against the RBI FAQ on Purchase of Immovable Property (updated 6 April 2023).
+- **Metric to watch:** position for "can oci buy property in india" on /nri/nri-property-eligibility-fema; visits from it to /nri-property-consultant-ahmedabad
+- **Baseline:** well off page one, not clicked
+- **Check on:** 2027-01-28
+- **Result:**
+
 ### 2026-12-24: luxury property page, area price table and next steps
 - **Pages:** /luxury-real-estate-ahmedabad
 - **Change:** new title and description, a direct answer on what luxury property costs, an area price table linking each area page, and two answers on what happens after a visitor gets in touch and on video viewings. Supporting fix in `answer-blocks.ts`: buyer and NRI pages now show their own answer-first block when one is set; pages without one are unchanged.
