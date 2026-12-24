@@ -57,6 +57,20 @@ export const AI_ANSWER_BLOCKS: AiAnswerBlock[] = [
     lastUpdated: FACTS_LAST_UPDATED,
   },
   {
+    id: "nri-buying-home-for-parents-ahmedabad",
+    question: "Can an NRI buy a home in Ahmedabad for their parents?",
+    answer:
+      "Yes. Under the RBI FAQ on Purchase of Immovable Property (updated 6 April 2023), NRIs and OCIs may buy residential property in India, paying through banking channels or an NRE, FCNR(B) or NRO account. The right home is the one that makes daily life easy for parents: lifts, a hospital nearby, security and family close by. Whose name it goes in affects tax, inheritance and a future sale, so decide with a lawyer and chartered accountant before booking.",
+    citationFacts: [
+      "NRIs and OCIs may buy residential property in India and may gift it to a relative in India, under the RBI FAQ (updated 6 April 2023).",
+      "Payment must reach India through banking channels or come from an NRE, FCNR(B) or NRO account.",
+      "Ready or nearly ready homes usually suit parents better, because they can move in without waiting years for handover and the home can be inspected first.",
+    ],
+    sourcePath: "/nri/buying-home-for-parents-ahmedabad",
+    supportingPaths: ["/nri-property-consultant-ahmedabad", "/nri/nri-property-eligibility-fema", "/power-of-attorney-for-nri-property-purchase"],
+    lastUpdated: "2026-12-24",
+  },
+  {
     id: "luxury-apartment-price-ahmedabad",
     question: "What do luxury apartments in Ahmedabad usually cost?",
     answer:
@@ -417,8 +431,8 @@ export function getLandingShortAnswer(page: GeoLandingPage): LandingShortAnswer 
   if (page.kind === "nri") {
     return {
       eyebrow: "Short Answer",
-      heading: `Can NRIs use this advisory from abroad?`,
-      answer: `${page.label} is built for NRI buyers who need a controlled Ahmedabad property search from outside India. ${stripTerminalPunctuation(page.description)}. The advisory focuses on shortlist quality, remote walkthroughs, RERA and title checks, POA coordination, transaction flow, and handover support.`,
+      heading: page.shortAnswer?.heading ?? `Can NRIs use this advisory from abroad?`,
+      answer: page.shortAnswer?.answer ?? `${page.label} is built for NRI buyers who need a controlled Ahmedabad property search from outside India. ${stripTerminalPunctuation(page.description)}. The advisory focuses on shortlist quality, remote walkthroughs, RERA and title checks, POA coordination, transaction flow, and handover support.`,
       facts: [
         firstSignal,
         firstFit,
@@ -429,8 +443,8 @@ export function getLandingShortAnswer(page: GeoLandingPage): LandingShortAnswer 
 
   return {
     eyebrow: "Short Answer",
-    heading: `What should buyers know about ${page.label.toLowerCase()}?`,
-    answer: `${page.label} is a high-intent property category for buyers comparing Ahmedabad luxury homes by format, privacy, size, location quality, and long-term usability. ${stripTerminalPunctuation(page.description)}. PIKORUA Realty filters this category by verified inventory, buyer fit, corridor quality, and transaction readiness.`,
+    heading: page.shortAnswer?.heading ?? `What should buyers know about ${page.label.toLowerCase()}?`,
+    answer: page.shortAnswer?.answer ?? `${page.label} is a high-intent property category for buyers comparing Ahmedabad luxury homes by format, privacy, size, location quality, and long-term usability. ${stripTerminalPunctuation(page.description)}. PIKORUA Realty filters this category by verified inventory, buyer fit, corridor quality, and transaction readiness.`,
     facts: [
       firstSignal,
       firstFit,

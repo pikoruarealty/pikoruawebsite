@@ -1442,10 +1442,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/luxury-real-estate-ahmedabad",
     label: "Luxury Real Estate",
     eyebrow: "Luxury Advisory",
-    title: "Luxury Property & Real Estate in Ahmedabad: Prices by Area",
+    title: "Luxury Property in Ahmedabad: Homes for Sale & Area Prices",
     h1: "Luxury Property in Ahmedabad",
     description:
-      "Luxury property in Ahmedabad: indicative prices for Iscon-Ambli, Sindhu Bhavan Road, Bodakdev, Thaltej and Shilaj, plus 4 BHK, 5 BHK and villa guides.",
+      "Luxury flats, penthouses and villas for sale in Ahmedabad, with indicative prices for Iscon-Ambli, Sindhu Bhavan Road, Bodakdev, Thaltej and Shilaj.",
     heroImage: "/properties/maruti-360/maruti-360-view.jpg",
     categories: BROAD_LUXURY_CATEGORIES,
     matchKeywords: [
@@ -1468,7 +1468,28 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     ],
     collectionHref: "/properties",
     intro:
-      "Luxury real estate in Ahmedabad is best understood through micro-market quality, not headline inventory count. The strongest opportunities combine corridor scarcity, developer credibility, privacy, and clean transaction readiness.",
+      "Looking for luxury property in Ahmedabad? Most luxury homes for sale are in the western areas: Iscon-Ambli Road, Sindhu Bhavan Road, Bodakdev, Thaltej, SG Highway, Vastrapur and Shilaj. They range from large 4 and 5 BHK flats, penthouses and duplexes to villas and independent bungalows. The strongest choices combine a scarce address, a credible developer, privacy and clean paperwork.",
+    shortAnswer: {
+      heading: "How much does luxury property cost in Ahmedabad?",
+      answer:
+        "Indicatively, luxury apartments cost about ₹8,000–₹15,000+ per sq.ft. on Iscon-Ambli Road and ₹9,000–₹15,000+ on Sindhu Bhavan Road, and less in Thaltej and Shilaj. A luxury 4 BHK typically costs ₹3.5–8 Crore and a 5 BHK ₹6–15 Crore. Villas start around ₹6 Crore in Shilaj. The building, floor, view and possession status decide where a home sits.",
+    },
+    priceTable: {
+      heading: "Luxury Property Prices by Area (Indicative, 2026)",
+      intro:
+        "Indicative apartment prices per sq.ft. and villa price bands in Ahmedabad's main luxury areas. The building, floor, view and possession status decide where a specific home sits. Open an area for its homes for sale and what to check before you buy.",
+      columns: ["Area", "Apartments, per sq.ft.", "Villas"],
+      rows: [
+        { cells: ["Iscon-Ambli Road", "₹8,000–₹15,000+", "—"], href: "/locations/iskon-ambli" },
+        { cells: ["Sindhu Bhavan Road", "₹9,000–₹15,000+", "—"], href: "/locations/sindhu-bhavan" },
+        { cells: ["Bodakdev", "₹8,000–₹14,000+", "—"], href: "/locations/bodakdev" },
+        { cells: ["SG Highway", "₹6,500–₹14,000+", "—"], href: "/locations/sg-highway" },
+        { cells: ["Vastrapur", "₹7,500–₹13,000+", "—"], href: "/locations/vastrapur" },
+        { cells: ["Thaltej", "₹7,000–₹12,500+", "₹10–20 Crore+"], href: "/locations/thaltej" },
+        { cells: ["Shilaj", "₹6,000–₹10,500+", "₹6–12 Crore+"], href: "/locations/shilaj" },
+        { cells: ["Vaishno Devi", "₹5,500–₹10,000+", "₹7–14 Crore+"], href: "/locations/vaishno-devi" },
+      ],
+    },
     marketSignals: [
       "Iscon-Ambli Road, Sindhu Bhavan Road, Thaltej, SG Highway, Bodakdev, and Vastrapur anchor most luxury buyer demand.",
       "Large-format apartments, penthouses, villas, bungalows, and land-backed homes each need a different due-diligence lens.",
@@ -1499,6 +1520,16 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
         question: "What is the price of luxury property in Ahmedabad?",
         answer:
           "Indicatively, luxury apartments trade at about ₹8,000–₹15,000+ per sq.ft. on Iscon-Ambli Road, ₹9,000–₹15,000+ on Sindhu Bhavan Road, ₹8,000–₹14,000+ in Bodakdev, ₹7,000–₹12,500+ in Thaltej and ₹6,000–₹10,500+ in Shilaj. A luxury 4 BHK typically costs ₹3.5–8 Crore and a 5 BHK ₹6–15 Crore. Villas start around ₹6 Crore in Shilaj, ₹7 Crore in Vaishno Devi and ₹10 Crore in Thaltej. Building, floor, view and possession status move prices within these bands.",
+      },
+      {
+        question: "What happens after I ask PIKORUA about a home?",
+        answer:
+          "An advisor replies personally within 24 hours and arranges a private consultation to understand your budget, preferred area and the kind of home you want. You then receive a curated shortlist, and we arrange private viewings of the homes you like, or a video walkthrough if you cannot visit.",
+      },
+      {
+        question: "Can I see a home on a video call before I visit?",
+        answer:
+          "Yes. An advisor walks you through each shortlisted home on a live WhatsApp or Zoom video call, and family in Ahmedabad can visit in person. Leave your time zone in the form and we will call at a time that suits you.",
       },
       {
         question: "Which is the best luxury property in Ahmedabad?",
@@ -2021,8 +2052,19 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "trophy properties Ahmedabad",
     ],
     collectionHref: "/properties?configuration=5bhk",
+    bhkFirst: 5,
     intro:
       "Luxury 5 BHK homes in Ahmedabad sit at the top end of the family-residence market, where privacy, arrival, floor plate quality, and corridor scarcity matter more than brochure size.",
+    shortAnswer: {
+      heading: "What does a 5 BHK flat cost in Ahmedabad?",
+      answer:
+        "Luxury 5 BHK flats in Ahmedabad are generally 4,000–6,000 sq.ft. and priced between ₹6 Crore and ₹15 Crore, depending on area, floor and specification. Iscon Ambli Road and Sindhu Bhavan Road command the highest rates; select SG Highway-connected towers offer similar homes at a modest discount. Most towers carry only one or two 5 BHK floor plates, so supply is limited.",
+    },
+    listingTable: {
+      heading: "5 BHK Homes for Sale Now",
+      intro:
+        "Buildings we currently list that have 5 BHK homes. Sizes and prices cover all the homes offered in that building, so ask us for the size and price of a specific 5 BHK unit.",
+    },
     marketSignals: [
       "The strongest 5 BHK demand is concentrated around Iscon Ambli Road, Sindhu Bhavan Road, Thaltej, and select SG Highway-connected pockets.",
       "Premium buyers prioritize single-floor privacy, larger decks, better servant circulation, multiple parking bays, and low-density tower planning.",
@@ -2618,6 +2660,11 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
     },
     intro:
       "PIKORUA Realty is a private NRI advisory in Ahmedabad — shortlist curation, virtual walkthroughs, RERA and legal checks, negotiation, registration, and handover.",
+    shortAnswer: {
+      heading: "How can an NRI buy a home in Ahmedabad without travelling?",
+      answer:
+        "Most of the purchase can run from abroad. PIKORUA shortlists homes, walks you through them on live video, and coordinates RERA and title checks, payment through your NRE, NRO or FCNR account, and registration through a properly executed Power of Attorney. Many families still make one focused visit for the final inspection. Have a lawyer confirm the documents.",
+    },
     marketSignals: [
       "Western corridors — Iskon-Ambli, Sindhu Bhavan Road, Thaltej, Shilaj, SG Highway — drive the highest NRI demand.",
       "Remote buyers need document-led advisory: title, payment routing, POA, TDS, and handover each carry execution risk.",
@@ -2638,6 +2685,11 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
         question: "How can NRIs buy property in India without visiting?",
         answer:
           "NRIs can buy property without repeated visits by using virtual tours, document review, verified local inspections, NRE/NRO banking coordination, and a properly executed Power of Attorney where signing or registration support is needed.",
+      },
+      {
+        question: "What happens after I contact PIKORUA from abroad?",
+        answer:
+          "Share your country, city and preferred call window. An advisor replies personally within 24 hours and confirms a WhatsApp, Zoom or Google Meet slot in your time zone. On the first call we agree your budget, preferred area and purpose; you then receive a curated shortlist with video walkthroughs and document review.",
       },
       {
         question: "What documents are required for NRI property purchase?",
@@ -2677,6 +2729,7 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
     ],
     relatedSlugs: [
       "nri-property-investment-ahmedabad",
+      "buying-home-for-parents-ahmedabad",
       "buy-property-in-ahmedabad-from-abroad",
       "india-vs-usa-property-roi-for-nris",
       "buy-property-in-ahmedabad-from-usa",
@@ -4818,6 +4871,11 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
     collectionHref: "/contact?purpose=home-for-parents",
     intro:
       "Buying a home for parents is one of the most common reasons NRIs buy in Ahmedabad. The right home is the one that makes daily life easy for them: lifts, a hospital nearby, security and family close by, more than an impressive address. This guide covers choosing the home, the ownership and payment rules, and how to manage it from abroad.",
+    shortAnswer: {
+      heading: "Can an NRI buy a home in Ahmedabad for their parents?",
+      answer:
+        "Yes. Under the RBI FAQ (updated 6 April 2023), NRIs and OCIs may buy residential property in India, paying through banking channels or an NRE, FCNR(B) or NRO account. Choose the home around your parents' daily life: reliable lifts, a hospital nearby, good security and family close by. Decide whose name it goes in with a lawyer and chartered accountant.",
+    },
     marketSignals: [
       "NRIs and OCIs may buy residential property in India and may gift it to a relative in India, under the RBI FAQ (updated 6 April 2023).",
       "Payment must reach India through banking channels or come from your NRE, FCNR(B) or NRO account.",
