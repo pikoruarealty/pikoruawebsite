@@ -4641,7 +4641,12 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
     ],
     collectionHref: "/contact?purpose=nri-rules",
     intro:
-      "Yes: Non-Resident Indians (NRIs) and Overseas Citizens of India (OCIs) can buy residential and commercial property in India, but not agricultural land, farmhouses or plantation property. This page summarises what the Reserve Bank of India's FAQ on purchase of immovable property (updated 6 April 2023) says, as read on 30 October 2026. It is general information, not legal advice.",
+      "Yes: Non-Resident Indians (NRIs) and Overseas Citizens of India (OCIs) can buy residential and commercial property in India, but not agricultural land, farmhouses or plantation property. This page summarises what the Reserve Bank of India's FAQ on purchase of immovable property (updated 6 April 2023) says, as read on 24 December 2026. It is general information, not legal advice.",
+    shortAnswer: {
+      heading: "Can an OCI card holder buy property in India?",
+      answer:
+        "Yes. Under the RBI FAQ on Purchase of Immovable Property (updated 6 April 2023), OCI card holders, like NRIs, may buy residential and commercial property in India from a resident, an NRI or an OCI, but not agricultural land, farmhouses or plantation property. Payment must come through banking channels or an NRE, FCNR(B) or NRO account. Confirm your case with a lawyer.",
+    },
     marketSignals: [
       "Allowed: residential and commercial property. Not allowed: agricultural land, farmhouses, plantation property.",
       "Pay through Indian banking channels: inward remittance, or an NRE, FCNR(B) or NRO account.",
@@ -4656,7 +4661,7 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
     nriDetails: {
       ...NRI_BASE_DETAILS,
       reviewNote:
-        "Last editorial update: October 30, 2026. Source: RBI FAQ on Purchase of Immovable Property (updated as on April 6, 2023), which refers to the Foreign Exchange Management (Non-Debt Instruments) Rules, 2019 and Master Direction No. 12. Rules can change; confirm your transaction with a qualified Indian lawyer, chartered accountant and your authorised dealer bank. This page is not a legal, tax or FEMA opinion.",
+        "Last editorial update: December 24, 2026. Source: RBI FAQ on Purchase of Immovable Property (updated as on April 6, 2023), which refers to the Foreign Exchange Management (Non-Debt Instruments) Rules, 2019 and Master Direction No. 12. Rules can change; confirm your transaction with a qualified Indian lawyer, chartered accountant and your authorised dealer bank. This page is not a legal, tax or FEMA opinion.",
     },
     faqs: [
       {
@@ -4699,7 +4704,7 @@ export const NRI_LANDING_PAGES: GeoLandingPage[] = [
       "### Spouses and joint purchase",
       "The RBI FAQ allows a foreign-national spouse of an NRI or OCI to acquire one immovable property, other than agricultural land, farmhouse or plantation property, jointly with the NRI or OCI spouse, subject to the conditions it sets out. Check the current conditions before you plan a joint purchase.",
       "### Sources",
-      "Reserve Bank of India, FAQ on Purchase of Immovable Property (updated as on April 6, 2023), rbi.org.in. The FAQ refers to the Foreign Exchange Management (Non-Debt Instruments) Rules, 2019 and Master Direction No. 12 on Acquisition and Transfer of Immovable Property under FEMA, 1999. Read on 30 October 2026.",
+      "Reserve Bank of India, FAQ on Purchase of Immovable Property (updated as on April 6, 2023), rbi.org.in. The FAQ refers to the Foreign Exchange Management (Non-Debt Instruments) Rules, 2019 and Master Direction No. 12 on Acquisition and Transfer of Immovable Property under FEMA, 1999. Read on 24 December 2026.",
     ],
   },
   {
