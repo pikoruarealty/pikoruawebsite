@@ -1562,7 +1562,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### The Categories Within This Market",
       "Ahmedabad's luxury residential market splits into distinct categories, each with its own buyer profile and diligence lens. Luxury apartments are the broadest and most liquid format. Luxury 4 BHK and 5 BHK are configuration-specific searches driven by family size rather than building type. Penthouses and duplexes sit above standard apartments on privacy and terrace access. Villas offer gated-community independence; bungalows offer fully independent land ownership. Residential plots suit buyers planning a custom-built home over a multi-year horizon. Ultra luxury properties are the scarce, structurally irreplaceable assets at the top of every format. Investment-led properties are chosen primarily for rental yield or capital appreciation rather than self-use. Each of these has its own dedicated page with corridor-specific pricing and a diligence checklist.",
       "### Luxury Property Prices by Area (Indicative, 2026)",
-      "Apartment prices per sq.ft. vary most by corridor. Iscon-Ambli Road (about ₹8,000–₹15,000+) and Sindhu Bhavan Road (₹9,000–₹15,000+) sit at the top, followed by Bodakdev at ₹8,000–₹14,000+, SG Highway at ₹6,500–₹14,000+, Vastrapur at ₹7,500–₹13,000+, Thaltej at ₹7,000–₹12,500+, Shilaj at ₹6,000–₹10,500+ and Vaishno Devi at ₹5,500–₹10,000+. By home type, a luxury 4 BHK of 3,000–4,500 sq.ft. typically costs ₹3.5–8 Crore and a 5 BHK of 4,000–6,000 sq.ft. ₹6–15 Crore. Villas are priced from about ₹6–12 Crore+ in Shilaj, ₹7–14 Crore+ in Vaishno Devi and ₹10–20 Crore+ in Thaltej. These are indicative bands; the building, floor, view and possession status decide where a specific home sits, and each area guide explains the spread.",
+      "Apartment prices per sq.ft. vary most by corridor. Iscon-Ambli Road (about ₹8,000–₹15,000+) and Sindhu Bhavan Road (₹9,000–₹15,000+) sit at the top, followed by Bodakdev at ₹8,000–₹14,000+, SG Highway at ₹6,500–₹14,000+, Vastrapur at ₹7,500–₹13,000+, Thaltej at ₹7,000–₹12,500+, Shilaj at ₹6,000–₹10,500+ and Vaishno Devi at ₹5,500–₹10,000+. By home type, a luxury 4 BHK of 3,000–4,500 sq.ft. typically costs ₹3.5–8 Crore and a larger 5 BHK ₹6–15 Crore. Villas are priced from about ₹6–12 Crore+ in Shilaj, ₹7–14 Crore+ in Vaishno Devi and ₹10–20 Crore+ in Thaltej. These are indicative bands; the building, floor, view and possession status decide where a specific home sits, and each area guide explains the spread.",
       "### What Serious Buyers Compare",
       "Serious buyers compare more than price per sq.ft. They compare privacy, arrival experience, number of units per floor, construction quality, parking, service access, amenity governance, developer history, title clarity, and future buyer depth. This is where advisory quality matters: the strongest option is rarely the one with the loudest brochure.",
       "### NRI and HNI Demand",
@@ -2041,7 +2041,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     title: "5 BHK Flats in Ahmedabad: Luxury Apartments & Prices",
     h1: "Luxury 5 BHK Flats & Homes in Ahmedabad",
     description:
-      "Luxury 5 BHK flats for sale in Ahmedabad: usually 4,000–6,000 sq.ft. and ₹6–15 Crore, on Iscon Ambli Road, Sindhu Bhavan Road and Thaltej.",
+      "5 BHK flats for sale in Ahmedabad, about ₹6–15 Crore: see sizes, prices and status on Iscon Ambli Road, Sindhu Bhavan Road and Vastrapur. Book a viewing.",
     heroImage: "/properties/swati-senor/swati-senor-2-hall.jpg",
     matchKeywords: ["5 bhk", "4 & 5 bhk", "5bhk", "five bedroom", "5 bedroom"],
     seoKeywords: [
@@ -2058,12 +2058,12 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     shortAnswer: {
       heading: "What does a 5 BHK flat cost in Ahmedabad?",
       answer:
-        "Luxury 5 BHK flats in Ahmedabad are generally 4,000–6,000 sq.ft. and priced between ₹6 Crore and ₹15 Crore, depending on area, floor and specification. Iscon Ambli Road and Sindhu Bhavan Road command the highest rates; select SG Highway-connected towers offer similar homes at a modest discount. Most towers carry only one or two 5 BHK floor plates, so supply is limited.",
+        "A luxury 5 BHK flat in Ahmedabad typically costs ₹6 Crore to ₹15 Crore, depending on area, size, floor and specification. Most of the 5 BHK buildings we list have homes of 6,000 sq.ft. or more, and the largest reach 15,500 sq.ft. Iscon Ambli Road and Sindhu Bhavan Road command the highest rates; select SG Highway-connected towers offer similar homes at a modest discount. Most towers carry only one or two 5 BHK floor plates, so supply is limited.",
     },
     listingTable: {
       heading: "5 BHK Homes for Sale Now",
       intro:
-        "Buildings we currently list that have 5 BHK homes. Sizes and prices cover all the homes offered in that building, so ask us for the size and price of a specific 5 BHK unit.",
+        "Buildings we currently list that have 5 BHK homes. Sizes and prices cover all the homes offered in that building. Message us for the exact size, floor and price of the 5 BHK homes available in any of them.",
     },
     marketSignals: [
       "The strongest 5 BHK demand is concentrated around Iscon Ambli Road, Sindhu Bhavan Road, Thaltej, and select SG Highway-connected pockets.",
@@ -2094,7 +2094,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       {
         question: "What's the difference between a 4 BHK and a 5 BHK in Ahmedabad?",
         answer:
-          "A luxury 4 BHK in Ahmedabad typically runs 3,000–4,500 sq.ft. and suits most large families, while a 5 BHK is a rarer, large-format floor plate of 4,000–6,000 sq.ft., usually reserved for the top one or two units per tower. Buyers upgrade to 5 BHK for a dedicated home office, a live-in extended family arrangement, or additional entertaining space that a 4 BHK layout cannot accommodate.",
+          "A luxury 4 BHK in Ahmedabad typically runs 3,000–4,500 sq.ft. and suits most large families, while a 5 BHK is a rarer, larger floor plate, often 6,000 sq.ft. or more in the buildings we list, and usually reserved for the top one or two units per tower. Buyers upgrade to 5 BHK for a dedicated home office, a live-in extended family arrangement, or additional entertaining space that a 4 BHK layout cannot accommodate.",
       },
     ],
     relatedSlugs: ["luxury-real-estate-ahmedabad", "luxury-4bhk-ahmedabad", "luxury-apartments-ahmedabad", "penthouses-duplexes-ahmedabad", "iskon-ambli"],
@@ -2102,7 +2102,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### 5 BHK Is a Scarcity-Led Segment",
       "Luxury 5 BHK homes in Ahmedabad are not simply larger apartments. The best options compete on privacy, layout depth, lift access, sundeck usability, servant circulation, parking allocation, and the quality of the building community. Most towers carry only one or two 5 BHK floor plates per building, so the segment behaves more like a scarcity market than a standard configuration search.",
       "### Typical Sizes and Pricing",
-      "Luxury 5 BHK apartments in Ahmedabad are generally 4,000–6,000 sq.ft., priced between ₹6 Crore and ₹15 Crore depending on corridor, floor, and specification. Iscon Ambli Road and Sindhu Bhavan Road command the highest per-sq.ft. rates for this format; select SG Highway-connected towers offer comparable floor plates at a modest discount. Penthouse-format 5 BHK homes with private terraces or duplex layouts sit at the top of this range.",
+      "Luxury 5 BHK apartments in Ahmedabad are typically priced between ₹6 Crore and ₹15 Crore, depending on corridor, size, floor, and specification. Most of the 5 BHK buildings we list have homes of 6,000 sq.ft. or more, and the largest duplex and penthouse homes reach 15,500 sq.ft. Iscon Ambli Road and Sindhu Bhavan Road command the highest per-sq.ft. rates for this format; select SG Highway-connected towers offer comparable floor plates at a modest discount. Penthouse-format 5 BHK homes with private terraces or duplex layouts sit at the top of this range.",
       "### Where Supply Is Strongest",
       "Iscon Ambli Road, Sindhu Bhavan Road, Thaltej, and select SG Highway-connected projects carry the strongest 5 BHK relevance. In these corridors, a well-planned 5 BHK can serve as a long-term family residence, NRI return-home asset, or wealth-preservation property. Because supply is genuinely limited, availability shifts quickly and often moves through private buyer networks before public listing.",
       "### 5 BHK vs 4 BHK: Why Buyers Upgrade",
