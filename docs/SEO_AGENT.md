@@ -1,8 +1,8 @@
 # Weekly SEO agent: rulebook
 
-This is the standing brief for the automated weekly SEO, AEO (answer engine optimisation), GEO (being cited by AI assistants) and enquiry run on www.pikorua.in. The agent reads it at the start of every run and follows it exactly. A person reviews and merges every change; the agent never merges, deploys or pushes.
+This is the standing brief for the automated weekly SEO, AEO (answer engine optimisation), GEO (being cited by AI assistants) and enquiry run on www.pikorua.in. The agent reads it at the start of every run and follows it exactly. A second Claude then checks every line against the live listings ([SEO_REVIEW.md](SEO_REVIEW.md)), and the workflow publishes what it approves. The agent itself never merges, deploys or pushes.
 
-**Merging goes live.** Merging a pull request into `main` puts it on the live site in about 7 minutes, so every change must be correct and fully checked before it is handed over.
+**Your work goes live the same morning, usually without a person reading it first.** Every change must be correct and fully checked before it is handed over. A claim you cannot support is taken out or stops the whole change.
 
 People edit this file. The agent may not.
 

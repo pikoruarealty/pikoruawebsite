@@ -1,12 +1,12 @@
 # Weekly SEO agent: setup guide
 
-How to switch on the weekly SEO agent for www.pikorua.in. Every **Thursday at about 06:10 IST** it reads Google Search Console and Google Analytics, compares our pages with the ones ranking above them, makes up to five improvements, checks them, and opens a pull request (PR) for a person to review.
+How to switch on the weekly SEO agent for www.pikorua.in. Every **Thursday at about 06:10 IST** it reads Google Search Console and Google Analytics, compares our pages with the ones ranking above them, makes up to five improvements and checks them. A second, independent Claude then checks every line against the live listings. What it approves goes live by itself; anything it doubts stays open as a pull request (PR) for a person.
 
-GitHub sometimes starts scheduled runs late or skips them, so there are two backup start times, at about 06:30 and 08:50 IST. Only the first one that starts does the work; the others stop after a few seconds. On 24 Dec 2026 GitHub's timer missed every start time, so the SEO developer's Mac also starts the agent at 06:07, or when it next wakes. If nothing has run by 10:00, start it by hand (part 6, without the tick).
+**Starting.** GitHub's own timer missed every start on 24 Dec 2026, so our server starts the agent (`deploy/start-seo-agent.sh`, part 7). GitHub's timer and a developer's Mac are backups. Only the first start each Thursday does the work.
 
-**Nothing goes live until someone merges that PR. Merging puts it on the live site in about 7 minutes.**
+**To stop automatic publishing** and review every week by hand: open https://github.com/pikoruarealty/pikoruawebsite/settings/variables/actions, click **New repository variable**, name it `SEO_AUTO_PUBLISH`, value `off`. Delete it to switch publishing on again.
 
-The agent's rules are in [SEO_AGENT.md](SEO_AGENT.md) and its history is in [seo-log.md](seo-log.md).
+The agent's rules are in [SEO_AGENT.md](SEO_AGENT.md), the reviewer's in [SEO_REVIEW.md](SEO_REVIEW.md), and its history is in [seo-log.md](seo-log.md).
 
 This repository is public. Paste keys only into GitHub's secret form or your own Terminal. Never into chat, email, an issue or a file here.
 
@@ -211,7 +211,23 @@ If a run fails:
 
 ---
 
-## Reviewing the weekly PR
+## Part 7. Start it from the server
+
+1. Sign in to GitHub as the repository owner and open https://github.com/settings/personal-access-tokens/new
+2. **Token name**: `Weekly SEO agent`. **Expiration**: one year. Put the date in the calendar.
+3. **Repository access**: **Only select repositories**, then `pikoruawebsite`.
+4. **Permissions**: add **Actions** and set it to **Read and write**. Nothing else.
+5. Click **Generate token** and copy it.
+6. On the server run `sudo /opt/pikorua-website/deploy/start-seo-agent.sh --install`, paste the key and press Enter. It should say **GOOD**.
+
+The log is `/var/log/pikorua-seo-agent.log`. A new key replaces the old one with the same command; `--uninstall` removes it.
+
+---
+
+## Reviewing a held PR
+
+The section **Independent review** at the end of the PR says what the person must decide.
+
 
 1. Read **Summary**, **What to check** and **Risks**.
 2. Confirm every new fact, price or percentage. **Please check these by eye** lists them.
