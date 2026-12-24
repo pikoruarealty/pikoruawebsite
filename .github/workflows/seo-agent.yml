@@ -32,9 +32,14 @@ on:
     # 24 Dec 2026, had not started two hours after its time). So there are three
     # start times, away from the busy full hour. The `due` job lets only the
     # first one that starts do the work.
-    - cron: "17 3 * * 4" # Thursdays 08:47 IST
-    - cron: "23 5 * * 4" # Thursdays 10:53 IST, backup
-    - cron: "41 7 * * 4" # Thursdays 13:11 IST, backup
+    - cron: "37 0 * * 4" # Thursdays 06:07 IST
+    - cron: "56 0 * * 4" # Thursdays 06:26 IST, backup
+    - cron: "17 3 * * 4" # Thursdays 08:47 IST, backup
+    # One-time test of GitHub's timer on 24 Dec 2026. The agent has already run
+    # today, so these only start `due` and stop. Remove afterwards.
+    - cron: "20 7 24 12 *" # 12:50 IST
+    - cron: "30 7 24 12 *" # 13:00 IST
+    - cron: "41 7 24 12 *" # 13:11 IST
   workflow_dispatch:
     inputs:
       data_only:
