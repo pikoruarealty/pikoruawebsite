@@ -11,7 +11,9 @@
 # Steps: lock → fetch → refuse if the tree is dirty, the commit is not on main
 # (or is older than the running one, for CI) or new SQL migrations are
 # unapplied → tag the running image as :rollback → dump the DB → pull or build →
-# swap → smoke test → on failure, put the previous image and commit back.
+# start the new version as a standby on port 3101 and smoke test it → swap (Nginx
+# uses the standby meanwhile) → smoke test → remove the standby → on failure, put
+# the previous image and commit back.
 set -euo pipefail
 
 # Everything is inside main so bash parses the whole script before the
@@ -55,6 +57,10 @@ main() {
   DOCKER=(docker)
   docker info >/dev/null 2>&1 || DOCKER=(sudo -n docker)
   compose() { "${DOCKER[@]}" compose --env-file .env.production "$@"; }
+  # The standby must never outlive the deploy, however it ends.
+  remove_standby() { "${DOCKER[@]}" rm -f pikorua-website-standby >/dev/null 2>&1 || true; }
+  trap remove_standby EXIT
+  remove_standby
 
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Working tree has local changes; commit or stash them first:" >&2
@@ -119,7 +125,7 @@ main() {
     exit 1
   }
 
-  # The old container keeps serving during the pull/build; only the swap is a few seconds.
+  # The old container keeps serving during the pull/build.
   if [ "$BUILD_LOCAL" = true ]; then
     compose build app || rollback
   else
@@ -133,8 +139,19 @@ main() {
     rm -rf "$CFG"
     "${DOCKER[@]}" tag "$REGISTRY_IMAGE:$TARGET" pikorua-website:latest
   fi
+
+  # Test the new version before any visitor reaches it. If it fails, the old
+  # container has not been touched.
+  compose --profile deploy up -d --no-build --no-deps --wait app-standby || rollback
+  ./deploy/smoke-test.sh http://127.0.0.1:3101 || rollback
+
+  # Nothing listens on 3100 for a few seconds here; Nginx falls back to 3101.
   compose up -d --no-build --wait app || rollback
   ./deploy/smoke-test.sh http://127.0.0.1:3100 || rollback
+  # Let requests already on the standby finish.
+  sleep 3
+  "${DOCKER[@]}" stop -t 10 pikorua-website-standby >/dev/null || true
+  remove_standby
 
   # Old images of this project only: untagged local builds, and pulled GHCR
   # images beyond the newest few (images still in use are skipped by rmi).

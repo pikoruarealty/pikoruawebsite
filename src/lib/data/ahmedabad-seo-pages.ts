@@ -1423,22 +1423,22 @@ export const AHMEDABAD_LONGTAIL_PAGES: GeoLandingPage[] = [
     shortAnswer: {
       heading: "Which is the best area to invest in Ahmedabad property?",
       answer:
-        "No one area is best for every buyer. For luxury homes, Iscon-Ambli Road and Sindhu Bhavan Road are the premium addresses, at about ₹8,000–₹15,000+ per sq.ft. Thaltej and SG Highway cost less and draw executives and tenants who work nearby, and Shilaj suits villas and plots. Judge any home on recent sales, verified rent and how easily it would resell.",
+        "No one area is best for every buyer. For luxury homes, Iscon-Ambli Road and Sindhu Bhavan Road are the premium addresses, at about ₹8,000–₹15,000+ per sq.ft. Thaltej and SG Highway cost less and draw executives who work nearby, and Shilaj suits villas and plots. Judge any home on recent sales, verified rent and how easily it would resell.",
     },
     priceTable: {
       heading: "Ahmedabad Investment Areas Compared",
       intro:
-        "Indicative apartment prices per sq.ft. and the buyers each area draws, from our area guides. The building, floor, view and possession status decide where a specific home sits, and past price rises are no forecast. Open an area for its homes for sale.",
+        "Indicative apartment prices per sq.ft. and the buyers each area draws, from our area guides. The building, floor, view and possession status decide where a specific home sits, and past price rises are no forecast. Open an area for its full guide.",
       columns: ["Area", "Apartments, per sq.ft.", "Who buys here"],
       rows: getAreaPriceBands(["iskon-ambli", "sindhu-bhavan", "bodakdev", "thaltej", "sg-highway", "shilaj"]).map((area) => ({
         cells: [area.label, `₹${area.min.toLocaleString("en-IN")}–₹${area.max.toLocaleString("en-IN")}+`, area.buyer],
         href: area.href,
       })),
     },
-    marketSignals: ["Iscon-Ambli Road and Sindhu Bhavan Road are the established premium addresses; Thaltej and SG Highway draw executives and a broad tenant pool.", "Bodakdev and Satellite offer mid-range value with strong connectivity and growing buyer depth."],
+    marketSignals: ["Iscon-Ambli Road and Sindhu Bhavan Road are the established premium addresses; Thaltej and SG Highway draw executives who work nearby.", "Bodakdev and Satellite offer mid-range value with strong connectivity and growing buyer depth."],
     idealFor: ["Investors comparing Ahmedabad corridor options before capital allocation.", "NRIs building a location thesis for Ahmedabad property investment.", "HNI buyers evaluating investment potential alongside self-use suitability."],
     faqs: [
-      { question: "Which location in Ahmedabad is best for property investment?", answer: "It depends on your goal. Iscon-Ambli Road and Sindhu Bhavan Road hold the premium end of the market and suit buyers who will also live in the home. Thaltej and SG Highway cost less per sq.ft. and draw executives and tenants who work nearby. Shilaj suits villas and plots. PIKORUA Realty provides a corridor-specific analysis based on your investment objective." },
+      { question: "Which location in Ahmedabad is best for property investment?", answer: "It depends on your goal. Iscon-Ambli Road and Sindhu Bhavan Road hold the premium end of the market and suit buyers who will also live in the home. Thaltej and SG Highway cost less per sq.ft. and draw executives who work nearby. Shilaj suits villas and plots. PIKORUA Realty provides a corridor-specific analysis based on your investment objective." },
       { question: "How should I compare two areas before investing?", answer: "Compare recent completed sales rather than asking prices, verified rent and how long homes stay empty, the costs of buying and owning, the commute to the main office areas, and how easily the home would resell. A good home in a good building usually matters more than the area name." },
       { question: "What happens after I ask PIKORUA about an investment home?", answer: "An advisor replies personally within 24 hours and arranges a private consultation to understand your budget, preferred areas and whether you will live in the home, rent it out or hold it. You then receive a shortlist, and we can prepare a cost and rent analysis from verified evidence before you decide." },
     ],

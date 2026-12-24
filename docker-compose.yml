@@ -4,6 +4,24 @@
 #   docker compose --env-file .env.production up -d
 name: pikorua-website
 
+# Shared by `app` and `app-standby`, so both run exactly the same way.
+x-app: &app
+  image: pikorua-website:latest
+  env_file: .env.production
+  environment:
+    MEDIA_DIR: /app/media
+  volumes:
+    # Host Nginx serves this same folder under /media.
+    - /var/www/pikorua-media:/app/media
+  networks:
+    - default
+    # Shared with the in-house CRM container (pikorua-crm-api). The CRM pulls
+    # from http://pikorua-website-app:3000/api/crm/leads; we push to its webhook.
+    - pikorua-integrations
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   db:
     image: postgres:17
@@ -25,31 +43,27 @@ services:
       retries: 5
 
   app:
+    <<: *app
     build:
       context: .
       # Lets the build reach the db at 127.0.0.1:5433 (BUILD_DATABASE_URL).
       network: host
       secrets:
         - env_production
-    image: pikorua-website:latest
     container_name: pikorua-website-app
     restart: unless-stopped
-    env_file: .env.production
-    environment:
-      MEDIA_DIR: /app/media
-    volumes:
-      # Host Nginx serves this same folder under /media.
-      - /var/www/pikorua-media:/app/media
     ports:
       - "127.0.0.1:3100:3000"
-    networks:
-      - default
-      # Shared with the in-house CRM container (pikorua-crm-api). The CRM pulls
-      # from http://pikorua-website-app:3000/api/crm/leads; we push to its webhook.
-      - pikorua-integrations
-    depends_on:
-      db:
-        condition: service_healthy
+
+  # Exists only during a deploy: deploy/deploy.sh starts the new version here,
+  # tests it, and Nginx sends visitors to it while `app` is being replaced.
+  app-standby:
+    <<: *app
+    profiles: [deploy]
+    container_name: pikorua-website-standby
+    restart: "no"
+    ports:
+      - "127.0.0.1:3101:3000"
 
 secrets:
   env_production:

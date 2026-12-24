@@ -1477,7 +1477,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     priceTable: {
       heading: "Luxury Property Prices by Area (Indicative, 2026)",
       intro:
-        "Indicative apartment prices per sq.ft. and villa price bands in Ahmedabad's main luxury areas. The building, floor, view and possession status decide where a specific home sits. Open an area for its homes for sale and what to check before you buy.",
+        "Indicative apartment prices per sq.ft. and villa price bands in Ahmedabad's main luxury areas. The building, floor, view and possession status decide where a specific home sits. Open an area for its full guide and what to check before you buy.",
       columns: ["Area", "Apartments, per sq.ft.", "Villas"],
       rows: [
         { cells: ["Iscon-Ambli Road", "₹8,000–₹15,000+", "—"], href: "/locations/iskon-ambli" },
