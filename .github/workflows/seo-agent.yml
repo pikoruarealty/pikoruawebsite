@@ -21,7 +21,10 @@ run-name: ${{ inputs.data_only && 'SEO agent (data test only)' || 'SEO agent (we
 #            correct or hold the change. It cannot push.
 #   verify   re-runs every check on a clean checkout, with no secrets at all.
 #   propose  may push a branch and open a pull request; runs no site code.
-#   publish  may merge that exact commit and start ci-cd.yml; runs no site code.
+#   publish  may merge that exact commit; runs no site code.
+#   live     starts ci-cd.yml, waits for it and opens the changed pages.
+#   undo     runs only when `live` fails: takes the change back.
+#   tell     tells the owner through GitHub how the run ended (deploy/seo-tell.sh).
 # None of them receives the VPS or database secrets.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
@@ -34,13 +37,26 @@ run-name: ${{ inputs.data_only && 'SEO agent (data test only)' || 'SEO agent (we
 
 on:
   schedule:
-    # GitHub can start scheduled runs late or drop them (the first one, on
-    # 24 Dec 2026, had not started two hours after its time). The server starts
-    # the agent at 06:07 IST (deploy/start-seo-agent.sh); these are backups. The
-    # `due` job lets only the first one that starts do the work.
-    - cron: "37 0 * * 4" # Thursdays 06:07 IST
-    - cron: "56 0 * * 4" # Thursdays 06:26 IST, backup
-    - cron: "17 3 * * 4" # Thursdays 08:47 IST, backup
+    # GitHub can start scheduled runs hours late or drop them. So there are many starts,
+    # at quiet minutes, and the `due` job lets only the first one each week do the work:
+    #   before 06:00 IST  they wait for 06:00, so a late start is still on time;
+    #   after 06:00       backups;
+    #   every other day   a check that takes seconds. It does the week's run only if
+    #                     Thursday was missed completely.
+    # A Claude cloud task starts it as well (seo-agent-start.yml), without any computer
+    # of ours. The owner's Mac is an extra backup.
+    - cron: "19 22 * * 3" # Thursdays 03:49 IST, waits
+    - cron: "52 22 * * 3" # 04:22 IST, waits
+    - cron: "27 23 * * 3" # 04:57 IST, waits
+    - cron: "9 0 * * 4" # 05:39 IST, waits
+    - cron: "34 0 * * 4" # 06:04 IST
+    - cron: "56 0 * * 4" # 06:26 IST
+    - cron: "43 1 * * 4" # 07:13 IST
+    - cron: "17 3 * * 4" # 08:47 IST
+    - cron: "47 4 * * 4" # 10:17 IST
+    - cron: "37 7 * * 4" # 13:07 IST
+    - cron: "22 1 * * 0,1,2,3,5,6" # other days 06:52 IST
+    - cron: "38 8 * * 0,1,2,3,5,6" # other days 14:08 IST
   workflow_dispatch:
     inputs:
       data_only:
@@ -48,7 +64,7 @@ on:
         type: boolean
         default: false
       only_if_due:
-        description: "For automatic starts: stop if the agent already ran in the last 20 hours"
+        description: "For automatic starts: stop if the agent already ran since Thursday 06:00 IST"
         type: boolean
         default: false
 
@@ -61,47 +77,38 @@ concurrency:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  NOTIFY: omwasneverhere-coder # GitHub emails this person how each run ended
+
+# "bash" also stops on a failure hidden inside a pipe; GitHub's default does not.
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  # A run started by hand always goes ahead. An automatic one (GitHub's timer,
-  # or our server or Mac with only_if_due) stops here if the
-  # agent already started in the last 20 hours, even if that run failed: a failure
-  # needs a person, and a retry would use up the Claude plan. The concurrency
-  # group above means no other run is active while this looks.
+  # A run started by hand always goes ahead. An automatic one (GitHub's timer, the cloud
+  # task, or a computer with only_if_due) stops here if the agent already started since
+  # the last Thursday 06:00 IST, even if that run failed: a failure needs a person, and a
+  # retry would use up the Claude plan. The concurrency group above means no other run
+  # is active while this looks. Tests: node scripts/test-seo-start.mjs
   due:
     name: Is a run still due?
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 175 # an early Thursday start waits here for 06:00
     permissions:
       actions: read
+      contents: read
     outputs:
       run: ${{ steps.check.outputs.run }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Look for an earlier run
         id: check
+        run: bash deploy/seo-due.sh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ONLY_IF_DUE: ${{ inputs.only_if_due }}
-        run: |
-          set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" != "schedule" ] && [ "$ONLY_IF_DUE" != "true" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          api="repos/$GITHUB_REPOSITORY/actions"
-          since="$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
-          ids="$(gh api "$api/workflows/seo-agent.yml/runs?per_page=50&created=%3E%3D$since" \
-            --jq '.workflow_runs[] | select(.display_title != "SEO agent (data test only)") | .id')"
-          for id in $ids; do
-            [ "$id" != "$GITHUB_RUN_ID" ] || continue
-            # A skipped job has no steps.
-            started="$(gh api "$api/runs/$id/jobs" \
-              --jq '[.jobs[] | select(.name == "Measure and improve" and (.steps | length) > 0)] | length')"
-            if [ "$started" -gt 0 ]; then
-              echo "Already done: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
-              echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
-            fi
-          done
-          echo "run=true" >> "$GITHUB_OUTPUT"
 
   agent:
     name: Measure and improve
@@ -151,6 +158,9 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Read-only in this job. Also means the Claude GitHub App is not needed.
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # A run started by seo-agent-start.yml belongs to GitHub's own robot, which the
+          # action refuses unless it is named here.
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
           # The full check can take longer than the usual 2-minute command limit.
           settings: '{"env": {"BASH_DEFAULT_TIMEOUT_MS": "900000", "BASH_MAX_TIMEOUT_MS": "1200000"}}'
           prompt: |
@@ -269,6 +279,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_bots: ${{ github.actor == 'github-actions[bot]' && 'github-actions' || '' }}
           settings: '{"env": {"BASH_DEFAULT_TIMEOUT_MS": "900000", "BASH_MAX_TIMEOUT_MS": "1200000"}}'
           prompt: |
             You are the independent reviewer of this week's SEO change for www.pikorua.in.
@@ -417,25 +428,32 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish:
-    name: Publish and check the live pages
+    name: Publish
     needs: [review, propose]
     # Only from main, only after a clear approval, and only while the owner wants it.
     if: github.ref == 'refs/heads/main' && needs.review.outputs.verdict == 'approve' && vars.SEO_AUTO_PUBLISH != 'off'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
-      actions: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      GH_REPO: ${{ github.repository }}
-      PR: ${{ needs.propose.outputs.number }}
-      SHA: ${{ needs.propose.outputs.sha }}
+    outputs:
+      commit: ${{ steps.merge.outputs.commit }}
     steps:
       - name: Merge exactly the commit that was checked
         id: merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ needs.propose.outputs.number }}
+          SHA: ${{ needs.propose.outputs.sha }}
         run: |
+          # If somebody changed the website during the run, the checks no longer
+          # cover the result.
+          if [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "::error::main moved during the run. Pull request #$PR stays open for a person."; exit 1
+          fi
+          state=UNKNOWN
           for _ in 1 2 3 4 5 6; do
             state="$(gh pr view "$PR" --json mergeable --jq .mergeable)"
             [ "$state" = UNKNOWN ] || break
@@ -443,34 +461,32 @@ jobs:
           done
           [ "$state" = MERGEABLE ] || { echo "::error::Pull request #$PR cannot be merged ($state). It stays open for a person."; exit 1; }
           gh pr merge "$PR" --merge --match-head-commit "$SHA"
-          echo "commit=$(gh pr view "$PR" --json mergeCommit --jq .mergeCommit.oid)" >> "$GITHUB_OUTPUT"
+          commit="$(gh pr view "$PR" --json mergeCommit --jq .mergeCommit.oid)"
+          [ -n "$commit" ] || { echo "::error::The merge commit was not found."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
-      # A merge made by a workflow does not start ci-cd.yml by itself. ci-cd.yml
-      # repeats the checks, keeps the old version if one fails, and switches back
-      # by itself if the new version fails on the server.
-      - name: Put it live
-        run: |
-          before="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          gh workflow run ci-cd.yml --ref main
-          id=""
-          for _ in $(seq 1 24); do
-            id="$(gh run list --workflow ci-cd.yml --event workflow_dispatch --branch main --limit 5 --json databaseId,createdAt \
-              --jq "[.[] | select(.createdAt >= \"$before\")][0].databaseId // empty")"
-            [ -z "$id" ] || break
-            sleep 5
-          done
-          [ -n "$id" ] || { echo "::error::The deploy did not start. Run the CI/CD workflow by hand."; exit 1; }
-          echo "Deploy: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
-          gh run watch "$id" --interval 20 --exit-status >/dev/null || {
-            gh pr comment "$PR" --body "Merged, but the deploy failed, so the website still shows the previous version: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
-            echo "::error::The deploy failed."; exit 1
-          }
-
+  # ci-cd.yml repeats the checks, keeps the old version if one fails, and switches back
+  # by itself if the new version fails on the server.
+  live:
+    name: Put it live and check the pages
+    needs: [propose, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: write
+    steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ steps.merge.outputs.commit }}
+          ref: ${{ needs.publish.outputs.commit }}
           fetch-depth: 2
           persist-credentials: false
+
+      - name: Put it live
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: bash deploy/seo-deploy.sh
 
       - name: Check the changed pages on the live site
         run: |
@@ -480,11 +496,78 @@ jobs:
           bad=""
           for page in / $pages; do
             code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 4 --retry-all-errors --max-time 40 "https://www.pikorua.in$page" || true)"
-            echo "$code $page"
+            echo "$code $page" | tee -a "$GITHUB_STEP_SUMMARY"
             [ "$code" = 200 ] || bad="$bad $page"
           done
-          if [ -n "$bad" ]; then
-            gh pr comment "$PR" --body "Live, but these pages do not load:$bad. Press Revert on this pull request to undo it."
-            echo "::error::Pages do not load:$bad"; exit 1
-          fi
-          gh pr comment "$PR" --body "Live on www.pikorua.in. The home page and every changed page load:$(printf ' %s' $pages)"
+          [ -z "$bad" ] || { echo "::error::Pages do not load:$bad"; exit 1; }
+
+  undo:
+    name: Take the change back
+    needs: [propose, publish, live]
+    if: always() && needs.publish.outputs.commit != '' && needs.live.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Undo the merge
+        env:
+          COMMIT: ${{ needs.publish.outputs.commit }}
+        run: |
+          git config user.name "seo-agent[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git revert -m 1 --no-edit "$COMMIT"
+          git push origin HEAD:main
+
+      # Also after a failed deploy, because it can fail after the new version went live.
+      - name: Put the old version back
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          bash deploy/seo-deploy.sh
+          curl -fsS -o /dev/null --retry 4 --retry-all-errors --max-time 40 https://www.pikorua.in/
+
+  # One message for every run that did something, also when it failed or only tested.
+  tell:
+    name: Tell the owner
+    needs: [due, agent, review, verify, propose, publish, live, undo]
+    if: always() && (needs.due.outputs.run == 'true' || needs.due.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Tell the owner through GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DATA_ONLY: ${{ inputs.data_only }}
+          DUE: ${{ needs.due.result }}
+          AGENT: ${{ needs.agent.result }}
+          PROPOSED: ${{ needs.agent.outputs.propose }}
+          REVIEW: ${{ needs.review.result }}
+          REVIEWED: ${{ needs.review.outputs.propose }}
+          VERIFY: ${{ needs.verify.result }}
+          PROPOSE: ${{ needs.propose.result }}
+          PR: ${{ needs.propose.outputs.number }}
+          PUBLISH: ${{ needs.publish.result }}
+          LIVE: ${{ needs.live.result }}
+          UNDO: ${{ needs.undo.result }}
+          EVENT: ${{ github.event_name == 'schedule' && 'GitHub timer' || github.actor == 'github-actions[bot]' && 'the Claude cloud task' || 'a computer or a person' }}
+          RUN_ID: ${{ github.run_id }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          bash deploy/seo-result.sh | tee "$RUNNER_TEMP/result.txt" "$GITHUB_STEP_SUMMARY"
+          bash deploy/seo-tell.sh "$RUNNER_TEMP/result.txt"
