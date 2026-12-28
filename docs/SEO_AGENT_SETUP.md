@@ -2,7 +2,9 @@
 
 How to switch on the weekly SEO agent for www.pikorua.in. Every **Thursday at about 06:10 IST** it reads Google Search Console and Google Analytics, compares our pages with the ones ranking above them, makes up to five improvements and checks them. A second, independent Claude then checks every line against the live listings. What it approves goes live by itself; anything it doubts stays open as a pull request (PR) for a person.
 
-**Starting.** GitHub's own timer missed every start on 24 Dec 2026, so our server starts the agent (`deploy/start-seo-agent.sh`, part 7). GitHub's timer and a developer's Mac are backups. Only the first start each Thursday does the work.
+**Starting.** Two starters work without any of our computers: GitHub's own timer (many start times, because it can be hours late) and a Claude cloud task on Thursday and Friday, which pushes an empty commit that `seo-agent-start.yml` turns into a start. A developer's Mac is an extra backup, and so is the server if part 7 is ever done. Only the first start after Thursday 06:00 IST does the week's work.
+
+**Messages.** GitHub emails the person named under `NOTIFY` in `seo-agent.yml` how every run ended: **LIVE**, **WAITING** (a person must decide), **NO CHANGE**, **UNDONE**, **URGENT** or **FAILED**. It is a comment on the pull request, or an issue when there is none. No message by Thursday noon means that nothing started: see part 6.
 
 **To stop automatic publishing** and review every week by hand: open https://github.com/pikoruarealty/pikoruawebsite/settings/variables/actions, click **New repository variable**, name it `SEO_AUTO_PUBLISH`, value `off`. Delete it to switch publishing on again.
 
@@ -198,7 +200,7 @@ The workflow appears in GitHub only after its own PR is merged into `main`.
 3. Click **Run workflow**.
 4. Tick **Only test the data collection**.
 5. Click the green **Run workflow** button.
-6. When it finishes, open the run, then **Measure and improve**, then the step **Pull Search Console, index status and GA4 data**. Each source should say "received". A "skipped" note names what is missing.
+6. GitHub emails you **TEST** when it passed. To see the details, open the run, then **Measure and improve**, then the step **Pull Search Console, index status and GA4 data**. Each source should say "received". A "skipped" note names what is missing.
 7. Repeat steps 2 to 5 without the tick for a full run. It opens a PR if it finds something worth changing.
 
 If a run fails:
@@ -211,7 +213,9 @@ If a run fails:
 
 ---
 
-## Part 7. Start it from the server
+## Part 7. Start it from the server (optional)
+
+Not needed while the cloud task works.
 
 1. Sign in to GitHub as the repository owner and open https://github.com/settings/personal-access-tokens/new
 2. **Token name**: `Weekly SEO agent`. **Expiration**: one year. Put the date in the calendar.
