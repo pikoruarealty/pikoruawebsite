@@ -475,8 +475,6 @@ jobs:
     permissions:
       contents: read
       actions: write
-    outputs:
-      deployed: ${{ steps.deploy.outputs.deployed }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -485,13 +483,10 @@ jobs:
           persist-credentials: false
 
       - name: Put it live
-        id: deploy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          bash deploy/seo-deploy.sh || { echo "deployed=no" >> "$GITHUB_OUTPUT"; exit 1; }
-          echo "deployed=yes" >> "$GITHUB_OUTPUT"
+        run: bash deploy/seo-deploy.sh
 
       - name: Check the changed pages on the live site
         run: |
@@ -530,9 +525,8 @@ jobs:
           git revert -m 1 --no-edit "$COMMIT"
           git push origin HEAD:main
 
-      # When the deploy itself failed, the website still shows the old version.
+      # Also after a failed deploy, because it can fail after the new version went live.
       - name: Put the old version back
-        if: needs.live.outputs.deployed != 'no'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
