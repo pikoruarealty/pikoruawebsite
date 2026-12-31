@@ -6,6 +6,15 @@ This file is public. Describe results in words, never with figures from Search C
 
 ## Changes
 
+### 2026-12-31: "Price on Request" prices taken off the public pages
+- **Pages:** /ahmedabad/duplex-flats, /luxury-5bhk-ahmedabad, /penthouses-ahmedabad, /p/ambli, /p/drive-in-road, / and /properties
+- **Change:** price tables, cards and page text no longer give the saved price of a home marked Price on Request. The price answers on the duplex and penthouse pages now use only published prices.
+- **Reason:** correction asked for by management, not an SEO test. Never put these prices back, in any page text.
+- **Metric to watch:** none of its own; keep it in mind when the 2026-12-24 changes to the duplex and 5 BHK pages are checked
+- **Baseline:** not applicable
+- **Check on:** none
+- **Result:** not applicable
+
 ### 2026-12-31: ultra-luxury page, cost answer, comparison table and next steps
 - **Pages:** /ultra-luxury-properties-ahmedabad, /ai/facts.json
 - **Change:** new title and description, a direct answer on what an ultra-luxury home costs using the published prices of the homes we list, a table comparing penthouses, duplexes, large 5 BHK homes and villas (what makes each rare, what to check first, each row linking to its page), and two answers on what happens after an enquiry and on video viewings. The old price bands in the guide, which did not match our listings, were taken out.

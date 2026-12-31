@@ -2,7 +2,7 @@ import { checkSession, getAllPagesSeo } from "./actions";
 import AdminLogin from "./AdminLogin";
 import AdminDashboard from "./AdminDashboard";
 import {
-  getSupabaseProperties,
+  getAdminProperties,
   getSupabaseAllTestimonials,
   getSupabaseBlogs,
   getSupabaseAboutPageContent,
@@ -40,7 +40,7 @@ export default async function AdminPage() {
   let generalFaqs: any[] = [];
 
   try {
-    properties = await getSupabaseProperties();
+    properties = await getAdminProperties();
     // Fall back to static properties if database has none
     if (properties.length === 0) {
       properties = STATIC_PROPERTIES;

@@ -20,7 +20,7 @@ export function buildListingTable(
     ...text,
     columns: plotsOnly ? ["Plot", "Size", "Price"] : ["Home", "Size", "Status", "Price"],
     rows: shown.map((p) => {
-      const price = p.price || "Price on Request";
+      const price = (!p.priceOnRequest && p.price) || "Price on Request";
       const name = `${p.configuration}, ${p.locationLabel}`;
       return {
         href: `/properties/${p.slug}`,

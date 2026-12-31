@@ -3,7 +3,8 @@
  * Run: npx tsx scripts/test-property-search.ts
  */
 import assert from "node:assert/strict";
-import { STATIC_PROPERTIES } from "../src/lib/data/properties";
+import { STATIC_PROPERTIES, hideOnRequestPrice } from "../src/lib/data/properties";
+import { buildListingTable } from "../src/components/seo/FactTable";
 import { bhkCounts, NO_SELECTION, parsePropertySearch, searchHomes } from "../src/lib/property-search";
 import type { StaticProperty } from "../src/lib/data/properties";
 
@@ -133,6 +134,13 @@ for (const far of ["gift city penthouse", "maninagar", "gandhinagar 4 bhk"]) {
   assert.equal(r.emptyAreas.length, 1); passed++;
 }
 assert.deepEqual(find("thaltej").emptyAreas, []); passed++;
+
+// ── "Price on Request": the saved price never reaches a public page ──
+assert.deepEqual(ALL.filter((p) => p.priceOnRequest && p.price).map((p) => p.slug), []); passed++;
+assert.equal(hideOnRequestPrice({ price: "₹8.00 Cr", priceOnRequest: true }).price, undefined); passed++;
+assert.equal(hideOnRequestPrice({ price: "₹8.00 Cr", priceOnRequest: false }).price, "₹8.00 Cr"); passed++;
+const table = buildListingTable({ heading: "", intro: "" }, [{ ...ALL[0], status: "ready-to-move", price: "₹8.00 Cr", priceOnRequest: true }]);
+assert.equal(table.rows[0].cells.at(-1), "Price on Request"); passed++;
 
 // ── Budget: homes stay; only a visible price outside the budget is left out; hidden prices never leak ──
 const priced = (id: string, price: string | undefined, priceOnRequest: boolean) => ({ ...ALL[0], id, price, priceOnRequest });
