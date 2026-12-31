@@ -245,7 +245,7 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
     shortAnswer: {
       heading: "Where can I buy a duplex flat in Ahmedabad?",
       answer:
-        "Luxury duplex flats in Ahmedabad are two-floor homes joined by an internal staircase, typically 4,500–8,000 sq.ft. with a private terrace. Most are on Iscon-Ambli Road and Sindhu Bhavan Road, with more in Thaltej. The duplex buildings we list with published prices run from about ₹5.5 Crore on Iscon-Ambli Road to ₹15 Crore on Sindhu Bhavan Road. The table below lists the duplex homes we have for sale now.",
+        "Luxury duplex flats in Ahmedabad are two-floor homes joined by an internal staircase, typically 4,500–8,000 sq.ft. with a private terrace. Most are on Iscon-Ambli Road and Sindhu Bhavan Road, with more in Thaltej. The duplex building we list with a published price is on Iscon-Ambli Road, at ₹5.50 to ₹8.25 Crore; our other duplex homes are Price on Request. The table below lists the duplex homes we have for sale now.",
     },
     listingTable: {
       heading: "Duplex Homes for Sale Now",
@@ -255,7 +255,7 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
     marketSignals: [
       "True duplex residences in Ahmedabad are rarer than penthouses — fewer than 20 are available in the premium western market at any time.",
       "Double-floor formats appeal to buyers who want villa-scale living without the land and maintenance responsibility.",
-      "The duplex buildings we list with published prices run from about ₹5.5 Crore on Iscon-Ambli Road to ₹15 Crore on Sindhu Bhavan Road.",
+      "The duplex building we list with a published price is on Iscon-Ambli Road, at ₹5.50 to ₹8.25 Crore; our other duplex homes are Price on Request.",
     ],
     idealFor: [
       "Buyers who want villa-scale living within a managed tower environment.",
@@ -276,7 +276,7 @@ export const AHMEDABAD_TYPE_PAGES: GeoLandingPage[] = [
       {
         question: "How much does a duplex flat cost in Ahmedabad?",
         answer:
-          "It depends on the area, the size and the building. Luxury duplexes are typically 4,500–8,000 sq.ft. across two floors. The duplex buildings we list with published prices run from about ₹5.5 Crore on Iscon-Ambli Road to ₹15 Crore on Sindhu Bhavan Road. The table of duplex homes for sale on this page shows the size, status and price of each building we list.",
+          "It depends on the area, the size and the building. Luxury duplexes are typically 4,500–8,000 sq.ft. across two floors. The duplex building we list with a published price is on Iscon-Ambli Road, at ₹5.50 to ₹8.25 Crore; our other duplex homes are Price on Request. The table of duplex homes for sale on this page shows the size, status and price of each building we list.",
       },
       {
         question: "Should I choose a duplex or a penthouse?",

@@ -152,7 +152,6 @@ const ALL_STATIC_PROPERTIES: StaticProperty[] = [
       "/properties/swati-senor/swati-senor-6-pool.jpg",
     ],
     isFeatured: true,
-    price: "₹8.00 Cr – ₹10.00 Cr",
     priceOnRequest: true,
     description: [
       "An exclusive large-format residence on Iscon–Ambli Road, created for buyers seeking a spacious single-level home, sophisticated common spaces, and a central luxury address.",
@@ -221,7 +220,6 @@ const ALL_STATIC_PROPERTIES: StaticProperty[] = [
       "/properties/belagio/belagio-pool.jpg",
     ],
     isFeatured: true,
-    price: "₹5.50 Cr – ₹8.50 Cr",
     priceOnRequest: true,
     description: [
       "An ultra-luxury residential address near Iscon Cross Road, offering expansive homes, refined interiors, and a private, resort-style lifestyle in one of Ahmedabad's most connected premium neighbourhoods.",
@@ -331,7 +329,6 @@ const ALL_STATIC_PROPERTIES: StaticProperty[] = [
       "/properties/capstone/capstone-6-kidsplay.jpg",
     ],
     isFeatured: true,
-    price: "₹3.50 Cr – ₹5.50 Cr",
     priceOnRequest: true,
     description: [
       "A low-density, four-side-open residential development in Shilaj, created for buyers who value generous layouts, open views, large balconies, and the privacy of only two residences per floor.",
@@ -644,6 +641,14 @@ const ALL_STATIC_PROPERTIES: StaticProperty[] = [
   },
 ];
 
+/**
+ * Drops the price saved on a "Price on Request" home, so it can't reach a page,
+ * its page code, a feed or a search result. Only /admin sees saved prices.
+ */
+export function hideOnRequestPrice<T extends Pick<StaticProperty, "price" | "priceOnRequest">>(property: T): T {
+  return property.priceOnRequest ? { ...property, price: undefined } : property;
+}
+
 function getMediaUrl(localPath: string): string {
   if (!localPath) return "";
   if (localPath.startsWith("http")) return localPath;
@@ -656,7 +661,7 @@ function getMediaUrl(localPath: string): string {
 export const STATIC_PROPERTIES = ALL_STATIC_PROPERTIES
   .filter((p) => (p.coverImage && p.coverImage !== "") || p.isActive === true)
   .map((p) => ({
-    ...p,
+    ...hideOnRequestPrice(p),
     coverImage: getMediaUrl(p.coverImage),
     images: p.images.map(getMediaUrl),
   }));

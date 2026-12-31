@@ -2159,7 +2159,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     title: "Penthouses for Sale in Ahmedabad: Duplex & Terrace Homes",
     h1: "Penthouses for Sale in Ahmedabad: Duplex and Terrace Homes",
     description:
-      "Penthouses and duplexes with private terraces on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej: 3,200–15,500 sq.ft., ₹5.5–15 Cr. Book a viewing.",
+      "Penthouses and duplexes with private terraces on Iskon-Ambli Road, Sindhu Bhavan Road and Thaltej: 3,200–15,500 sq.ft., from ₹5.5 Cr. Book a viewing.",
     heroImage: "/properties/ikebana/ikebana1.png",
     categories: ["penthouse", "duplex"],
     matchKeywords: ["penthouse", "penthouses", "duplex", "duplex penthouse", "triplex penthouse", "sky villa"],
@@ -2210,7 +2210,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       {
         question: "What is the price of a penthouse or duplex in Ahmedabad?",
         answer:
-          "It depends on the building, size and terrace. Among the homes we list with a price (December 2026), a Sindhu Bhavan Road building with 4 and 5 BHK homes and penthouses of 5,200–7,500 sq.ft. is ₹6.20–9.50 Cr, another with penthouses and duplexes of 7,300–15,500 sq.ft. is ₹10.50–15 Cr, and 4 and 5 BHK duplexes of 5,700–7,500 sq.ft. on Iskon-Ambli Road are ₹5.50–8.25 Cr. Others are priced on request.",
+          "It depends on the building, size and terrace. Among the homes we list with a price (December 2026), a Sindhu Bhavan Road building with 4 and 5 BHK homes and penthouses of 5,200–7,500 sq.ft. is ₹6.20–9.50 Cr, and a building with 4 and 5 BHK homes and duplexes of 5,700–7,500 sq.ft. on Iskon-Ambli Road is ₹5.50–8.25 Cr. Others, including the largest at up to 15,500 sq.ft., are priced on request.",
       },
       {
         question: "Is a duplex penthouse better than a single-floor penthouse?",
@@ -2240,7 +2240,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### Penthouse vs. Duplex: What to Choose",
       "Penthouses suit buyers who want seamless single-floor flow — no internal staircase, no split between social and private zones, all spaces on one level connected by an uninterrupted visual axis. Duplexes suit buyers who want explicit physical separation between zones — entertainment and guest quarters on one level, family bedrooms on another. For multi-generational families or buyers who frequently host guests, a well-designed duplex can offer superior privacy management. For couples or compact families who value spatial continuity, a penthouse is the stronger choice. PIKORUA Realty's advisory process aligns the format recommendation to the specific family configuration.",
       "### Pricing in Ahmedabad's Penthouse Market",
-      "Homes we currently list with a price run from ₹5.50 Cr for duplexes on Iskon-Ambli Road to ₹15 Cr for the largest penthouse and duplex homes on Sindhu Bhavan Road (December 2026). What moves the price most is the terrace (how big it is and whether exclusive use is written into the sale deed), a private pool, the floor and view, how many homes share the top floors, and whether the building is ready or still under construction. Compare two penthouses on carpet area and terrace area separately: a single price per sq.ft. that mixes the two hides what you are paying for.",
+      "Among the penthouse and duplex buildings we currently list with a price, homes run from ₹5.50 Cr on Iskon-Ambli Road to ₹9.50 Cr on Sindhu Bhavan Road (December 2026); the largest are priced on request. What moves the price most is the terrace (how big it is and whether exclusive use is written into the sale deed), a private pool, the floor and view, how many homes share the top floors, and whether the building is ready or still under construction. Compare two penthouses on carpet area and terrace area separately: a single price per sq.ft. that mixes the two hides what you are paying for.",
       "### Penthouses by Area",
       "Penthouse and duplex supply in Ahmedabad is concentrated in four western areas. Iskon–Ambli Road has the newest towers, with large 4 and 5 BHK residences, duplexes, penthouses and sky villas (indicatively ₹8,000–₹15,000+ per sq.ft.). Sindhu Bhavan Road pairs penthouses and duplexes with Ahmedabad's main luxury high street (₹9,000–₹15,000+ per sq.ft.). Thaltej offers penthouses and duplexes at a lower entry point (₹7,000–₹12,500+ per sq.ft.), and Vaishno Devi has penthouses alongside larger integrated gated developments (₹5,500–₹10,000+ per sq.ft.). These are each area's editorial asking-price guide bands as of July 2026, not penthouse quotes: top floors, terraces and low-density buildings often sit above them. Each area guide compares schools, access and buyer fit in more detail.",
       "### What to Check Before Buying a Penthouse",

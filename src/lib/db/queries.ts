@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { query, queryOne } from "@/lib/db";
 import { MEDIA_BASE } from "@/lib/media";
-import { STATIC_PROPERTIES, type StaticProperty } from "@/lib/data/properties";
+import { STATIC_PROPERTIES, hideOnRequestPrice, type StaticProperty } from "@/lib/data/properties";
 import type { Testimonial, AboutPageContent, GeneralFaq } from "@/types";
 import type { BlogPost } from "@/types/blog";
 
@@ -54,7 +54,8 @@ function sanitizeTextArray(arr: string[]): string[] {
   });
 }
 
-function mapDbPropertyToStatic(db: any): StaticProperty {
+/** The full row, with the price saved on "Price on Request" homes: for /admin only. */
+function mapDbPropertyForAdmin(db: any): StaticProperty {
   const staticProp = STATIC_PROPERTIES.find(p => p.id === db.id || p.slug === db.slug);
 
   const price = db.price || staticProp?.price;
@@ -93,6 +94,10 @@ function mapDbPropertyToStatic(db: any): StaticProperty {
     isActive: db.is_active !== undefined ? db.is_active : true,
     imageAlts: db.image_alts || {},
   };
+}
+
+function mapDbPropertyToStatic(db: any): StaticProperty {
+  return hideOnRequestPrice(mapDbPropertyForAdmin(db));
 }
 
 function mapDbTestimonialToTypes(db: any): Testimonial {
@@ -152,6 +157,20 @@ export const getPublicListings = cache(async function getPublicListings(): Promi
   const listings = await getSupabaseProperties({ onlyActive: true });
   return listings.length > 0 ? listings : STATIC_PROPERTIES;
 });
+
+/**
+ * Every listing with its saved price, "Price on Request" ones included, so that
+ * saving a listing in /admin keeps it. Never use this on a public page.
+ */
+export async function getAdminProperties(): Promise<StaticProperty[]> {
+  try {
+    const rows = await query("SELECT * FROM properties ORDER BY is_featured DESC, created_at DESC");
+    return rows.map(mapDbPropertyForAdmin);
+  } catch (err) {
+    console.error("Unhandled error in getAdminProperties:", err);
+    return [];
+  }
+}
 
 export const getSupabaseFeaturedProperties = cache(async function getSupabaseFeaturedProperties(): Promise<StaticProperty[]> {
   try {
