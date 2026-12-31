@@ -77,7 +77,6 @@ const NRI_COUNTRY_DETAILS: { match: RegExp; links: ExploreLink[] }[] = [
     match: /\buk\b|britain/,
     links: [
       { href: "/nri/uk/luxury-properties-ahmedabad", label: "Luxury homes for UK-based NRIs" },
-      { href: "/nri/uk/buy-property-ahmedabad", label: "Buying property from the UK" },
     ],
   },
   {

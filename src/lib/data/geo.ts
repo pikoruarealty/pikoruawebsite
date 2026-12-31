@@ -1771,10 +1771,10 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
     href: "/ultra-luxury-properties-ahmedabad",
     label: "Ultra Luxury Properties",
     eyebrow: "Signature Residences",
-    title: "Ultra Luxury Properties in Ahmedabad | PIKORUA",
+    title: "Ultra Luxury Properties in Ahmedabad: Prices & What to Check",
     h1: "Ultra Luxury Properties in Ahmedabad",
     description:
-      "Private advisory for ultra luxury properties in Ahmedabad: penthouses, sky villas, bungalows, and rare residences in prime corridors.",
+      "Penthouses, duplexes, large 5 BHK homes and bungalows at the top of Ahmedabad's market: published prices, what makes each rare and what to check before buying.",
     heroImage: "/properties/ikebana/ikebana1.png",
     categories: ["apartment", "penthouse", "duplex", "villa", "bungalow"],
     matchKeywords: [
@@ -1804,6 +1804,35 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "gated luxury community Ahmedabad",
     ],
     collectionHref: "/properties",
+    shortAnswer: {
+      heading: "What does an ultra-luxury home cost in Ahmedabad?",
+      answer:
+        "Ultra-luxury homes in Ahmedabad are penthouses, duplexes, large 5 BHK homes and private bungalows, mostly on Iscon-Ambli Road, Sindhu Bhavan Road, Bodakdev and Thaltej. Among the homes we list, published prices run from ₹5.50 Crore in a 4 and 5 BHK duplex building on Iscon-Ambli Road to ₹14.50 Crore for a ready villa on Sindhu Bhavan Road. The largest, up to 15,500 sq.ft., are Price on Request.",
+    },
+    priceTable: {
+      heading: "Ultra-Luxury Homes Compared",
+      intro:
+        "The four kinds of home at the top of Ahmedabad's market, what makes each one rare, and the first thing to check. Open a row for that page's homes and buying guide.",
+      columns: ["Home", "What makes it rare", "Check before you buy"],
+      rows: [
+        {
+          cells: ["Penthouse", "The top floor of the tower, with a private terrace", "That the terrace is yours alone, in writing in the agreement"],
+          href: "/penthouses-ahmedabad",
+        },
+        {
+          cells: ["Duplex", "Two floors joined by an internal staircase, often with a terrace", "How the area of each floor is measured and counted in the price"],
+          href: "/ahmedabad/duplex-flats",
+        },
+        {
+          cells: ["Large 5 BHK", "Most towers have only one or two 5 BHK floor plates", "Homes per floor, lift access, staff room and the parking allotted"],
+          href: "/luxury-5bhk-ahmedabad",
+        },
+        {
+          cells: ["Villa or bungalow", "Your own plot, which cannot be replaced in a mature area", "Title of the land, approved plans and any gated-community rules"],
+          href: "/luxury-villas-ahmedabad",
+        },
+      ],
+    },
     intro:
       "Ultra luxury properties in Ahmedabad are scarce assets where privacy, architecture, view, land control, floor plate, and buyer fit matter more than total listing count.",
     marketSignals: [
@@ -1847,6 +1876,16 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
         answer:
           "It begins with a confidential brief covering household structure, preferred corridors, spatial requirements, timing, ownership structure and decision process.",
       },
+      {
+        question: "What happens after I ask PIKORUA about an ultra-luxury home?",
+        answer:
+          "An advisor replies personally within 24 hours and arranges a private consultation to understand your budget, preferred area and the kind of home you want. You then receive a curated shortlist, including homes that are shared privately rather than listed, and we arrange private viewings of the homes you like, or a video walkthrough if you cannot visit.",
+      },
+      {
+        question: "Can I see an ultra-luxury home before I travel to Ahmedabad?",
+        answer:
+          "Yes. An advisor walks you through each shortlisted home on a live WhatsApp or Zoom video call, including the views and surroundings, and family in Ahmedabad can visit in person while you join on video.",
+      },
     ],
     relatedSlugs: [
       "penthouses-duplexes-ahmedabad",
@@ -1861,7 +1900,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### What Ultra Luxury Means in Ahmedabad",
       "Ultra luxury in Ahmedabad is not only a price band. It is a combination of scarcity, privacy, architecture, neighbourhood position, legal clarity, and social fit. The best assets are difficult to replace: a top-floor penthouse with documented terrace rights, a single-floor residence in a low-density tower, or a private bungalow in a mature western corridor. Most towers in Ahmedabad's premium corridors have at most one or two units that qualify as genuinely ultra-luxury — everything else in the building, however well-specified, sits a tier below.",
       "### Vertical vs Land-Backed Ultra Luxury",
-      "Ahmedabad's ultra-luxury market divides into vertical and land-backed formats. Vertical assets include penthouses, duplexes, sky villas, and large 5 BHK homes in premium towers, typically priced ₹8 Crore to ₹20 Crore depending on terrace area, floor position, and corridor. Land-backed assets include independent bungalows on 2,000–5,000 sq.yd. plots, gated villas, and select plots that allow custom residential development, typically ₹10 Crore to ₹25 Crore in Sindhu Bhavan Road's mature lanes.",
+      "Ahmedabad's ultra-luxury market divides into vertical and land-backed formats. Vertical assets include penthouses, duplexes, sky villas, and large 5 BHK homes in premium towers, where terrace area, floor position, and corridor decide the price. Land-backed assets include independent bungalows, gated villas, and select plots that allow custom residential development, such as those in Sindhu Bhavan Road's mature lanes. The table above shows what to check first for each kind of home.",
       "### What Qualifies as Scarcity",
       "Not every expensive property is ultra-luxury. The defining test is whether the asset can be meaningfully replaced by another unit in the same building or corridor. A top-floor penthouse with an exclusive-use terrace, a corner bungalow plot with dual road access, or the single largest floor plate in a tower are structurally scarce — a mid-floor unit at the same price point, even if well-finished, is not.",
       "### Why Private Access Matters",
@@ -2506,6 +2545,11 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "safe property investment India for NRIs",
     ],
     collectionHref: "/properties",
+    shortAnswer: {
+      heading: "Is property in Ahmedabad a good investment?",
+      answer:
+        "It can be, but it depends on the home rather than the city. Judge a home in Ahmedabad on its building and area, recent completed sales nearby, verified rent and how long homes stay empty, the full cost of buying and owning, and how easily it would resell. Past price rises are no forecast, and returns are not guaranteed.",
+    },
     intro:
       "Luxury residential investment in Ahmedabad works best when treated as a micro-market decision, not just a price-per-square-foot comparison. Corridor, scarcity, buyer depth, and exit profile matter.",
     marketSignals: [
@@ -2539,6 +2583,11 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
         answer:
           "NRIs can repatriate the sale proceeds of no more than two residential properties in total (not per year), up to the amount originally paid in foreign exchange, after tax and a chartered accountant's certificate. Any balance can go through the NRO account's USD 1 million a year limit. Long-term capital gains (held over 24 months) are taxed at 12.5% without indexation, plus surcharge and cess; short-term gains are taxed at the applicable income slab.",
       },
+      {
+        question: "What happens after I ask PIKORUA about an investment home?",
+        answer:
+          "An advisor replies personally within 24 hours and arranges a private consultation to understand your budget, preferred areas and whether you will live in the home, rent it out or hold it. You then receive a shortlist, and we can prepare a cost and rent analysis from verified evidence before you decide.",
+      },
     ],
     relatedSlugs: [
       "luxury-real-estate-ahmedabad",
@@ -2551,7 +2600,7 @@ export const PROPERTY_TYPE_LANDING_PAGES: GeoLandingPage[] = [
       "### Luxury Residential Investment in Ahmedabad: The Honest Framework",
       "Ahmedabad's luxury residential market needs to be assessed at the property and micro-market level. Compare the building's legal status, condition, current asking price, recent comparable transactions, likely rent, vacancy risk, holding costs and resale demand. City-level averages and past performance elsewhere do not establish the return on a particular purchase.",
       "### Ready vs. Under-Construction: The Core Trade-off",
-      "Ready or near-possession properties eliminate construction risk, allowing buyers to verify the finished quality before committing. However, they typically trade at a premium to under-construction pricing of 15–30% in the same building. Under-construction properties offer lower entry prices but require confidence in the developer's track record and financial stability, and carry a 2–4 year timeline risk. For NRI investors who are not in a hurry, a selective under-construction purchase in a proven developer's project in a strong corridor can deliver the best combined entry price and capital appreciation outcome.",
+      "Ready or near-possession properties eliminate construction risk, allowing buyers to verify the finished quality before committing, but they usually cost more than under-construction homes in the same building. Under-construction properties offer lower entry prices but require confidence in the developer's track record and financial stability, and possession can take years. Which one suits you depends on your timeline, the developer, and how soon you need to live in the home or rent it out.",
       "### Rental Yield as a Component of Return",
       "Rental income depends on the specific unit, its condition and furnishing, lease terms, tenant demand and periods without a tenant. Compare recent leases in the same building with the full acquisition cost. Net income should also account for vacancy, maintenance, society charges, property tax, brokerage, furnishing and financing. Keep any estimate separate from uncertain future resale value.",
       "### Capital Gains and Repatriation for NRI Investors",
