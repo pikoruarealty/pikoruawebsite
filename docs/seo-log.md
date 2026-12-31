@@ -6,6 +6,33 @@ This file is public. Describe results in words, never with figures from Search C
 
 ## Changes
 
+### 2026-12-31: ultra-luxury page, cost answer, comparison table and next steps
+- **Pages:** /ultra-luxury-properties-ahmedabad, /ai/facts.json
+- **Change:** new title and description, a direct answer on what an ultra-luxury home costs using the published prices of the homes we list, a table comparing penthouses, duplexes, large 5 BHK homes and villas (what makes each rare, what to check first, each row linking to its page), and two answers on what happens after an enquiry and on video viewings. The old price bands in the guide, which did not match our listings, were taken out.
+- **Reason:** aimed at enquiries. The page brings enquiries from few visitors and is being shown far more often, just off page one for "most expensive house in ahmedabad", "biggest house in ahmedabad" and "ultra luxurious flats in ahmedabad". Ranking pages are portal lists and old top-five articles with no definition, no checks and no way to view a home.
+- **Metric to watch:** position and click rate for "most expensive house in ahmedabad" and "ultra luxurious flats in ahmedabad" on /ultra-luxury-properties-ahmedabad; visits from it to the penthouse, duplex, 5 BHK and villa pages; enquiries and WhatsApp taps from visitors who land on it
+- **Baseline:** just off page one and rarely clicked; few visitors, but they enquire
+- **Check on:** 2027-02-04
+- **Result:**
+
+### 2026-12-31: investment property page, direct answer and next step
+- **Pages:** /investment-property-ahmedabad, /ai/facts.json
+- **Change:** added a direct answer to "Is property in Ahmedabad a good investment?" that says how to judge one home and that returns are not guaranteed, and an answer on what happens after an enquiry. The ready versus under-construction paragraph lost an unsourced price-gap figure and a line that hinted at price growth.
+- **Reason:** aimed at enquiries. Visitors who land on this page enquire more readily than on most pages, and searches such as "property investment in ahmedabad" reach it from just off page one. Ranking pages (developer and lender blogs) open with general praise for the city and give no way to judge a specific home.
+- **Metric to watch:** position for "property investment in ahmedabad" on /investment-property-ahmedabad; enquiries and WhatsApp taps from visitors who land on it
+- **Baseline:** just off page one; few visitors, who enquire well
+- **Check on:** 2027-02-04
+- **Result:**
+
+### 2026-12-31: UK buying-steps page merged into the UK hub
+- **Pages:** /nri/uk/buy-property-ahmedabad (now redirects), /nri/uk, /nri/uk/luxury-properties-ahmedabad
+- **Change:** /nri/uk/buy-property-ahmedabad now permanently redirects to /nri/uk; links to it were removed, and the UK hub now links to /nri-property-from-uk.
+- **Reason:** Google has never indexed the page; it repeats the UK hub, which covers the same steps in more detail for the same search. One page per search intent.
+- **Metric to watch:** Google index status and searches for /nri/uk
+- **Baseline:** the merged page was not indexed; the hub is indexed and rarely shown
+- **Check on:** 2027-02-04
+- **Result:**
+
 ### 2026-12-24: duplex flats page, homes-for-sale table and next steps
 - **Pages:** /ahmedabad/duplex-flats
 - **Change:** new title and description, a direct answer on where to buy a duplex and what the finest cost, a "Duplex Homes for Sale Now" table filled from the live listings, and three answers: cost, duplex or penthouse, and video viewings with the reply time.

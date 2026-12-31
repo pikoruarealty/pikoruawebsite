@@ -176,7 +176,7 @@ export const NRI_COUNTRY_INDEX_PAGES: GeoLandingPage[] = [
     residentLabel: "UK-based NRIs",
     currency: "GBP",
     locationKeywords: ["Ahmedabad property broker for NRI in UK", "buy luxury property Ahmedabad from UK"],
-    relatedSlugs: ["uk-luxury-properties-ahmedabad", "uk-buy-property-ahmedabad", "nri-property-from-uk", "nri-property-purchase-process-india"],
+    relatedSlugs: ["uk-luxury-properties-ahmedabad", "buy-property-in-ahmedabad-from-uk", "nri-property-purchase-process-india"],
     travelNote: "GMT and BST consultation windows allow shortlist reviews before a compact India visit.",
     legalNote: "UK residents should obtain advice on UK tax reporting and the apostille process for documents signed in the UK.",
     title: "UK NRI Guide to Buying Property in Ahmedabad | PIKORUA",

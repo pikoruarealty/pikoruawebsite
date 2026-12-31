@@ -69,6 +69,11 @@ export const PAGE_MERGES: Readonly<Record<string, string>> = {
   // The winner gained short sections covering the retired pages' topics.
   "/nri-home-buying-process-india": "/learn/how-to-buy-property-as-nri-ahmedabad",
   "/nri-buying-property-in-ahmedabad": "/learn/how-to-buy-property-as-nri-ahmedabad",
+  // UK buying steps (31 Dec 2026): Google never indexed this page ("Discovered -
+  // currently not indexed" since it went into the sitemap). It repeated the
+  // UK hub, which already covers time zones, signing in the UK, the payment
+  // route and video viewings for the same search.
+  "/nri/uk/buy-property-ahmedabad": "/nri/uk",
   // Ultra-luxury: the full guide (~630 words) is kept; the thin private-client
   // page (~250 words, 1 click in 3 months) redirects into it.
   "/private-client-advisory/ultra-luxury-property-ahmedabad": "/ultra-luxury-properties-ahmedabad",

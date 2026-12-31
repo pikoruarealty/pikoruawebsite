@@ -241,7 +241,7 @@ export const NRI_GEO_PAGES: GeoLandingPage[] = [
       "UK NRI Ahmedabad real estate",
       "buy flat Ahmedabad from UK",
     ],
-    relatedSlugs: ["uk-buy-property-ahmedabad", "ahmedabad-luxury-flats", "ahmedabad-premium-homes-for-nri", "buy-property-in-ahmedabad-from-uk"],
+    relatedSlugs: ["uk", "ahmedabad-luxury-flats", "ahmedabad-premium-homes-for-nri", "buy-property-in-ahmedabad-from-uk"],
     nriDetails: {
       ...NRI_BASE,
       reviewNote: LEGAL_NOTE,
